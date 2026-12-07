@@ -377,3 +377,5 @@ imgui.ini
 
 # （*.obj で除外されているVisual Studioの中間ファイルとは別物）
 !project/resources/**/*.obj
+
+*.lnk

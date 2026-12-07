@@ -15,6 +15,7 @@
 #include "Object3dPipeline.h"
 #include "ParticlePipeline.h"
 #include "PrimitiveDrawer.h"
+#include "Renderer.h"
 #include "Scene.h"
 #include "TextureManager.h"
 #include "WinApp.h"
@@ -34,7 +35,7 @@
 //       │ Editor::DrawObjectPanels()
 //       │ Scene::DrawPanels()
 //       │ ImGui の内部コマンド生成
-//       │ PreDraw → 線 → Scene::Draw() → ImGui → PostDraw
+//       │ PreDraw → Renderer::Render() → ImGui → PostDraw
 //       └ （終了要求が来るまで繰り返す）
 //       Finalize()                          1回
 //
@@ -127,6 +128,10 @@ private:
 	//   エディタ。オフスクリーンを2枚持つので、dxCommon_ より先に壊れる必要がある
 	//     GameScene から移してきた。シーンを増やしてもエディタは1つ
 	Editor editor_;
+
+	//   描画の段取り。ライトの定数バッファを持つので dxCommon_ より先に壊れる
+	//     scene_ と editor_ は引数で受け取るので、所有も参照もしていない
+	Renderer renderer_;
 
 	//   上の道具のポインタを束ねたもの
 	EngineContext context_{};

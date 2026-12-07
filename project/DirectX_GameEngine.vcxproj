@@ -80,7 +80,7 @@
       <MultiProcessorCompilation>true</MultiProcessorCompilation>
       <RuntimeLibrary>MultiThreadedDebug</RuntimeLibrary>
       <TreatWarningAsError>true</TreatWarningAsError>
-      <AdditionalIncludeDirectories>$(ProjectDir);$(ProjectDir)Engine\math;$(ProjectDir)Engine\base;$(ProjectDir)Engine\input;$(ProjectDir)Engine\3d;$(ProjectDir)Engine\2d;$(ProjectDir)Engine\loader;$(ProjectDir)Engine\audio;$(ProjectDir)Engine\scene;$(ProjectDir)Engine\editor;$(ProjectDir)Engine\components;$(ProjectDir)Engine;$(ProjectDir)Engine\asset;$(ProjectDir)externals\assimp\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(ProjectDir);$(ProjectDir)Engine\math;$(ProjectDir)Engine\base;$(ProjectDir)Engine\input;$(ProjectDir)Engine\3d;$(ProjectDir)Engine\2d;$(ProjectDir)Engine\loader;$(ProjectDir)Engine\audio;$(ProjectDir)Engine\scene;$(ProjectDir)Engine\editor;$(ProjectDir)Engine\components;$(ProjectDir)Engine;$(ProjectDir)Engine\asset;$(ProjectDir)externals\assimp\include;$(ProjectDir)Engine\renderer;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <SubSystem>Windows</SubSystem>
@@ -112,7 +112,7 @@ copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)dx
       <AdditionalOptions>/utf-8 %(AdditionalOptions)</AdditionalOptions>
       <MultiProcessorCompilation>true</MultiProcessorCompilation>
       <RuntimeLibrary>MultiThreaded</RuntimeLibrary>
-      <AdditionalIncludeDirectories>$(ProjectDir);$(ProjectDir)Engine\math;$(ProjectDir)Engine\base;$(ProjectDir)Engine\input;$(ProjectDir)Engine\3d;$(ProjectDir)Engine\2d;$(ProjectDir)Engine\loader;$(ProjectDir)Engine\audio;$(ProjectDir)Engine\scene;$(ProjectDir)Engine\editor;$(ProjectDir)Engine\components;$(ProjectDir)Engine;$(ProjectDir)Engine\asset;$(ProjectDir)externals\assimp\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(ProjectDir);$(ProjectDir)Engine\math;$(ProjectDir)Engine\base;$(ProjectDir)Engine\input;$(ProjectDir)Engine\3d;$(ProjectDir)Engine\2d;$(ProjectDir)Engine\loader;$(ProjectDir)Engine\audio;$(ProjectDir)Engine\scene;$(ProjectDir)Engine\editor;$(ProjectDir)Engine\components;$(ProjectDir)Engine;$(ProjectDir)Engine\asset;$(ProjectDir)externals\assimp\include;$(ProjectDir)Engine\renderer;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <SubSystem>Windows</SubSystem>
@@ -143,7 +143,7 @@ copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)dx
       <AdditionalOptions>/utf-8 %(AdditionalOptions)</AdditionalOptions>
       <MultiProcessorCompilation>true</MultiProcessorCompilation>
       <RuntimeLibrary>MultiThreaded</RuntimeLibrary>
-      <AdditionalIncludeDirectories>$(ProjectDir);$(ProjectDir)Engine\math;$(ProjectDir)Engine\base;$(ProjectDir)Engine\input;$(ProjectDir)Engine\3d;$(ProjectDir)Engine\2d;$(ProjectDir)Engine\loader;$(ProjectDir)Engine\audio;$(ProjectDir)Engine\scene;$(ProjectDir)Engine\editor;$(ProjectDir)Engine\components;$(ProjectDir)Engine;$(ProjectDir)Engine\asset;$(ProjectDir)externals\assimp\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(ProjectDir);$(ProjectDir)Engine\math;$(ProjectDir)Engine\base;$(ProjectDir)Engine\input;$(ProjectDir)Engine\3d;$(ProjectDir)Engine\2d;$(ProjectDir)Engine\loader;$(ProjectDir)Engine\audio;$(ProjectDir)Engine\scene;$(ProjectDir)Engine\editor;$(ProjectDir)Engine\components;$(ProjectDir)Engine;$(ProjectDir)Engine\asset;$(ProjectDir)externals\assimp\include;$(ProjectDir)Engine\renderer;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <Optimization>Disabled</Optimization>
       <WholeProgramOptimization>false</WholeProgramOptimization>
     </ClCompile>
@@ -212,6 +212,7 @@ copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)dx
     <ClCompile Include="Engine\math\Easing.cpp" />
     <ClCompile Include="Engine\math\MathUtility.cpp" />
     <ClCompile Include="Engine\math\Quaternion.cpp" />
+    <ClCompile Include="Engine\renderer\Renderer.cpp" />
     <ClCompile Include="Engine\scene\Component.cpp" />
     <ClCompile Include="Engine\scene\GameObject.cpp" />
     <ClCompile Include="Engine\scene\Scene.cpp" />
@@ -291,6 +292,7 @@ copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)dx
     <ClInclude Include="Engine\math\Vector2.h" />
     <ClInclude Include="Engine\math\Vector3.h" />
     <ClInclude Include="Engine\math\Vector4.h" />
+    <ClInclude Include="Engine\renderer\Renderer.h" />
     <ClInclude Include="Engine\scene\CameraData.h" />
     <ClInclude Include="Engine\scene\Component.h" />
     <ClInclude Include="Engine\scene\EngineContext.h" />

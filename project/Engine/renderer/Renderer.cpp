@@ -5,6 +5,7 @@
 #include "DirectXCommon.h"
 #include "Editor.h"
 #include "GameObject.h"
+#include "LightComponent.h"
 #include "Object3dPipeline.h"
 #include "ParticleEmitter.h"
 #include "PrimitiveDrawer.h"

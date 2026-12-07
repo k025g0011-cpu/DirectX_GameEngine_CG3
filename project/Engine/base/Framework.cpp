@@ -82,33 +82,9 @@ void Framework::Run() {
 		// ③ 描画
 		dxCommon_.PreDraw();
 
-		//    どこに・どのカメラで描くかはエディタが決める
-		RenderTexture& target = editor_.GetActiveRenderTexture();
-		const CameraData cameraData = editor_.GetCameraData();
-
-		target.PreDraw();
-
-		// ────────────────────────────────────────────────────────
-		//    ③-a 線（自前の RootSignature / PSO に切り替わる）
-		//         Reset → 積む → Draw の順。Draw より後に積んでも間に合わない
-		// ────────────────────────────────────────────────────────
-		primitiveDrawer_.Reset();
-
-		//         グリッドと座標軸はエディタの備品。出すかどうかも Editor が判断する
-		editor_.DrawEditorGizmos();
-
-		//         オブジェクトのデバッグ線はシーンが積む。出すかはエディタに訊く
-		//           デバッグ表示は編集ビューのときだけ。ゲーム画面には出さない
-		if (editor_.IsGizmosVisible() && editor_.GetViewMode() == ViewMode::Edit) {
-			scene_->DrawGizmos();
-		}
-
-		primitiveDrawer_.Draw(cameraData.viewProjectionMatrix);
-
-		//    ③-b シーンの中身
-		scene_->Draw(cameraData);
-
-		target.PostDraw();
+		//    描く順番は Renderer が持っている
+		//      何があるかはシーンが、どこに・どのカメラで描くかはエディタが答える
+		RenderTexture& presented = renderer_.Render(*scene_, editor_);
 
 		// ────────────────────────────────────────────────────────
 		//    ImGui が無いビルドでは、画面へ出す経路がここしかない
@@ -117,14 +93,13 @@ void Framework::Run() {
 		// ────────────────────────────────────────────────────────
 		if (!ImGuiManager::IsEnabled()) {
 
-			//   いま描いた target をそのままコピー元にする
-			target.TransitionToCopySource();   // COPY_SOURCE（コピー元）にする
-			dxCommon_.CopyToBackBuffer(target.GetColorResource());
+			//   Renderer が描いた先を、そのままコピー元にする
+			presented.TransitionToCopySource();   // COPY_SOURCE（コピー元）にする
+			dxCommon_.CopyToBackBuffer(presented.GetColorResource());
 
 			//   COPY_SOURCE のままだと、次に SRV として読む人がエラーになる
-			target.PostDraw();
+			presented.PostDraw();
 		}
-
 
 		// 描画先をスワップチェーンに戻して ImGui を描く
 		dxCommon_.SetSwapChainRenderTarget();
@@ -213,6 +188,10 @@ void Framework::Initialize() {
 	//   エディタは context_ を握るので、中身が揃ってから初期化する
 	//     シーンは、派生が SetScene() を呼んだときに渡される
 	editor_.Initialize(context_);
+
+	//   レンダラーもライトの定数バッファを作るので、context_ が揃ってから
+	//     シーンとエディタは毎フレーム引数で受け取るので、ここでは渡さない
+	renderer_.Initialize(context_);
 }
 
 // ════════════════════════════════════════════════════════════════════
