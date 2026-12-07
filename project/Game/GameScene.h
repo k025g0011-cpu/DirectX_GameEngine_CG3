@@ -7,13 +7,9 @@
 #include <vector>
 #include <wrl.h>
 
-#include "CameraData.h"
-#include "EngineContext.h"
 #include "MathUtility.h"
 #include "Object3dStructs.h"   // DirectionalLight
-#include "Camera.h"
-#include "Editor.h"
-#include "GameObject.h"
+#include "Scene.h"
 #include "Sprite.h"
 
 // 前方宣言
@@ -25,35 +21,23 @@ class Model;
 //   エンジンの道具は EngineContext 経由で借りる
 //   エディタの画面構成は Editor に任せる
 // ════════════════════════════════════════════════════════════════════
-class GameScene {
+class GameScene : public Scene {
 public:
-	/// <summary>初期化。モデルの読み込みとオブジェクトの配置</summary>
-	/// <param name="context">エンジンの道具一式</param>
-	/// <param name="editor">エディタ。所有は Framework。パネルを借りるために受け取る</param>
-	void Initialize(const EngineContext& context,Editor* editor);
+	/// <summary>シーンの中身を描く。描画先とカメラは Framework が決めている</summary>
+	void Draw(const CameraData& camera) override;
 
-	/// <summary>毎フレームの更新（描画コマンドは積まない）</summary>
-	void Update();
+	/// <summary>このゲーム固有の ImGui パネル</summary>
+	void DrawPanels(Editor& editor) override;
 
-	/// <summary>オフスクリーンへの描画</summary>
-	void Draw();
+protected:
+	/// <summary>モデルの読み込みとオブジェクトの配置</summary>
+	void OnInitialize() override;
+
+	/// <summary>オブジェクトが動き終わったあとの処理</summary>
+	///   ライト集めと UV の反映。どちらも最終状態が必要
+	void OnLateUpdate() override;
 
 private:
-	/// <summary>GameObject を作ってシーンに登録し、そのポインタを返す</summary>
-	GameObject* CreateGameObject(const std::string& name);
-
-	/// <summary>モデルの階層を GameObject ツリーに展開し、根を返す</summary>
-	///   階層を持たないモデル（PrimitiveModel 製など）は GameObject 1個になる
-	GameObject* CreateObjectFromModel(const std::string& name, Model* model);
-
-	/// <summary>ノード1つを GameObject にして、子を再帰で作る</summary>
-	/// <param name="nodeIndex">Model::GetNode に渡す添字</param>
-	/// <param name="parent">親にする GameObject（根なら nullptr）</param>
-	GameObject* BuildNodeObject(Model* model, uint32_t nodeIndex, GameObject* parent);
-
-	/// <summary>シーンの中身を描く。描画先は呼び出し側が設定済み</summary>
-	void DrawScene(const CameraData& camera);
-
 	/// <summary>シーン共通の定数（ライト・カメラ）をルートに設定する</summary>
 	///   ルートシグネチャを設定し直すと引数が無効になるので、そのたびに呼ぶ
 	void SetSceneConstants(const CameraData& camera);
@@ -61,41 +45,17 @@ private:
 	/// <summary>シーン内のライトを集めて定数バッファに詰める</summary>
 	void CollectLights();
 
-	/// <summary>全オブジェクトのデバッグ線を PrimitiveDrawer に予約する</summary>
-	void DrawGizmos();
-
 	/// <summary>設定パネルの中身（このゲーム固有）</summary>
-	void DrawSettingsPanel();
+	void DrawSettingsPanel(Editor& editor);
 
 	/// <summary>デバッグパネルの中身（このゲーム固有）</summary>
-	void DrawDebugPanel();
-
-	// ────────────────────────────────────────────────────────────────
-	// エンジンから借りている道具
-	// ────────────────────────────────────────────────────────────────
-	EngineContext context_{};
-
-	// ────────────────────────────────────────────────────────────────
-	// エディタ（所有は Framework。ここは借りているだけ）
-	//  
-	// ────────────────────────────────────────────────────────────────
-	Editor* editor_ = nullptr;
-
-	// ────────────────────────────────────────────────────────────────
-	// ゲームカメラ
-	// ────────────────────────────────────────────────────────────────
-	Camera camera_;
+	void DrawDebugPanel(Editor& editor);
 
 	// ────────────────────────────────────────────────────────────────
 	// モデル（ModelManager が所有。ここは借りているだけ）
 	// ────────────────────────────────────────────────────────────────
 	Model* sphereModel_ = nullptr;
 	Model* suzanneModel_ = nullptr;
-
-	// ────────────────────────────────────────────────────────────────
-	// シーンに置かれたオブジェクト（こちらが所有する）
-	// ────────────────────────────────────────────────────────────────
-	std::vector<std::unique_ptr<GameObject>> gameObjects_;
 
 	GameObject* sphereObject_ = nullptr;
 	GameObject* suzanneObject_ = nullptr;

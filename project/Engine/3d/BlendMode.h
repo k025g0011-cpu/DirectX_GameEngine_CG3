@@ -18,7 +18,7 @@ enum class BlendMode : uint32_t {
 	Multiply,   // 乗算              Src × Dest            （焼き込み）
 	Screen,     // スクリーン        Src×(1-Dest) + Dest   （明るく合成）
 
-	kMaxCount,  // ★種類数。配列のサイズに使う。必ず最後に置くこと
+	kMaxCount,  // 種類数。配列のサイズに使う。必ず最後に置くこと
 };
 
 /// <summary>ブレンドモードに対応した BlendState を作る</summary>

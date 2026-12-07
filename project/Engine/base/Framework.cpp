@@ -42,6 +42,17 @@ void Framework::Run() {
 
 	Initialize();
 
+	// ────────────────────────────────────────────────────────────────
+	// 派生が SetScene() を呼び忘れていないか確かめる
+	//   assert では Release で消えてしまい、ループの中で nullptr を踏む
+	//   ここで必ず止めて、原因をログに残す
+	// ────────────────────────────────────────────────────────────────
+	if (scene_ == nullptr) {
+		Log(logStream_, "Scene が設定されていません。Initialize() で SetScene() を呼んでください\n");
+		Finalize();
+		return;
+	}
+
 	while (true) {
 
 		// ① ウィンドウのメッセージ・時間・入力。ここで終了が決まる
@@ -49,20 +60,55 @@ void Framework::Run() {
 			break;
 		}
 
-		// ② ImGui のフレーム開始 → ゲームの更新 → 内部コマンドの生成
-		//    Begin と End は必ず対で呼ぶ。間で抜けてはいけない
+		// ② ImGui のフレーム開始 → 更新 → 内部コマンドの生成
+			//    Begin と End は必ず対で呼ぶ。間で抜けてはいけない
 		imGuiManager_.Begin();
-		//    エディタを先に更新する
-//      ドックスペースの発行が、どのパネルより前でなければならない
+
+		//    ②-a エディタ
+		//         ドックスペースの発行が、どのパネルより前でなければならない
 		editor_.Update();
-		Update();
+
+		//    ②-b ゲームの更新。ここでは ImGui を触らない
+		scene_->Update();
+
+		//    ②-c オブジェクト一覧と詳細。エディタがシーンに訊いて描く
+		editor_.DrawObjectPanels();
+
+		//    ②-d シーン固有のパネル。枠を貸すためにエディタを渡す
+		scene_->DrawPanels(editor_);
+
 		imGuiManager_.End();
 
 		// ③ 描画
 		dxCommon_.PreDraw();
 
-		//    シーンをオフスクリーンに描く（描画先の選択はゲーム側）
-		Draw();
+		//    どこに・どのカメラで描くかはエディタが決める
+		RenderTexture& target = editor_.GetActiveRenderTexture();
+		const CameraData cameraData = editor_.GetCameraData();
+
+		target.PreDraw();
+
+		// ────────────────────────────────────────────────────────
+		//    ③-a 線（自前の RootSignature / PSO に切り替わる）
+		//         Reset → 積む → Draw の順。Draw より後に積んでも間に合わない
+		// ────────────────────────────────────────────────────────
+		primitiveDrawer_.Reset();
+
+		//         グリッドと座標軸はエディタの備品。出すかどうかも Editor が判断する
+		editor_.DrawEditorGizmos();
+
+		//         オブジェクトのデバッグ線はシーンが積む。出すかはエディタに訊く
+		//           デバッグ表示は編集ビューのときだけ。ゲーム画面には出さない
+		if (editor_.IsGizmosVisible() && editor_.GetViewMode() == ViewMode::Edit) {
+			scene_->DrawGizmos();
+		}
+
+		primitiveDrawer_.Draw(cameraData.viewProjectionMatrix);
+
+		//    ③-b シーンの中身
+		scene_->Draw(cameraData);
+
+		target.PostDraw();
 
 		// ────────────────────────────────────────────────────────
 		//    ImGui が無いビルドでは、画面へ出す経路がここしかない
@@ -71,14 +117,12 @@ void Framework::Run() {
 		// ────────────────────────────────────────────────────────
 		if (!ImGuiManager::IsEnabled()) {
 
-			//   どのオフスクリーンに描いたかは Editor が決めている
-			RenderTexture& presentTexture = editor_.GetActiveRenderTexture();
-
-			presentTexture.TransitionToCopySource();   // COPY_SOURCE（コピー元）にする
-			dxCommon_.CopyToBackBuffer(presentTexture.GetColorResource());
+			//   いま描いた target をそのままコピー元にする
+			target.TransitionToCopySource();   // COPY_SOURCE（コピー元）にする
+			dxCommon_.CopyToBackBuffer(target.GetColorResource());
 
 			//   COPY_SOURCE のままだと、次に SRV として読む人がエラーになる
-			presentTexture.PostDraw();
+			target.PostDraw();
 		}
 
 
@@ -167,7 +211,7 @@ void Framework::Initialize() {
 	context_.gameTime = &gameTime_;
 
 	//   エディタは context_ を握るので、中身が揃ってから初期化する
-		//     ゲームカメラは、シーンができたあとに SetGameCamera で渡される
+	//     シーンは、派生が SetScene() を呼んだときに渡される
 	editor_.Initialize(context_);
 }
 
@@ -189,4 +233,24 @@ void Framework::Finalize() {
 
 	// ※ リソースリークチェックは leakChecker_ のデストラクタが行う
 	//    ここで行うと、まだ ComPtr が解放されていないので誤検出になる
+}
+
+// ════════════════════════════════════════════════════════════════════
+// シーンを設定する
+//   「受け取る → 初期化する → エディタに教える」の3手順
+//   どれか1つを忘れると動かないので、1つの関数に閉じ込める
+// ════════════════════════════════════════════════════════════════════
+void Framework::SetScene(std::unique_ptr<Scene> scene) {
+
+	//   unique_ptr を値で受けて move する
+	//     呼び出し側は make_unique の戻り値をそのまま渡せる
+	//     古いシーンが入っていれば、この代入で解放される
+	scene_ = std::move(scene);
+
+	//   道具一式を渡して初期化。これで camera_ も使えるようになる
+	scene_->Initialize(context_);
+
+	//   エディタに「いまこのシーンを見ている」と教える
+	//     一覧もカメラも、エディタはここから辿る
+	editor_.SetScene(scene_.get());
 }

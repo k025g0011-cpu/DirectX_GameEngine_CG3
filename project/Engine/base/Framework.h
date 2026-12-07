@@ -1,8 +1,10 @@
 #pragma once
 
 #include <fstream>
+#include <memory>
 
 #include "AssetDatabase.h"
+#include "CrashHandler.h"
 #include "DirectXCommon.h"
 #include "Editor.h"
 #include "EngineContext.h"
@@ -13,9 +15,9 @@
 #include "Object3dPipeline.h"
 #include "ParticlePipeline.h"
 #include "PrimitiveDrawer.h"
+#include "Scene.h"
 #include "TextureManager.h"
 #include "WinApp.h"
-#include "CrashHandler.h"
 
 // ════════════════════════════════════════════════════════════════════
 // ゲームの骨格
@@ -24,18 +26,22 @@
 //
 //   ── 呼ばれる順番 ──
 //     Run()
-//       Initialize()                        1回
+//       Initialize()                        1回。派生が SetScene する
 //       ┌ ウィンドウのメッセージ・入力・終了判定
 //       │ ImGui のフレーム開始
-//       │ Update()                          毎フレーム
+//       │ Editor::Update()        ドックスペースとビュー
+//       │ Scene::Update()         ゲームの更新
+//       │ Editor::DrawObjectPanels()
+//       │ Scene::DrawPanels()
 //       │ ImGui の内部コマンド生成
-//       │ PreDraw → Draw() → ImGui → PostDraw
+//       │ PreDraw → 線 → Scene::Draw() → ImGui → PostDraw
 //       └ （終了要求が来るまで繰り返す）
 //       Finalize()                          1回
 //
 //   ── 派生の作法 ──
-//     Initialize() は Framework::Initialize() を「先に」呼ぶ
-//       道具が無い状態でゲームを組み立てられないため
+//     Initialize() は Framework::Initialize() を「先に」呼び、
+//     そのあと SetScene() で最初のシーンを渡す
+//       道具が無い状態でシーンを組み立てられないため
 //     Finalize()   は Framework::Finalize()   を「最後に」呼ぶ
 //       ゲームが道具を使い終わってから、道具を畳むため
 //     建てるのは下から、壊すのは上から
@@ -61,13 +67,8 @@ protected:
 	// ────────────────────────────────────────────────────────────────
 
 	/// <summary>エンジンの道具を作る。派生は必ず Framework::Initialize() を先に呼ぶ</summary>
+	///   そのあと SetScene() で最初のシーンを渡す
 	virtual void Initialize();
-
-	/// <summary>毎フレームの更新。値を変えるだけで、描画コマンドは積まない</summary>
-	virtual void Update() = 0;
-
-	/// <summary>描画。PreDraw / PostDraw と ImGui は Run が面倒を見る</summary>
-	virtual void Draw() = 0;
 
 	/// <summary>終了処理。派生は自分の後始末をしてから Framework::Finalize() を呼ぶ</summary>
 	virtual void Finalize();
@@ -76,12 +77,13 @@ protected:
 	// 派生が使える機能
 	// ────────────────────────────────────────────────────────────────
 
-	/// <summary>エンジンの道具一式。シーンに渡す</summary>
+	/// <summary>エンジンの道具一式</summary>
+	///   シーンへは SetScene() が自動で渡すので、派生が使う機会は少ない
 	const EngineContext& GetContext() const { return context_; }
 
-	/// <summary>エディタ。シーンがパネルを借りるために渡す</summary>
-	///   所有は Framework。シーンは借りるだけ
-	Editor& GetEditor() { return editor_; }
+	/// <summary>最初のシーンを設定する。初期化までここで済ませる</summary>
+	///   Initialize() の最後に呼ぶ
+	void SetScene(std::unique_ptr<Scene> scene);
 
 	/// <summary>終了を要求する。次のフレームの頭でループを抜ける</summary>
 	///   ゲーム内のメニューから「終了」を押したときなどに使う
@@ -122,13 +124,18 @@ private:
 	//     ImGui は内部で device と SRV ヒープを掴んでいる
 	ImGuiManager imGuiManager_;
 
-
 	//   エディタ。オフスクリーンを2枚持つので、dxCommon_ より先に壊れる必要がある
 	//     GameScene から移してきた。シーンを増やしてもエディタは1つ
 	Editor editor_;
 
 	//   上の道具のポインタを束ねたもの
 	EngineContext context_{};
+
+	//   いま動いているシーン
+	//     いちばん最後に宣言する ＝ いちばん最初に壊れる
+	//       ・オブジェクトが持つ ComPtr を dxCommon_ より先に解放するため
+	//       ・editor_ が scene_ を指しているので、指す側より先に壊れるため
+	std::unique_ptr<Scene> scene_;
 
 	bool isEndRequest_ = false;
 };

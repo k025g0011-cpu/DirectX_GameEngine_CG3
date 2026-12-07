@@ -1,4 +1,6 @@
 #include "MyGame.h"
+#include "GameScene.h"
+#include <memory>
 
 // ════════════════════════════════════════════════════════════════════
 // 初期化
@@ -6,25 +8,10 @@
 void MyGame::Initialize() {
 
 	//   エンジンの道具を先に作る
-	//     これより前に GetContext() を呼んでも、中身は空
+	//     これより前に SetScene() を呼んでも、シーンに渡す道具が空
 	Framework::Initialize();
 
-	//   エディタは Framework が持っている。シーンは借りるだけ
-	gameScene_.Initialize(GetContext(), &GetEditor());
-}
-
-// ════════════════════════════════════════════════════════════════════
-// 更新
-//   時間・入力・ImGui のフレーム開始は Framework が済ませている
-// ════════════════════════════════════════════════════════════════════
-void MyGame::Update() {
-	gameScene_.Update();
-}
-
-// ════════════════════════════════════════════════════════════════════
-// 描画
-//   PreDraw / PostDraw と ImGui の描画は Framework が包んでいる
-// ════════════════════════════════════════════════════════════════════
-void MyGame::Draw() {
-	gameScene_.Draw();
+	//   最初のシーンを渡す
+	//     初期化とエディタへの登録は SetScene() がやってくれる
+	SetScene(std::make_unique<GameScene>());
 }

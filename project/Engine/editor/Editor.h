@@ -11,8 +11,8 @@
 #include "EngineContext.h"
 #include "RenderTexture.h"
 
-class Camera;
 class GameObject;
+class Scene;
 
 /// <summary>ビューに何を映すか</summary>
 enum class ViewMode : uint32_t {
@@ -24,20 +24,21 @@ enum class ViewMode : uint32_t {
 class Editor {
 public:
 	/// <summary>初期化</summary>
-	///   ゲームカメラはシーンができたあとに SetGameCamera で渡す
+	///   シーンは Framework::SetScene が設定する
 	///   Framework が Editor を作る時点では、まだシーンが存在しないため
 	void Initialize(const EngineContext& context);
 
-	/// <summary>ゲームビューで使うカメラを指定する</summary>
-	///   シーンが「このカメラがメイン」と宣言する窓口
-	///   E-1 で CameraComponent になったら、ここが差し替え点になる
-	void SetGameCamera(Camera* gameCamera) { gameCamera_ = gameCamera; }
+	/// <summary>いま編集しているシーンを指定する</summary>
+	///   オブジェクト一覧もゲームカメラも、ここから辿る
+	///   シーンを切り替えたら、この1本を差し替えるだけで済む
+	void SetScene(Scene* scene) { scene_ = scene; }
 
 	/// <summary>毎フレーム。レイアウト計算 → ドロップ取り込み → 各パネル描画 → デバッグカメラ更新</summary>
 	void Update();
 
-	/// <summary>オブジェクト一覧と詳細パネルを描く（GameScene から所有物を借りる）</summary>
-	void DrawObjectPanels(const std::vector<std::unique_ptr<GameObject>>& gameObjects);
+	/// <summary>オブジェクト一覧と詳細パネルを描く</summary>
+	///   一覧はシーンに訊く。渡してもらう必要が無くなった
+	void DrawObjectPanels();
 
 	/// <summary>基準グリッドと座標軸を PrimitiveDrawer に積む</summary>
 	///   エディタの備品なので、シーンではなくここが持つ
@@ -84,14 +85,16 @@ private:
 	const Matrix4x4& GetViewProjectionMatrix() const;
 
 	/// <summary>いまゲームカメラを使うべきか</summary>
-	///   ゲームビューでも、まだカメラを渡されていなければ編集カメラで代用する
-	///   起動直後の1フレームと、カメラを持たないシーンで nullptr 参照を防ぐ
+		///   ゲームビューでも、まだシーンが無ければ編集カメラで代用する
+		///   起動直後の1フレームで nullptr 参照を防ぐ
 	bool UseGameCamera() const {
-		return viewMode_ == ViewMode::Game && gameCamera_ != nullptr;
+		return viewMode_ == ViewMode::Game && scene_ != nullptr;
 	}
 
 	const EngineContext* context_ = nullptr;
-	Camera* gameCamera_ = nullptr;
+
+	//   いま編集しているシーン（借りているだけ。所有は Framework）
+	Scene* scene_ = nullptr;
 
 	EditorLayout layout_;
 	DebugCamera debugCamera_;

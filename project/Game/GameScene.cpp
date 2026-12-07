@@ -1,16 +1,17 @@
 #include "GameScene.h"
 
 #include "DirectXCommon.h"
-#include "TextureManager.h"
+#include "Editor.h"
+#include "GameTime.h"
+#include "Input.h"
+#include "Model.h"
 #include "ModelManager.h"
 #include "Object3dPipeline.h"
 #include "PrimitiveDrawer.h"
-#include "Input.h"
-#include "GameTime.h"
-#include "Model.h"
 #include "PrimitiveModel.h"
-#include "WinApp.h"
 #include "Quaternion.h"
+#include "TextureManager.h"
+#include "WinApp.h"
 // コンポーネントファイル
 #include "LightComponent.h"
 #include "MeshRenderer.h"
@@ -25,18 +26,11 @@
 // 初期化
 //   このシーンに何を出すかを決める場所
 // ════════════════════════════════════════════════════════════════════
-void GameScene::Initialize(const EngineContext& context, Editor* editor) {
+void GameScene::OnInitialize() {
 
-	context_ = context;	
-	editor_ = editor;
-
-	// ════════════════════════════════════════
-	// カメラ
-	//   エディタは Framework が作っている。こちらは
-	//   「ゲームビューで使うのはこのカメラ」と伝えるだけ
-	// ════════════════════════════════════════
-	camera_.Initialize(context_.winApp->GetAspectRatio());
-	editor_->SetGameCamera(&camera_);
+	//   context_ の設定とカメラの初期化は Scene::Initialize が済ませている
+	//   エディタへのシーン登録は Framework::SetScene が済ませている
+	//     ここは「このシーンに何を置くか」だけを書く
 
 	// ════════════════════════════════════════
 	// モデルを用意する
@@ -139,185 +133,50 @@ void GameScene::Initialize(const EngineContext& context, Editor* editor) {
 	spotObject->AddComponent<SpotLightComponent>();
 }
 
-// ════════════════════════════════════════════════════════════════════
-// GameObject を作ってシーンに登録する
-// ════════════════════════════════════════════════════════════════════
-GameObject* GameScene::CreateGameObject(const std::string& name) {
-
-	std::unique_ptr<GameObject> gameObject = std::make_unique<GameObject>();
-	gameObject->Initialize(context_, name);
-
-	// move する前に生ポインタを取っておく
-	GameObject* result = gameObject.get();
-
-	gameObjects_.push_back(std::move(gameObject));
-
-	return result;
-}
-
-// ════════════════════════════════════════════════════════════════════
-// モデルの階層を GameObject ツリーに展開する
-//   Blender で置いたオブジェクトが、そのままヒエラルキーに並ぶ
-// ════════════════════════════════════════════════════════════════════
-GameObject* GameScene::CreateObjectFromModel(const std::string& name, Model* model) {
-
-	// ────────────────────────────────────────────────────────────────
-	// 階層を持たないモデルは GameObject 1個で済ませる
-	//   PrimitiveModel が作った球などは nodes が空
-	//   MeshRenderer に Mesh を指定しなければ、モデル全体が描かれる
-	// ────────────────────────────────────────────────────────────────
-	if (model == nullptr || model->GetNodeCount() == 0) {
-		GameObject* object = CreateGameObject(name);
-		object->AddComponent<MeshRenderer>(model);
-		return object;
-	}
-
-	// ────────────────────────────────────────────────────────────────
-	// 階層があるときは、ルートノード（添字0）からたどる
-	// ────────────────────────────────────────────────────────────────
-	GameObject* root = BuildNodeObject(model, 0, nullptr);
-
-	//   ルートノードの名前は "RootNode" など機械的なものが入っている
-	//     ヒエラルキーで分かりやすいよう、呼び出し側が付けた名前に差し替える
-	root->SetName(name);
-
-	return root;
-}
-
-// ════════════════════════════════════════════════════════════════════
-// ノード1つを GameObject にして、子を再帰で作る
-// ════════════════════════════════════════════════════════════════════
-GameObject* GameScene::BuildNodeObject(Model* model, uint32_t nodeIndex, GameObject* parent) {
-
-	const ModelNode& node = model->GetNode(nodeIndex);
-
-	GameObject* object = CreateGameObject(node.name);
-	object->SetParent(parent);   // nullptr なら親なし
-
-	// ────────────────────────────────────────────────────────────────
-	// ノードの行列を Transform に移す
-	//   GameObject は行列ではなく scale/rotate/translate を持つので分解が必要
-	//   分解した値は、そのままインスペクタで編集できる
-	// ────────────────────────────────────────────────────────────────
-	object->GetTransform() = DecomposeAffineMatrix(node.localMatrix);
-
-	// ────────────────────────────────────────────────────────────────
-	// Mesh を持つノードだけ描画コンポーネントを足す
-	//   持たないノード（ルートや Blender のエンプティ）は変換だけの箱になる
-	// ────────────────────────────────────────────────────────────────
-	if (!node.meshIndices.empty()) {
-		MeshRenderer* renderer = object->AddComponent<MeshRenderer>(model);
-		renderer->SetMeshIndices(node.meshIndices);
-	}
-
-	// ────────────────────────────────────────────────────────────────
-	// 子を再帰で作る
-	//	　　ここで node への参照を持ち越して大丈夫な理由
-	//     伸びるのは gameObjects_（GameScene 側）で、model->nodes_ は変わらない
-	//     しかも gameObjects_ は unique_ptr の配列なので、
-	//     引っ越しても GameObject 本体は動かず、生ポインタは生き続ける
-	// ────────────────────────────────────────────────────────────────
-	for (const uint32_t childIndex : node.children) {
-		BuildNodeObject(model, childIndex, object);
-	}
-
-	return object;
-}
-
-
 
 // ════════════════════════════════════════════════════════════════════
 // 更新
 //   値を変えるだけ。描画コマンドは積まない
 // ════════════════════════════════════════════════════════════════════
-void GameScene::Update() {
+void GameScene::OnLateUpdate() {
+
+	//   カメラの更新と全オブジェクトの更新は Scene::Update が済ませている
+	//   ここに来た時点で、オブジェクトの位置は今フレームの最終値になっている
 
 	// ════════════════════════════════════════
-	// ① ゲームカメラ
-	//    エディタの更新は Framework::Run が済ませている
-	// ════════════════════════════════════════
-	camera_.Update();
-
-	// ════════════════════════════════════════
-	// ② このゲーム固有のパネル
-	// ════════════════════════════════════════
-	DrawSettingsPanel();
-	DrawDebugPanel();
-
-	// ③ オブジェクト一覧と詳細（中身はエディタが描く）
-	editor_->DrawObjectPanels(gameObjects_);
-
-	// ════════════════════════════════════════
-	// ⑥-a 全オブジェクトの更新
-	// ════════════════════════════════════════
-	for (const std::unique_ptr<GameObject>& gameObject : gameObjects_) {
-		gameObject->Update();
-	}
-
-
-	// ════════════════════════════════════════
-	// ⑥-b ライトを集めて定数バッファに詰める
-	//      オブジェクトの更新が終わった後でないと、位置が1フレーム古くなる
+	// ① ライトを集めて定数バッファに詰める
+	//    OnUpdate（オブジェクトの更新より前）に書くと位置が1フレーム古くなる
 	// ════════════════════════════════════════
 	CollectLights();
 
 	// ════════════════════════════════════════
-	// ⑦ UVTransform を反映する
+	// ② UVTransform を反映する
 	// ════════════════════════════════════════
-	Matrix4x4 uvTransformMatrixModel = MakeUVMatrix(uvTransformModel_);
+	const Matrix4x4 uvTransformMatrixModel = MakeUVMatrix(uvTransformModel_);
 
 	for (uint32_t i = 0; i < sphereModel_->GetMaterialCount(); ++i) {
 		sphereModel_->GetMaterialData(i)->uvTransform = uvTransformMatrixModel;
 	}
 
-	Matrix4x4 uvTransformMatrixSprite = MakeUVMatrix(uvTransformSprite_);
+	const Matrix4x4 uvTransformMatrixSprite = MakeUVMatrix(uvTransformSprite_);
 
 	sprite_.GetMaterialData()->uvTransform = uvTransformMatrixSprite;
 }
 
 // ════════════════════════════════════════════════════════════════════
-// 描画
-//   どこに・どのカメラで描くかはエディタが決める
-// ════════════════════════════════════════════════════════════════════
-void GameScene::Draw() {
-
-	RenderTexture& target = editor_->GetActiveRenderTexture();
-
-	target.PreDraw();
-	DrawScene(editor_->GetCameraData());
-	target.PostDraw();
-}
-
-// ════════════════════════════════════════════════════════════════════
 // シーンの中身を描く
-//   描画先は呼び出し側が設定済み。ここでは値を変えない
+//   描画先と線の描画は Framework::Run が済ませている
+//   ここでは値を変えない
 // ════════════════════════════════════════════════════════════════════
-void GameScene::DrawScene(const CameraData& camera) {
+void GameScene::Draw(const CameraData& camera) {
 
-	// ① 線の描画（自前の RootSignature / PSO に切り替わる）
-	//    Reset → 積む → Draw の順。Draw より後に積んでも間に合わない
-	context_.primitiveDrawer->Reset();
-
-	//   グリッドと座標軸はエディタの備品。出すかどうかも Editor が判断する
-	editor_->DrawEditorGizmos();
-
-	// オブジェクトのデバッグ線はシーン側が積む。出すかどうかはエディタに訊く
-	//   デバッグ表示は編集ビューのときだけ。ゲーム画面には出さない
-	if (editor_->IsGizmosVisible() && editor_->GetViewMode() == ViewMode::Edit) {
-		DrawGizmos();
-	}
-
-	context_.primitiveDrawer->Draw(camera.viewProjectionMatrix);
-
-	// ② 3D用パイプラインに戻す
+	// ① 3D用パイプラインに設定する
 	context_.object3dPipeline->SetPipeline();
 	// シーン共通の定数（ライト・カメラ）をルートに設定する（PS b1 / PS b2 ｜　パイプラインをセットするたびにこの設定を行う）
 	SetSceneConstants(camera);
 
-	// ③ 全オブジェクト
-	for (const std::unique_ptr<GameObject>& gameObject : gameObjects_) {
-		gameObject->Draw(camera);
-	}
+	// ② 全オブジェクト
+	DrawObjects(camera);
 
 	// ④ パーティクル（専用パス）
 	/*
@@ -349,11 +208,11 @@ void GameScene::DrawScene(const CameraData& camera) {
 		}
 	}
 
-	// ⑤ スプライトは Object3d のパイプラインを使うので、戻してから描く
+	// ④ スプライトは Object3d のパイプラインを使うので、戻してから描く
 	context_.object3dPipeline->SetPipeline();
 	SetSceneConstants(camera);
 
-	// ⑥ スプライト
+	// ⑤ スプライト
 	sprite_.Draw();
 }
 
@@ -454,27 +313,23 @@ void GameScene::CollectLights() {
 }
 
 // ════════════════════════════════════════════════════════════════════
-// デバッグ用の線を集める
-//   PrimitiveDrawer は線を溜めるだけなので、ここで呼んでも
-//   パイプラインは切り替わらない（Draw は呼び出し側が1回だけ行う）
+// このゲーム固有のパネル
+//   エディタが枠を持っているので、受け取って各パネルへ配る
 // ════════════════════════════════════════════════════════════════════
-void GameScene::DrawGizmos() {
+void GameScene::DrawPanels(Editor& editor) {
 
-	PrimitiveDrawer& drawer = *context_.primitiveDrawer;
-
-	for (const std::unique_ptr<GameObject>& gameObject : gameObjects_) {
-		gameObject->DrawGizmos(drawer);
-	}
+	DrawSettingsPanel(editor);
+	DrawDebugPanel(editor);
 }
 
 // ════════════════════════════════════════════════════════════════════
 // 設定パネル（このゲーム固有）
 //   枠はエディタから借りて、中身だけ書く
 // ════════════════════════════════════════════════════════════════════
-void GameScene::DrawSettingsPanel() {
+void GameScene::DrawSettingsPanel(Editor& editor) {
 #ifdef USE_IMGUI
 
-	if (editor_->BeginPanel(EditorPanel::Settings)) {
+	if (editor.BeginPanel(EditorPanel::Settings)) {
 
 		// ───── ゲームカメラ ─────
 		Vector3 cameraTranslate = camera_.GetTranslate();
@@ -540,7 +395,7 @@ void GameScene::DrawSettingsPanel() {
 		}
 
 	}
-	editor_->EndPanel();
+	editor.EndPanel();
 
 #endif
 }
@@ -548,10 +403,10 @@ void GameScene::DrawSettingsPanel() {
 // ════════════════════════════════════════════════════════════════════
 // デバッグパネル（このゲーム固有）
 // ════════════════════════════════════════════════════════════════════
-void GameScene::DrawDebugPanel() {
+void GameScene::DrawDebugPanel(Editor& editor) {
 #ifdef USE_IMGUI
 
-	if (editor_->BeginPanel(EditorPanel::Debug)) {
+	if (editor.BeginPanel(EditorPanel::Debug)) {
 
 		// ───── 時間 ─────
 		ImGui::Text("dt       : %.4f s", context_.gameTime->GetUnscaledDeltaTime());
@@ -569,11 +424,11 @@ void GameScene::DrawDebugPanel() {
 		ImGui::Separator();
 
 		// ───── ビューと編集カメラ ─────
-		const DebugCamera& debugCamera = editor_->GetDebugCamera();
+		const DebugCamera& debugCamera = editor.GetDebugCamera();
 
 		ImGui::Text("view     : %s",
-			editor_->GetViewMode() == ViewMode::Edit ? "編集" : "ゲーム");
-		ImGui::Text("hovered  : %s", editor_->IsViewHovered() ? "YES" : "no");
+			editor.GetViewMode() == ViewMode::Edit ? "編集" : "ゲーム");
+		ImGui::Text("hovered  : %s", editor.IsViewHovered() ? "YES" : "no");
 		ImGui::Text("cam input: %s", debugCamera.IsInputEnabled() ? "ENABLED" : "disabled");
 		ImGui::Separator();
 
@@ -593,7 +448,7 @@ void GameScene::DrawDebugPanel() {
 			context_.input->GetMouseMove().x, context_.input->GetMouseMove().y,
 			context_.input->GetMouseWheel());
 	}
-	editor_->EndPanel();
+	editor.EndPanel();
 
 #endif
 }

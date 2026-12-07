@@ -1,14 +1,15 @@
 #include "Editor.h"
 
+#include "AssetDatabase.h" // AssetEntry / AssetType / GetTypeName を使う
 #include "Camera.h"
 #include "DirectXCommon.h"
 #include "EngineContext.h"
-#include "AssetDatabase.h" // AssetEntry / AssetType / GetTypeName を使う
 #include "GameObject.h"
 #include "GameTime.h"
-#include "WinApp.h"
-#include "PrimitiveDrawer.h"
 #include "ImGuiManager.h"
+#include "PrimitiveDrawer.h"
+#include "Scene.h"
+#include "WinApp.h"
 
 #ifdef USE_IMGUI
 #include "externals/imgui/imgui.h"
@@ -122,7 +123,7 @@ RenderTexture& Editor::GetActiveRenderTexture() {
 // ════════════════════════════════════════════════════════════════════
 const Matrix4x4& Editor::GetViewProjectionMatrix() const {
 	return UseGameCamera()
-		? gameCamera_->GetViewProjectionMatrix()
+		? scene_->GetMainCamera().GetViewProjectionMatrix()
 		: debugCamera_.GetViewProjectionMatrix();
 }
 
@@ -132,7 +133,7 @@ const Matrix4x4& Editor::GetViewProjectionMatrix() const {
 // ════════════════════════════════════════════════════════════════════
 const Matrix4x4& Editor::GetViewMatrix() const {
 	return UseGameCamera()
-		? gameCamera_->GetViewMatrix()
+		? scene_->GetMainCamera().GetViewMatrix()
 		: debugCamera_.GetViewMatrix();
 }
 
@@ -141,7 +142,7 @@ const Matrix4x4& Editor::GetViewMatrix() const {
 // ════════════════════════════════════════════════════════════════════
 const Matrix4x4& Editor::GetProjectionMatrix() const {
 	return UseGameCamera()
-		? gameCamera_->GetProjectionMatrix()
+		? scene_->GetMainCamera().GetProjectionMatrix()
 		: debugCamera_.GetProjectionMatrix();
 }
 
@@ -160,7 +161,7 @@ CameraData Editor::GetCameraData() const {
 	// カメラの位置。鏡面反射で「どこから見ているか」に使う
 	//   Camera は親を持たないので、translate がそのままワールド座標になる
 	camera.worldPosition = UseGameCamera()
-		? gameCamera_->GetTranslate()
+		? scene_->GetMainCamera().GetTranslate()
 		: debugCamera_.GetWorldPosition();
 
 	return camera;
@@ -576,9 +577,18 @@ bool Editor::DrawViewImage(RenderTexture& renderTexture) {
 // オブジェクト一覧と詳細
 //   オブジェクトやコンポーネントが増えても、このコードは変わらない
 // ════════════════════════════════════════════════════════════════════
-void Editor::DrawObjectPanels(
-	const std::vector<std::unique_ptr<GameObject>>& gameObjects) {
+void Editor::DrawObjectPanels() {
 #ifdef USE_IMGUI
+
+	//   シーンがまだ無ければ描くものが無い
+	//     SetScene より前に呼ばれても落ちないようにしておく
+	if (scene_ == nullptr) {
+		return;
+	}
+
+	//   一覧をシーンに訊く。回すだけなので span で受ける
+	const std::span<const std::unique_ptr<GameObject>> gameObjects =
+		scene_->GetGameObjects();
 
 	// ───────────────────────────────────────
 	// オブジェクト一覧
@@ -639,7 +649,5 @@ void Editor::DrawObjectPanels(
 	}
 	layout_.EndPanel();
 
-#else
-	(void)gameObjects;
 #endif
 }
