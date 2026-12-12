@@ -1,12 +1,10 @@
 #include "GameScene.h"
 
-#include "DirectXCommon.h"
 #include "Editor.h"
 #include "GameTime.h"
 #include "Input.h"
 #include "Model.h"
 #include "ModelManager.h"
-#include "Object3dPipeline.h"
 #include "PrimitiveDrawer.h"
 #include "PrimitiveModel.h"
 #include "Quaternion.h"
@@ -36,23 +34,33 @@ void GameScene::OnInitialize() {
 	// モデルを用意する
 	//   ModelManager が所有するので、ここはポインタを借りるだけ
 	// ════════════════════════════════════════
-	sphereModel_ = context_.modelManager->Create("Sphere16",  // このモデル変数ローカル変数でいいかも
+	//   メンバにするのは「あとで中身を触るモデル」だけ
+	//     sphereModel_ は OnLateUpdate で UV を書き換えるのでメンバ
+	sphereModel_ = context_.modelManager->Create("Sphere16",
 		PrimitiveModel::CreateSphere(16, "resources/uvChecker.png"));
 
-	suzanneModel_ = context_.modelManager->Load("resources/suzanne.obj");
+	//   suzanne は置くだけなので、借りた先をその場で使い切る
+	Model* suzanneModel = context_.modelManager->Load("resources/suzanne.obj");
 
 	// ════════════════════════════════════════
 	// オブジェクトを配置する
 	//   「箱を作る → 位置を決める → 機能を足す」の3手順
+	//
+	//   作ったあと触らないオブジェクトはローカル変数で受ける
+	//     メンバにすると「あとで使うのかな」と読む人を迷わせる
 	// ════════════════════════════════════════
-	sphereObject_ = CreateGameObject("Sphere1");
-	sphereObject_->GetTransform().translate = { 0.0f, 0.0f, 0.0f };
-	sphereObject_->AddComponent<MeshRenderer>(sphereModel_);
-	sphereObject_->AddComponent<Rotator>();
+	GameObject* sphere1 = CreateGameObject("Sphere1");
+	sphere1->GetTransform().translate = { 0.0f, 0.0f, 0.0f };
+	sphere1->AddComponent<MeshRenderer>(sphereModel_);
+	sphere1->AddComponent<Rotator>();
 
-	sphereObject_ = CreateGameObject("Sphere2");
-	sphereObject_->GetTransform().translate = { 0.0f, 3.0f, 0.0f };
-	sphereObject_->AddComponent<MeshRenderer>(sphereModel_);
+	GameObject* sphere2 = CreateGameObject("Sphere2");
+	sphere2->GetTransform().translate = { 0.0f, 3.0f, 0.0f };
+	sphere2->AddComponent<MeshRenderer>(sphereModel_);
+
+	//   読み込んだ suzanne も1体置いておく（今まで読むだけで置いていなかった）
+	GameObject* suzanne = CreateObjectFromModel("Suzanne", suzanneModel);
+	suzanne->GetTransform().translate = { 3.0f, 0.0f, 0.0f };
 
 	// ════════════════════════════════════════
 	// パーティクル
@@ -72,45 +80,12 @@ void GameScene::OnInitialize() {
 		uvCheckerTextureIndex, { 640.0f, 360.0f }, context_.winApp->GetClientSize());
 
 	// ════════════════════════════════════════
-	// カメラの位置の定数バッファ（鏡面反射用。シーンに1つ）
-	//   中身は毎フレーム DrawScene で書き換える
-	// ════════════════════════════════════════
-	cameraResource_ = context_.dxCommon->CreateBufferResource(sizeof(CameraForGPU));
-	cameraResource_->Map(0, nullptr, reinterpret_cast<void**>(&cameraData_));
-
-	cameraData_->worldPosition = Vector3{ 0.0f, 0.0f, 0.0f };
-
-
-	// ════════════════════════════════════════
-	// ライトの個数を伝える定数バッファ
-	// ════════════════════════════════════════
-	lightCountResource_ = context_.dxCommon->CreateBufferResource(sizeof(LightCount));
-	lightCountResource_->Map(0, nullptr, reinterpret_cast<void**>(&lightCountData_));
-
-	// ════════════════════════════════════════
-	// 平行光源の定数バッファ（シーンに1つ。モデルとスプライトで共通）
-	// ════════════════════════════════════════
-	directionalLightResource_ = context_.dxCommon->CreateBufferResource(
-		sizeof(DirectionalLight) * kMaxDirectionalLights);
-	directionalLightResource_->Map(0, nullptr,
-		reinterpret_cast<void**>(&directionalLightData_));
-
-	// ════════════════════════════════════════
-	// 点光源の定数バッファ
- 	// ════════════════════════════════════════
-	pointLightResource_ = context_.dxCommon->CreateBufferResource(sizeof(PointLight) * kMaxPointLights);
-	pointLightResource_->Map(0, nullptr, reinterpret_cast<void**>(&pointLightData_));
-
-
-	// ════════════════════════════════════════
-	//   スポットライトの定数バッファ
-	// ════════════════════════════════════════
-	spotLightResource_ = context_.dxCommon->CreateBufferResource(sizeof(SpotLight) * kMaxSpotLights);
-	spotLightResource_->Map(0, nullptr, reinterpret_cast<void**>(&spotLightData_));
-
-	// ════════════════════════════════════════
 	// ライトを「オブジェクト」として置く
 	//   他のオブジェクトと同じ3手順：箱を作る → 位置と向きを決める → 機能を足す
+	//
+	//   定数バッファは Renderer が持っている。ここは「置く」だけでよい
+	//     Renderer::CollectLights が毎フレーム、
+	//     シーン内の LightComponent を探して GPU へ詰めてくれる
 	// ════════════════════════════════════════
 
 	//   太陽（真上から下へ）。+Z を下に向けるので X 軸まわりに 90度
@@ -144,13 +119,12 @@ void GameScene::OnLateUpdate() {
 	//   ここに来た時点で、オブジェクトの位置は今フレームの最終値になっている
 
 	// ════════════════════════════════════════
-	// ① ライトを集めて定数バッファに詰める
-	//    OnUpdate（オブジェクトの更新より前）に書くと位置が1フレーム古くなる
-	// ════════════════════════════════════════
-	CollectLights();
-
-	// ════════════════════════════════════════
-	// ② UVTransform を反映する
+	// UVTransform を反映する
+	//
+	//   ライト集めは Renderer::CollectLights へ移した
+	//     Renderer::Render は Framework::Run の中で scene_->Update() より
+	//     後に走るので、ライトの位置は今フレームの最終値のまま読まれる
+	//     「1フレーム古くなる」問題は、場所が変わっても起きていない
 	// ════════════════════════════════════════
 	const Matrix4x4 uvTransformMatrixModel = MakeUVMatrix(uvTransformModel_);
 
@@ -164,152 +138,16 @@ void GameScene::OnLateUpdate() {
 }
 
 // ════════════════════════════════════════════════════════════════════
-// シーンの中身を描く
-//   描画先と線の描画は Framework::Run が済ませている
-//   ここでは値を変えない
+// このシーンにしか無いものを描く
+//   パイプラインとシーン共通の定数は Renderer が設定済み
+//   全オブジェクトとパーティクルも Renderer が描き終えている
+//
+//   引数名を書かないのは、camera を使わないため
+//     スプライトは自前の平行投影行列を持っていて、3Dのカメラを見ない
+//     名前を書かずに型だけ残せば「使っていない」と明示でき、警告も出ない
 // ════════════════════════════════════════════════════════════════════
-void GameScene::Draw(const CameraData& camera) {
-
-	// ① 3D用パイプラインに設定する
-	context_.object3dPipeline->SetPipeline();
-	// シーン共通の定数（ライト・カメラ）をルートに設定する（PS b1 / PS b2 ｜　パイプラインをセットするたびにこの設定を行う）
-	SetSceneConstants(camera);
-
-	// ② 全オブジェクト
-	DrawObjects(camera);
-
-	// ④ パーティクル（専用パス）
-	/*
-	パーティクルは別のパイプラインを使うので、③のループの中では描けない。
-	③の途中でパイプラインを切り替えると、後続の MeshRenderer が壊れる
-	*/
-
-	//	入れ物はループの外で1つ作って使い回す
-	//	中で作ると、オブジェクトの数だけメモリ確保が起きる
-	std::vector<ParticleEmitter*> emitters;
-
-	for (const std::unique_ptr<GameObject>& gameObject : gameObjects_) {
-		//   親が止まっていれば、子のパーティクルも描かない
-		if (!gameObject->IsActiveInHierarchy()) {
-			continue;
-		}
-
-		//  ParticleEmitter を持つオブジェクトだけ、別ループで描く
-		gameObject->GetComponents<ParticleEmitter>(emitters);
-		
-		//   1つも持っていないオブジェクトはスキップ
-		for (ParticleEmitter* emitter : emitters) {
-
-			if (!emitter->IsEnabled()) {
-				continue;
-			}
-
-			emitter->DrawParticles(camera);
-		}
-	}
-
-	// ④ スプライトは Object3d のパイプラインを使うので、戻してから描く
-	context_.object3dPipeline->SetPipeline();
-	SetSceneConstants(camera);
-
-	// ⑤ スプライト
+void GameScene::Draw(const CameraData&) {
 	sprite_.Draw();
-}
-
-// ════════════════════════════════════════════════════════════════════
-// シーン共通の定数をルートに設定する
-//   ルートシグネチャを設定し直すと、それまでの引数は全部無効になる
-//     SetPipeline() を呼ぶたびに、この関数も呼び直す必要がある
-// ════════════════════════════════════════════════════════════════════
-void GameScene::SetSceneConstants(const CameraData& camera) {
-
-	ID3D12GraphicsCommandList* commandList = context_.dxCommon->GetCommandList().Get();
-
-	// カメラの位置を GPU へ送る（鏡面反射の視線計算に使う）
-	cameraData_->worldPosition = camera.worldPosition;
-
-	// --- CBV として渡す ----------------------------
-	
-	// ＜ライトの個数の定数バッファ＞アドレスをルート番号にセット
-	commandList->SetGraphicsRootConstantBufferView(
-		Object3dPipeline::kRootParameterLightCount,
-		lightCountResource_->GetGPUVirtualAddress());
-
-	// ＜カメラの位置（world座標）の定数バッファ＞アドレスをルート番号にセット　（ 主に鏡面反射用 ）
-	commandList->SetGraphicsRootConstantBufferView(
-		Object3dPipeline::kRootParameterCamera,
-		cameraResource_->GetGPUVirtualAddress());
-
-	// --- StructuredBuffer (配列） なので SRV として渡す ----------------------------
-
-	// ＜平行光源の定数バッファ＞アドレスをルート番号にセット
-	commandList->SetGraphicsRootShaderResourceView(
-		Object3dPipeline::kRootParameterDirectionalLights,
-		directionalLightResource_->GetGPUVirtualAddress());
-
-	// ＜点光源の定数バッファ＞アドレスをルート番号にセット
-	commandList->SetGraphicsRootShaderResourceView(
-		Object3dPipeline::kRootParameterPointLights,
-		pointLightResource_->GetGPUVirtualAddress());
-
-	// ＜スポットライトの定数バッファ＞アドレスをルート番号にセット
-	commandList->SetGraphicsRootShaderResourceView(
-		Object3dPipeline::kRootParameterSpotLights,
-		spotLightResource_->GetGPUVirtualAddress());
-}
-
-// ════════════════════════════════════════════════════════════════════
-// シーン内のライトを集めて定数バッファに詰める
-//   シェーダのスロットは種類ごとに1つなので、見つかった最後の1つを使う
-//   1つも無ければ intensity = 0 で消灯する
-// ════════════════════════════════════════════════════════════════════
-void GameScene::CollectLights() {
-
-	//   既定値のリセットは不要になった
-	//     「使わない枠」は個数で切るので、中身がゴミでも読まれない
-	uint32_t directionalCount = 0;
-	uint32_t pointCount = 0;
-	uint32_t spotCount = 0;
-
-	for (const std::unique_ptr<GameObject>& gameObject : gameObjects_) {
-
-		//   親が止まっていれば、そのライトも消える
-		if (!gameObject->IsActiveInHierarchy()) {
-			continue;
-		}
-
-
-		//   平行光源
-		DirectionalLightComponent* directional =
-			gameObject->GetComponent<DirectionalLightComponent>();
-		if (directional != nullptr && directional->IsEnabled()
-			&& directionalCount < kMaxDirectionalLights) {
-			directionalLightData_[directionalCount] = directional->MakeGpuData();
-			++directionalCount;
-		}
-
-		//   点光源
-		PointLightComponent* point = gameObject->GetComponent<PointLightComponent>();
-		if (point != nullptr && point->IsEnabled()
-			&& pointCount < kMaxPointLights) {
-			pointLightData_[pointCount] = point->MakeGpuData();
-			++pointCount;
-		}
-
-		//   スポットライト
-		SpotLightComponent* spot = gameObject->GetComponent<SpotLightComponent>();
-		if (spot != nullptr && spot->IsEnabled()
-			&& spotCount < kMaxSpotLights) {
-			spotLightData_[spotCount] = spot->MakeGpuData();
-			++spotCount;
-		}
-	}
-
-	// 詰め終わってから個数を書く
-	lightCountData_->directionalCount = directionalCount;
-	lightCountData_->pointCount = pointCount;
-	lightCountData_->spotCount = spotCount;
-	lightCountData_->padding = 0;
 }
 
 // ════════════════════════════════════════════════════════════════════
