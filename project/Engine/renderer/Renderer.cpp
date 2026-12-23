@@ -154,7 +154,7 @@ void Renderer::DrawObjects(Scene& scene, const CameraData& camera) {
 // ════════════════════════════════════════════════════════════════════
 // パーティクル（専用パス）
 //   パーティクルは別のパイプラインを使うので、オブジェクトのループの
-//   中では описать描けない。途中で切り替えると後続の MeshRenderer が壊れる
+//   中では描けない。途中で切り替えると後続の MeshRenderer が壊れる
 // ════════════════════════════════════════════════════════════════════
 void Renderer::DrawParticles(Scene& scene, const CameraData& camera) {
 

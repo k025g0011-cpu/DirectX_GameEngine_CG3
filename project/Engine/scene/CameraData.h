@@ -9,10 +9,11 @@
 //
 //   必要な情報が増えたらここにメンバを足すだけでよく、
 //   各 Draw の宣言を書き換える必要がない
+//   各Drawファイルの引数がCameraDataだけになり、見通しがよくなる
 // ════════════════════════════════════════════════════════════════════
 struct CameraData {
-	Matrix4x4 viewMatrix{};             // 世界をカメラ基準に直す
+	Matrix4x4 viewMatrix{};             // 世界をカメラ基準に直す (ビルボードなどで使う）
 	Matrix4x4 projectionMatrix{};       // 3Dを画面に潰す
-	Matrix4x4 viewProjectionMatrix{};   // 上2つを合成したもの（使用頻度が高いので持つ）
+	Matrix4x4 viewProjectionMatrix{};   // どこから、どう見てるか　＝　上2つを合成したもの（使用頻度が高いので持つ）
 	Vector3   worldPosition{};          // カメラの位置。鏡面反射の視線計算に使う
 };

@@ -22,7 +22,8 @@ public:
 	/// <summary>初期化</summary>
 	/// <param name="context">エンジンの道具。コンポーネントが借りる</param>
 	/// <param name="name">ヒエラルキーに出る名前</param>
-	void Initialize(const EngineContext& context, const std::string& name);
+	/// <param name="id">シーンが採番した一意の番号。以後変わらない</param>
+	void Initialize(const EngineContext& context, const std::string& name, uint32_t id);
 
 	/// <summary>毎フレームの更新。全コンポーネントに配る</summary>
 	void Update();
@@ -99,6 +100,21 @@ public:
 	const std::string& GetName() const { return name_; }
 	void SetName(const std::string& name) { name_ = name; }
 
+	/// <summary>シーンが採番した一意の番号</summary>
+	///   生成時に決まり、以後変わらない。だからセッターは無い
+	///   ・シーンの保存／読み込みで、親子関係をポインタではなく番号で表す
+	///   ・「このポインタがまだ生きているか」を確かめる手がかりになる
+	uint32_t GetId() const { return id_; }
+
+	/// <summary>種類を表す文字列。空なら未設定</summary>
+	///   "Enemy" / "Player" / "Bullet" のように使い、Scene::FindByTag で引く
+	///   名前は個体を指し、タグは種類を指す（名前は重複しうるが、意味が違う）
+	const std::string& GetTag() const { return tag_; }
+	void SetTag(const std::string& tag) { tag_ = tag; }
+
+	/// <summary>タグが一致するか。比較を1箇所にまとめる</summary>
+	bool CompareTag(const std::string& tag) const { return tag_ == tag; }
+
 	/// <summary>false なら Update / Draw ごとスキップされる</summary>
 	bool IsActive() const { return isActive_; }
 	void SetActive(bool active) { isActive_ = active; }
@@ -123,6 +139,30 @@ public:
 		return (parent_ == nullptr) ? true : parent_->IsActiveInHierarchy();
 	}
 
+	// ────────────────────────────────────────────────────────────────
+	// 寿命
+	//   Destroy() は印を付けるだけ。実際に消えるのは Scene::Update() の最後
+	//     走査の最中に gameObjects_ から取り除くと、ループが壊れるため
+	// ────────────────────────────────────────────────────────────────
+
+	/// <summary>このオブジェクトと、その子孫すべてに破棄の印を付ける</summary>
+	///   何度呼んでも安全。すでに印が付いていれば何もしない
+	///   取り消す手段は用意しない（戻せる操作にすると、消えかけの参照が復活してしまう）
+	void Destroy();
+
+	/// <summary>破棄が予約されているか</summary>
+	///   true の間は Update / Draw がスキップされ、フレームの最後に本当に消える
+	bool IsDestroyed() const { return isDestroyed_; }
+
+	/// <summary>今フレーム、動かしてよいか</summary>
+	///   Update / Draw / DrawGizmos が入口で使う唯一の判定
+	///     3箇所に同じ条件を書かないよう、ここ1箇所にまとめてある
+	///
+	///   isDestroyed_ を先に見るのは、親をさかのぼる処理を省けるため
+	bool IsRunnable() const {
+		return !isDestroyed_ && IsActiveInHierarchy();
+	}
+
 	/// <summary>エンジンの道具</summary>
 	const EngineContext& GetContext() const { return *context_; }
 
@@ -130,9 +170,18 @@ private:
 	// 借りているもの（所有していない）
 	const EngineContext* context_ = nullptr;
 
+	// ────────────────────────────────────────────────────────────────
+	// 基本情報
+	//   id_ は Initialize で1回だけ決まる。0 は「未初期化」を表す
+	// ────────────────────────────────────────────────────────────────
+	uint32_t    id_ = 0;
 	std::string name_;
+	std::string tag_;
 	bool isActive_ = true;
 
+	// 破棄の予約。一度 true になったら false には戻らない
+	//   isActive_ と違い、子にも書き込む（Destroy() が再帰で付ける）
+	bool isDestroyed_ = false;
 	// 必ず持つ。既定値は Transform 側に書いてある（scale = 1、回転なし、原点）
 	Transform transform_{};
 

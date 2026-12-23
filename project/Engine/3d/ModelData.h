@@ -73,7 +73,7 @@ struct Mesh {
 //   ・localMatrix は「親から見た変換」（エンジンの座標系・行ベクトル規約）
 //   ・子は 添字で持つ。ポインタだと vector の引っ越しでぶっ壊れる
 // ════════════════════════════════════════════════════════════════════
-struct ModelNode {
+struct ModelNode{
     // 表示名（Blender で付けた名前がそのまま入る）
     std::string name;
 

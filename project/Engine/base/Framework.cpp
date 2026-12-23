@@ -82,8 +82,10 @@ void Framework::Run() {
 		// ③ 描画
 		dxCommon_.PreDraw();
 
-		//    描く順番は Renderer が持っている
-		//      何があるかはシーンが、どこに・どのカメラで描くかはエディタが答える
+		//   描く順番は Renderer が持っている
+		//    何があるかはシーンが、どこに・どのカメラで描くかはエディタが答える
+		// 
+		//  要約＞現在選択されているオフスクリーン側のテクスチャに描画処理（内部で描画先をRenderTextureに切り替えている）
 		RenderTexture& presented = renderer_.Render(*scene_, editor_);
 
 		// ────────────────────────────────────────────────────────
@@ -103,9 +105,11 @@ void Framework::Run() {
 
 		// 描画先をスワップチェーンに戻して ImGui を描く
 		dxCommon_.SetSwapChainRenderTarget();
+		// 完成されたRenderTextureとその他パネルをバックバッファに描画する--------------------------------------------------------------	 ＞ReleaseビルドではImGuiが無効化されているので、バックバッファの画面に直接描画する形が上のコピー処理。
+																				
 		imGuiManager_.Draw();
 
-		dxCommon_.PostDraw();
+		dxCommon_.PostDraw(); // 実際に描画命令をGPUに送り、バックバッファを画面に表示する。
 	}
 
 	Finalize();

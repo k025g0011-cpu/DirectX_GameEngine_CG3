@@ -40,7 +40,38 @@ void Scene::Update() {
 
 	// ④ ③の結果を読む処理
 	OnLateUpdate();
+
+	// ⑤ 破棄の予約を回収する（走査が全部終わったあと）
+	RemoveDestroyedObjects();
 }
+
+// ════════════════════════════════════════════════════════════════════
+// 破棄の印が付いたオブジェクトを取り除く
+//   ③ と ④ のどちらからも Destroy() が呼ばれうるので、両方の後ろに置く
+// ════════════════════════════════════════════════════════════════════
+void Scene::RemoveDestroyedObjects() {
+
+	// ────────────────────────────────────────────────────────────────
+	// ① 親とのつながりを切る
+	//   生き残る親の children_ に、消えるオブジェクトの住所が残るのを防ぐ
+	//     SetParent(nullptr) が、親の children_ から自分を外してくれる
+	//   消す前にやる。消してから触ると、片付いた領域を触ることになる
+	// ────────────────────────────────────────────────────────────────
+	for (const std::unique_ptr<GameObject>& gameObject : gameObjects_) {
+		if (gameObject->IsDestroyed()) {
+			gameObject->SetParent(nullptr);
+		}
+	}
+
+	// ────────────────────────────────────────────────────────────────
+	// ② 配列から外す
+	//   unique_ptr が外れた時点で、GameObject も中の Component も片付く
+	// ────────────────────────────────────────────────────────────────
+	std::erase_if(gameObjects_, [](const std::unique_ptr<GameObject>& gameObject) {
+		return gameObject->IsDestroyed();
+		});
+}
+
 
 // ════════════════════════════════════════════════════════════════════
 // GameObject を作ってシーンに登録する
@@ -48,7 +79,10 @@ void Scene::Update() {
 GameObject* Scene::CreateGameObject(const std::string& name) {
 
 	std::unique_ptr<GameObject> gameObject = std::make_unique<GameObject>();
-	gameObject->Initialize(context_, name);
+
+	//   ID はここで1回だけ配る。配ったら必ず進める（同じ番号を2回配らない）
+	gameObject->Initialize(context_, name, nextGameObjectId_);
+	++nextGameObjectId_;
 
 	// move する前に生ポインタを取っておく
 	GameObject* result = gameObject.get();
@@ -149,5 +183,79 @@ void Scene::DrawGizmos() {
 
 	for (const std::unique_ptr<GameObject>& gameObject : gameObjects_) {
 		gameObject->DrawGizmos(drawer);
+	}
+}
+
+// ════════════════════════════════════════════════════════════════════
+// ID で探す
+//   ID は一意なので、見つかった時点で打ち切ってよい
+// ════════════════════════════════════════════════════════════════════
+GameObject* Scene::FindById(uint32_t id) const {
+
+	//   0 は「未初期化」を表す値なので、誰にも一致しない
+	if (id == 0) {
+		return nullptr;
+	}
+
+	for (const std::unique_ptr<GameObject>& gameObject : gameObjects_) {
+		if (gameObject->GetId() == id) {
+			return gameObject.get();
+		}
+	}
+	return nullptr;
+}
+
+// ════════════════════════════════════════════════════════════════════
+// 名前で探す
+//   名前は重複しうる。先に作られたほうが返る
+// ════════════════════════════════════════════════════════════════════
+GameObject* Scene::FindByName(const std::string& name) const {
+
+	for (const std::unique_ptr<GameObject>& gameObject : gameObjects_) {
+		if (gameObject->GetName() == name) {
+			return gameObject.get();
+		}
+	}
+	return nullptr;
+}
+
+// ════════════════════════════════════════════════════════════════════
+// タグで探す
+//   空のタグを渡すと、タグを付けていないオブジェクトが全部一致してしまう
+//   意図しない結果になるので、空は「該当なし」として扱う
+// ════════════════════════════════════════════════════════════════════
+GameObject* Scene::FindByTag(const std::string& tag) const {
+
+	if (tag.empty()) {
+		return nullptr;
+	}
+
+	for (const std::unique_ptr<GameObject>& gameObject : gameObjects_) {
+		if (gameObject->CompareTag(tag)) {
+			return gameObject.get();
+		}
+	}
+	return nullptr;
+}
+
+// ════════════════════════════════════════════════════════════════════
+// タグが一致するものを全部集める
+//   GameObject::GetComponents と同じ作法：結果は引数に詰める
+// ════════════════════════════════════════════════════════════════════
+void Scene::FindAllByTag(const std::string& tag, std::vector<GameObject*>& result) const {
+
+	// ① 結果の入れ物を空にする（呼ぶ側が使い回す前提なので、毎回空にする）
+	//     clear は容量を保つので、2回目以降はメモリ確保が起きない
+	result.clear();
+
+	if (tag.empty()) {
+		return;
+	}
+
+	// ② 全オブジェクトを調べる
+	for (const std::unique_ptr<GameObject>& gameObject : gameObjects_) {
+		if (gameObject->CompareTag(tag)) {
+			result.push_back(gameObject.get());
+		}
 	}
 }

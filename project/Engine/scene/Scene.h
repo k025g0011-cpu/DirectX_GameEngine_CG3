@@ -79,6 +79,27 @@ public:
 	/// <summary>ゲームビューで使うカメラ</summary>
 	Camera& GetMainCamera() { return camera_; }
 
+	// ────────────────────────────────────────────────────────────────
+	// 検索
+	//   どれも線形探索。オブジェクトが数百個までなら毎フレーム呼んでも問題ない
+	//   見つからなければ nullptr を返す（呼ぶ側が必ず確かめること）
+	// ────────────────────────────────────────────────────────────────
+
+	/// <summary>ID で探す。ID は一意なので、見つかれば必ず1個</summary>
+	GameObject* FindById(uint32_t id) const;
+
+	/// <summary>名前で探す。同名があれば、先に作られたほうが返る</summary>
+	GameObject* FindByName(const std::string& name) const;
+
+	/// <summary>タグで探す。複数あれば、先に作られたほうが返る</summary>
+	GameObject* FindByTag(const std::string& tag) const;
+
+	/// <summary>タグが一致するものを全部集める</summary>
+	///   戻り値ではなく引数に詰めるのは、毎フレーム呼ばれても確保が起きないようにするため
+	///   呼ぶ側がループの外で1つ用意して使い回す
+	/// <param name="result">結果の入れ物。中身は最初に空にされる</param>
+	void FindAllByTag(const std::string& tag, std::vector<GameObject*>& result) const;
+
 protected:
 	// 直接 new させない。派生クラスからだけ構築できる
 	Scene() = default;
@@ -122,4 +143,18 @@ protected:
 private:
 	/// <summary>ノード1つを GameObject にして、子を再帰で作る</summary>
 	GameObject* BuildNodeObject(Model* model, uint32_t nodeIndex, GameObject* parent);
+
+	/// <summary>破棄の印が付いたオブジェクトを配列から取り除く</summary>
+	///   Update() の最後だけが呼ぶ。外から好きな時に呼ばれると、
+	///   走査の最中に配列が変わって壊れるので private にしてある
+	void RemoveDestroyedObjects();
+
+	// ────────────────────────────────────────────────────────────────
+	// 次に配る ID
+	//   1 から始める。0 は「まだ Initialize されていない」を表す値として空ける
+	//   減らさない。消したオブジェクトの番号は再利用しない
+	//     再利用すると、古いポインタと新しいオブジェクトの ID が一致して、
+	//     「生きているか」の判定が嘘になる
+	// ────────────────────────────────────────────────────────────────
+	uint32_t nextGameObjectId_ = 1;
 };

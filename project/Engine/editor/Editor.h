@@ -75,6 +75,9 @@ private:
 	void DrawAssetPanel();
 	/// <summary>1オブジェクトとその子を再帰で描く</summary>
 	void DrawObjectNode(GameObject* object);
+	/// <summary>いま選んでいるオブジェクト（未選択・破棄済みなら nullptr）</summary>
+	///   ID から毎回引き直す。シーン未設定でも安全に nullptr を返す
+	GameObject* GetSelectedObject() const;
 
 	// ────────────────────────────────────────────────────────────────
 	// GetCameraData() の内訳
@@ -112,8 +115,11 @@ private:
 	bool showGrid_ = true;      // 基準グリッドと座標軸
 	bool showGizmos_ = true;    // 各オブジェクトのデバッグ線
 
-	// いま選んでいるオブジェクト（借りているだけ。所有権は Scene にある）
-	GameObject* selectedObject_ = nullptr;
+	// いま選んでいるオブジェクトの ID（0 なら未選択）
+	//   ポインタでは持たない
+	//     破棄されても住所だけが残り、次のフレームで解放済み領域を触って落ちる
+	//   selectedAssetPath_ と同じ考え方：消えうるものを住所や添字で覚えない
+	uint32_t selectedObjectId_ = 0;
 
 	// ドラッグで親子を変える予約
 	//   走査中に SetParent すると children_ が書き換わって壊れるので、

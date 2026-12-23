@@ -21,10 +21,12 @@ namespace {
 
 // ════════════════════════════════════════════════════════════════════
 // 初期化
+//   id は Scene が採番して渡す。ここで1回だけ決まり、以後変わらない
 // ════════════════════════════════════════════════════════════════════
-void GameObject::Initialize(const EngineContext& context, const std::string& name) {
+void GameObject::Initialize(const EngineContext& context, const std::string& name, uint32_t id) {
 	context_ = &context;
 	name_ = name;
+	id_ = id;
 }
 
 // ════════════════════════════════════════════════════════════════════
@@ -32,7 +34,7 @@ void GameObject::Initialize(const EngineContext& context, const std::string& nam
 //   自分では何もせず、コンポーネントに配るだけ
 // ════════════════════════════════════════════════════════════════════
 void GameObject::Update() {
-	if (!IsActiveInHierarchy()) {
+	if (!IsRunnable()) {
 		return;
 	}
 
@@ -48,7 +50,7 @@ void GameObject::Update() {
 //   PreDraw と PostDraw の間で呼ばれる。値は変えない
 // ════════════════════════════════════════════════════════════════════
 void GameObject::Draw(const CameraData& camera) {
-	if (!IsActiveInHierarchy()) {
+	if (!IsRunnable()) {
 		return;
 	}
 
@@ -91,6 +93,17 @@ void GameObject::DrawInspector() {
 	ImGui::Checkbox("##active", &isActive_);
 	ImGui::SameLine();
 	ImGui::Text("%s", name_.c_str());
+
+	//   ID は変えられないので、薄い字で右に添えるだけ
+	//     同名のオブジェクトが並んだとき、どれを見ているかの決め手になる
+	ImGui::SameLine();
+	ImGui::TextDisabled("(id %u)", id_);
+
+	//   タグは付いているときだけ出す。付いていない行を無駄に増やさない
+	if (!tag_.empty()) {
+		ImGui::SameLine();
+		ImGui::TextDisabled("[%s]", tag_.c_str());
+	}
 
 	//   親子になっていると同名・同構成のオブジェクトが並ぶので、
 	//   どれを編集しているかを所属で示す
@@ -168,7 +181,7 @@ void GameObject::DrawInspector() {
 //   Draw と同じく、自分では何もせずコンポーネントに配るだけ
 // ════════════════════════════════════════════════════════════════════
 void GameObject::DrawGizmos(PrimitiveDrawer& drawer) const {
-	if (!IsActiveInHierarchy()) {
+	if (!IsRunnable()) {
 		return;
 	}
 
@@ -222,5 +235,30 @@ void GameObject::SetParent(GameObject* parent) {
 
 	if (parent_ != nullptr) {
 		parent_->children_.push_back(this);
+	}
+}
+
+// ════════════════════════════════════════════════════════════════════
+// 破棄を予約する
+//   ここでは印を付けるだけで、配列からは外さない
+//     Update の走査中に呼ばれても壊れないようにするため
+//   実際に取り除くのは Scene::Update() の最後
+// ════════════════════════════════════════════════════════════════════
+void GameObject::Destroy() {
+
+	// すでに予約済みなら、子をもう一度たどる必要はない
+	if (isDestroyed_) {
+		return;
+	}
+
+	isDestroyed_ = true;
+
+	// ────────────────────────────────────────────────────────────────
+	// 子も一緒に消す
+	//   親だけ消すと、親を失った子が宙に浮いたまま残る
+	//   SetParent が輪を拒否しているので、この再帰は必ず止まる
+	// ────────────────────────────────────────────────────────────────
+	for (GameObject* child : children_) {
+		child->Destroy();
 	}
 }

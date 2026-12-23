@@ -323,6 +323,7 @@ copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)dx
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</ExcludedFromBuild>
     </ClInclude>
     <ClInclude Include="Game\GameScene.h" />
+    <ClInclude Include="Game\GameTag.h" />
     <ClInclude Include="Game\MyGame.h" />
   </ItemGroup>
   <ItemGroup>

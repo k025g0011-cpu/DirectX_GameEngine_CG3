@@ -10,6 +10,7 @@
 #include "Quaternion.h"
 #include "TextureManager.h"
 #include "WinApp.h"
+#include "GameTag.h" 
 // コンポーネントファイル
 #include "LightComponent.h"
 #include "MeshRenderer.h"
@@ -53,14 +54,20 @@ void GameScene::OnInitialize() {
 	sphere1->GetTransform().translate = { 0.0f, 0.0f, 0.0f };
 	sphere1->AddComponent<MeshRenderer>(sphereModel_);
 	sphere1->AddComponent<Rotator>();
+	sphere1->SetTag(GameTag::kTarget);
 
 	GameObject* sphere2 = CreateGameObject("Sphere2");
 	sphere2->GetTransform().translate = { 0.0f, 3.0f, 0.0f };
 	sphere2->AddComponent<MeshRenderer>(sphereModel_);
+	sphere2->SetTag(GameTag::kTarget);
 
 	//   読み込んだ suzanne も1体置いておく（今まで読むだけで置いていなかった）
 	GameObject* suzanne = CreateObjectFromModel("Suzanne", suzanneModel);
 	suzanne->GetTransform().translate = { 3.0f, 0.0f, 0.0f };
+	suzanne->SetTag(GameTag::kTarget);
+	//  破棄の確認用に ID だけ控える
+	//  suzanne（ローカル変数）はこの関数を抜けると消えるが、ID は残る
+	suzanneId_ = suzanne->GetId();
 
 	// ════════════════════════════════════════
 	// パーティクル
@@ -94,11 +101,13 @@ void GameScene::OnInitialize() {
 	sunObject->GetTransform().rotate =
 		MakeRotateAxisAngleQuaternion({ 1.0f, 0.0f, 0.0f }, kPi / 2.0f);
 	sunObject->AddComponent<DirectionalLightComponent>();
+	sunObject->SetTag(GameTag::kLight);
 
 	//   点光源
 	GameObject* lampObject = CreateGameObject("Lamp");
 	lampObject->GetTransform().translate = { 0.0f, 2.0f, 0.0f };
 	lampObject->AddComponent<PointLightComponent>();
+	lampObject->SetTag(GameTag::kLight);
 
 	//   スポットライト。真下を向かせると床に円が落ちて見やすい
 	GameObject* spotObject = CreateGameObject("Spot");
@@ -106,6 +115,7 @@ void GameScene::OnInitialize() {
 	spotObject->GetTransform().rotate =
 		MakeRotateAxisAngleQuaternion({ 1.0f, 0.0f, 0.0f }, kPi / 2.0f);
 	spotObject->AddComponent<SpotLightComponent>();
+	spotObject->SetTag(GameTag::kLight);
 }
 
 
@@ -285,6 +295,24 @@ void GameScene::DrawDebugPanel(Editor& editor) {
 		ImGui::Text("mouse    : %.0f, %.0f   wheel %.1f",
 			context_.input->GetMouseMove().x, context_.input->GetMouseMove().y,
 			context_.input->GetMouseWheel());
+
+		// ───── 破棄の動作確認 ─────
+		ImGui::Separator();
+
+		//   span の size() は size_t を返すので、書式指定子は %zu
+		ImGui::Text("objects  : %zu", GetGameObjects().size());
+
+		//   毎フレーム探し直す
+		//     控えておくと「消えたこと」が分からなくなり、確認にならない
+		GameObject* suzanne = FindById(suzanneId_);
+
+		ImGui::Text("suzanne  : %s", (suzanne == nullptr) ? "消滅" : "生存");
+
+		if (suzanne != nullptr) {
+			if (ImGui::Button("Suzanne を破棄")) {
+				suzanne->Destroy();
+			}
+		}
 	}
 	editor.EndPanel();
 

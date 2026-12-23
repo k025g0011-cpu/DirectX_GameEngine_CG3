@@ -468,7 +468,8 @@ void Editor::DrawObjectNode(GameObject* object) {
 		//   NoTreePushOnOpen を付けると TreePop が不要になる
 		flags |= ImGuiTreeNodeFlags_Leaf | ImGuiTreeNodeFlags_NoTreePushOnOpen;
 	}
-	if (object == selectedObject_) {
+
+	if (object->GetId() == selectedObjectId_) {
 		flags |= ImGuiTreeNodeFlags_Selected;
 	}
 
@@ -479,7 +480,7 @@ void Editor::DrawObjectNode(GameObject* object) {
 	//   行をクリックしたら選択する
 	//     矢印を押して開閉しただけのときは選択を変えない
 	if (ImGui::IsItemClicked() && !ImGui::IsItemToggledOpen()) {
-		selectedObject_ = object;
+		selectedObjectId_ = object->GetId();
 	}
 
 	// ───── ドラッグ元：このノードを掴めるようにする ─────
@@ -574,6 +575,22 @@ bool Editor::DrawViewImage(RenderTexture& renderTexture) {
 }
 
 // ════════════════════════════════════════════════════════════════════
+// いま選んでいるオブジェクト
+//   ID から毎回引き直す
+//     ポインタで持つと、破棄されたときに住所だけが残って落ちる
+//   FindById は 0 に対して nullptr を返すので、未選択もそのまま扱える
+// ════════════════════════════════════════════════════════════════════
+GameObject* Editor::GetSelectedObject() const {
+
+	//   SetScene より前に呼ばれても落ちないようにしておく
+	if (scene_ == nullptr) {
+		return nullptr;
+	}
+
+	return scene_->FindById(selectedObjectId_);
+}
+
+// ════════════════════════════════════════════════════════════════════
 // オブジェクト一覧と詳細
 //   オブジェクトやコンポーネントが増えても、このコードは変わらない
 // ════════════════════════════════════════════════════════════════════
@@ -598,8 +615,9 @@ void Editor::DrawObjectPanels() {
 		// ───── シーンのルート ─────
 		//   ここに落とすと親が外れる（Unity の Hierarchy と同じ感覚）
 		if (ImGui::Selectable("DD シーン DD")) {
-			selectedObject_ = nullptr;   // 何も選んでいない状態に戻す
+			selectedObjectId_ = 0;   // 何も選んでいない状態に戻す
 		}
+
 		if (ImGui::BeginDragDropTarget()) {
 			if (const ImGuiPayload* payload =
 				ImGui::AcceptDragDropPayload(kGameObjectPayload)) {
@@ -640,9 +658,12 @@ void Editor::DrawObjectPanels() {
 	// ───────────────────────────────────────
 	if (layout_.BeginPanel(EditorPanel::Inspector)) {
 
-		if (selectedObject_ != nullptr) {
+		//   破棄されていれば nullptr が返るので、ここで自動的に未選択に戻る
+		GameObject* selectedObject = GetSelectedObject();
+
+		if (selectedObject != nullptr) {
 			// ここだけ。中身は GameObject と各コンポーネントが描く
-			selectedObject_->DrawInspector();
+			selectedObject->DrawInspector();
 		} else {
 			ImGui::TextDisabled("(未選択)");
 		}

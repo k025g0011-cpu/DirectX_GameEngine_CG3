@@ -29,6 +29,7 @@ namespace {
 // ════════════════════════════════════════════════════════════════════
 // ウィンドウプロシージャ
 //   Windows が呼ぶ。定義側に static は書かない（宣言側だけ）
+// 　メッセージに応じた処理をする。処理したら 0 を返す。しなければ DefWindowProc() に回す
 // ════════════════════════════════════════════════════════════════════
 LRESULT CALLBACK WinApp::WindowProc(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lparam) {
 
@@ -70,15 +71,19 @@ LRESULT CALLBACK WinApp::WindowProc(HWND hwnd, UINT msg, WPARAM wparam, LPARAM l
 		// ④ 後始末。必須（忘れるとメモリリーク）
 		DragFinish(hDrop);
 
+		// 自分がこのcaseのメッセージを処理したので、OSには何もしなくていいと伝える
 		return 0;
 	}
 	case WM_DESTROY:
 		// OS に対してアプリの終了を伝える
 		PostQuitMessage(0);
+
+		// 自分がこのcaseのメッセージを処理したので、OSには何もしなくていいと伝える
 		return 0;
 	}
 
-	// 標準のメッセージ処理を行う
+	// 自分が処理しなかったメッセージを、OSの既定の処理に回す
+	// (上の２Caseだけ、こちらが処理した）
 	return DefWindowProc(hwnd, msg, wparam, lparam);
 }
 
@@ -111,6 +116,7 @@ void WinApp::Initialize(bool fullscreen) {
 	int32_t windowWidth = 0;
 	int32_t windowHeight = 0;
 
+	// フルスクリーンかウィンドウかで分ける
 	if (fullscreen) {
 
 		// プライマリモニタの解像度をそのままクライアント領域にする
@@ -182,7 +188,7 @@ bool WinApp::ProcessMessage() {
 
 	MSG msg{};
 
-	// キューが空になるまで処理し続ける
+	// キューのメッセージが空になるまで処理し続ける
 	while (PeekMessage(&msg, nullptr, 0, 0, PM_REMOVE)) {
 
 		// 終了メッセージなら即座に抜ける
@@ -192,7 +198,7 @@ bool WinApp::ProcessMessage() {
 		}
 
 		TranslateMessage(&msg);   // キー入力を文字に変換
-		DispatchMessage(&msg);    // WindowProc へ送る
+		DispatchMessage(&msg);    // WindowProc へ送り、メッセージに応じた処理をしてもらう。
 	}
 
 	return false;
