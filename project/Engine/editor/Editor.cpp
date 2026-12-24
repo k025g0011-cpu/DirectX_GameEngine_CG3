@@ -478,9 +478,21 @@ void Editor::DrawObjectNode(GameObject* object) {
 		ImGui::TreeNodeEx(object, flags, "%s", object->GetName().c_str());
 
 	//   行をクリックしたら選択する
-	//     矢印を押して開閉しただけのときは選択を変えない
+		//     矢印を押して開閉しただけのときは選択を変えない
 	if (ImGui::IsItemClicked() && !ImGui::IsItemToggledOpen()) {
 		selectedObjectId_ = object->GetId();
+	}
+
+	// ───── 右クリックメニュー ─────
+	//   この場で消しても壊れない
+	//     Destroy() は印を付けるだけで、children_ も gameObjects_ も変えない
+	//     実際に消えるのは、次の Scene::Update() の ⑤
+	//   子も一緒に消えるので、ここで子をたどる必要はない
+	if (ImGui::BeginPopupContextItem()) {
+		if (ImGui::MenuItem("削除")) {
+			object->Destroy();
+		}
+		ImGui::EndPopup();
 	}
 
 	// ───── ドラッグ元：このノードを掴めるようにする ─────

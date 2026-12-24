@@ -65,9 +65,6 @@ void GameScene::OnInitialize() {
 	GameObject* suzanne = CreateObjectFromModel("Suzanne", suzanneModel);
 	suzanne->GetTransform().translate = { 3.0f, 0.0f, 0.0f };
 	suzanne->SetTag(GameTag::kTarget);
-	//  破棄の確認用に ID だけ控える
-	//  suzanne（ローカル変数）はこの関数を抜けると消えるが、ID は残る
-	suzanneId_ = suzanne->GetId();
 
 	// ════════════════════════════════════════
 	// パーティクル
@@ -295,24 +292,6 @@ void GameScene::DrawDebugPanel(Editor& editor) {
 		ImGui::Text("mouse    : %.0f, %.0f   wheel %.1f",
 			context_.input->GetMouseMove().x, context_.input->GetMouseMove().y,
 			context_.input->GetMouseWheel());
-
-		// ───── 破棄の動作確認 ─────
-		ImGui::Separator();
-
-		//   span の size() は size_t を返すので、書式指定子は %zu
-		ImGui::Text("objects  : %zu", GetGameObjects().size());
-
-		//   毎フレーム探し直す
-		//     控えておくと「消えたこと」が分からなくなり、確認にならない
-		GameObject* suzanne = FindById(suzanneId_);
-
-		ImGui::Text("suzanne  : %s", (suzanne == nullptr) ? "消滅" : "生存");
-
-		if (suzanne != nullptr) {
-			if (ImGui::Button("Suzanne を破棄")) {
-				suzanne->Destroy();
-			}
-		}
 	}
 	editor.EndPanel();
 
