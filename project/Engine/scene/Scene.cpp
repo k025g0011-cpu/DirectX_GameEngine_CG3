@@ -30,12 +30,22 @@ void Scene::Update() {
 	// ① メインカメラ
 	camera_.Update();
 
-	// ② ゲームのロジック（オブジェクトの状態を決める）
-	OnUpdate();
-
+	// ────────────────────────────────────────────────────────────────
 	// ③ 全オブジェクト。コンポーネントがここで動く
-	for (const std::unique_ptr<GameObject>& gameObject : gameObjects_) {
-		gameObject->Update();
+	//   範囲 for ではなく添字で回す
+	//     この中で新しいオブジェクトが作られると gameObjects_ が伸びて、
+	//     引っ越しが起きたときに範囲 for の目印が無効になる
+	//
+	//   先に数を控えるので、このフレームで作られたものは次のフレームから動く
+	//     Unity も同じ（Update 中に作ったものは、そのフレームでは動かない）
+	//
+	//   走査中に減ることは無い（Destroy は印を付けるだけ）ので、
+	//   控えた数で最後まで回しても範囲外にならない
+	// ────────────────────────────────────────────────────────────────
+	const size_t count = gameObjects_.size();
+
+	for (size_t i = 0; i < count; ++i) {
+		gameObjects_[i]->Update();
 	}
 
 	// ④ ③の結果を読む処理
@@ -79,6 +89,10 @@ void Scene::RemoveDestroyedObjects() {
 GameObject* Scene::CreateGameObject(const std::string& name) {
 
 	std::unique_ptr<GameObject> gameObject = std::make_unique<GameObject>();
+
+	//   自分の所属を教える。friend なので private を直接書ける
+	//     これがコンポーネントから Scene へ辿る唯一の道になる
+	gameObject->scene_ = this;
 
 	//   ID はここで1回だけ配る。配ったら必ず進める（同じ番号を2回配らない）
 	gameObject->Initialize(context_, name, nextGameObjectId_);

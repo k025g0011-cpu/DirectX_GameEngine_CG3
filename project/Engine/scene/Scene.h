@@ -80,6 +80,19 @@ public:
 	Camera& GetMainCamera() { return camera_; }
 
 	// ────────────────────────────────────────────────────────────────
+	// 生成
+	//   実行中に呼んでよい
+	//     Scene::Update() の ③ は添字で回しているので、走査中に増えても壊れない
+	//     そのフレームに作られたものは、次のフレームから Update される
+	// ────────────────────────────────────────────────────────────────
+
+	/// <summary>GameObject を作ってシーンに登録し、そのポインタを返す</summary>
+	GameObject* CreateGameObject(const std::string& name);
+
+	/// <summary>モデルの階層を GameObject ツリーに展開し、根を返す</summary>
+	GameObject* CreateObjectFromModel(const std::string& name, Model* model);
+
+	// ────────────────────────────────────────────────────────────────
 	// 検索
 	//   どれも線形探索。オブジェクトが数百個までなら毎フレーム呼んでも問題ない
 	//   見つからなければ nullptr を返す（呼ぶ側が必ず確かめること）
@@ -121,12 +134,6 @@ protected:
 	// ────────────────────────────────────────────────────────────────
 	// 派生が使える機能
 	// ────────────────────────────────────────────────────────────────
-
-	/// <summary>GameObject を作ってシーンに登録し、そのポインタを返す</summary>
-	GameObject* CreateGameObject(const std::string& name);
-
-	/// <summary>モデルの階層を GameObject ツリーに展開し、根を返す</summary>
-	GameObject* CreateObjectFromModel(const std::string& name, Model* model);
 
 	/// <summary>全オブジェクトの Draw を呼ぶ</summary>
 	///   パイプラインの設定は派生が済ませてから呼ぶ

@@ -199,10 +199,12 @@ copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)dx
     <ClCompile Include="Engine\base\RenderTexture.cpp" />
     <ClCompile Include="Engine\base\TextureManager.cpp" />
     <ClCompile Include="Engine\base\WinApp.cpp" />
+    <ClCompile Include="Engine\components\Lifetime.cpp" />
     <ClCompile Include="Engine\components\LightComponent.cpp" />
     <ClCompile Include="Engine\components\MeshRenderer.cpp" />
     <ClCompile Include="Engine\components\ParticleEmitter.cpp" />
     <ClCompile Include="Engine\components\Rotator.cpp" />
+    <ClCompile Include="Engine\components\Spawner.cpp" />
     <ClCompile Include="Engine\editor\DebugCamera.cpp" />
     <ClCompile Include="Engine\editor\Editor.cpp" />
     <ClCompile Include="Engine\editor\EditorLayout.cpp" />
@@ -250,7 +252,6 @@ copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)dx
       <WholeProgramOptimization Condition="'$(Configuration)|$(Platform)'=='Development|x64'">true</WholeProgramOptimization>
     </ClCompile>
     <ClCompile Include="Game\MyGame.cpp" />
-    <ClCompile Include="Lifetime.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Engine\2d\Sprite.h" />
@@ -276,10 +277,12 @@ copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)dx
     <ClInclude Include="Engine\base\RenderTexture.h" />
     <ClInclude Include="Engine\base\TextureManager.h" />
     <ClInclude Include="Engine\base\WinApp.h" />
+    <ClInclude Include="Engine\components\Lifetime.h" />
     <ClInclude Include="Engine\components\LightComponent.h" />
     <ClInclude Include="Engine\components\MeshRenderer.h" />
     <ClInclude Include="Engine\components\ParticleEmitter.h" />
     <ClInclude Include="Engine\components\Rotator.h" />
+    <ClInclude Include="Engine\components\Spawner.h" />
     <ClInclude Include="Engine\editor\DebugCamera.h" />
     <ClInclude Include="Engine\editor\Editor.h" />
     <ClInclude Include="Engine\editor\EditorLayout.h" />
@@ -326,7 +329,6 @@ copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)dx
     <ClInclude Include="Game\GameScene.h" />
     <ClInclude Include="Game\GameTag.h" />
     <ClInclude Include="Game\MyGame.h" />
-    <ClInclude Include="Lifetime.h" />
   </ItemGroup>
   <ItemGroup>
     <Text Include="externals\imgui\LICENSE.txt">

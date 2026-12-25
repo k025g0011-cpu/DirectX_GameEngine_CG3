@@ -12,6 +12,8 @@
 
 struct EngineContext;
 
+class Scene;
+
 // ════════════════════════════════════════════════════════════════════
 // シーンに置かれるオブジェクト
 //   ・Transform は必ず持つ（直接メンバ）
@@ -166,9 +168,23 @@ public:
 	/// <summary>エンジンの道具</summary>
 	const EngineContext& GetContext() const { return *context_; }
 
+	/// <summary>自分が置かれているシーン</summary>
+	///   コンポーネントが新しいオブジェクトを作るときの入口になる
+	///   Component から見ると GetOwner()->GetScene() の2段で届く
+	Scene* GetScene() const { return scene_; }
+
 private:
+
+	// scene_ を設定できるのは Scene だけ
+	//   公開セッターにすると、誰でも所属を書き換えられてしまう
+	friend class Scene;
+
 	// 借りているもの（所有していない）
 	const EngineContext* context_ = nullptr;
+
+	// 自分を置いているシーン。所有していない
+	//   Scene::CreateGameObject が設定する。以後変わらない
+	Scene* scene_ = nullptr;
 
 	// ────────────────────────────────────────────────────────────────
 	// 基本情報
