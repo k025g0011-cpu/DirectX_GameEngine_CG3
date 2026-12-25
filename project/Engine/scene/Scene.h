@@ -43,7 +43,9 @@ class Model;
 class Scene {
 public:
 	// unique_ptr<Scene> で持つので仮想デストラクタは必須
-	virtual ~Scene() = default;
+	//   = default をやめて .cpp に実体を置く
+	//     シーンごと消えるときも、コンポーネントに OnDestroy を配るため
+	virtual ~Scene();
 
 	// コピー禁止（オブジェクトの所有権を複製できない）
 	Scene(const Scene&) = delete;
@@ -91,6 +93,18 @@ public:
 
 	/// <summary>モデルの階層を GameObject ツリーに展開し、根を返す</summary>
 	GameObject* CreateObjectFromModel(const std::string& name, Model* model);
+
+	// ────────────────────────────────────────────────────────────────
+	// シーンの切り替え
+	// ────────────────────────────────────────────────────────────────
+
+	/// <summary>次のシーンへの切り替えを予約する</summary>
+	///   預かるだけで、その場では切り替わらない
+	///     この関数は自分の Update の中から呼ばれるので、
+	///     ここで差し替えると、実行中の自分が解放される
+	///   実際の差し替えは Framework がフレームの最後に行う
+	/// <param name="next">make_unique で作った、まだ Initialize していないシーン</param>
+	void ChangeScene(std::unique_ptr<Scene> next);
 
 	// ────────────────────────────────────────────────────────────────
 	// 検索
@@ -148,6 +162,18 @@ protected:
 	std::vector<std::unique_ptr<GameObject>> gameObjects_;
 
 private:
+
+	//   予約されたシーンを引き取れるのは Framework だけ
+	//     他から横取りされると、切り替わらないまま消えてしまう
+	friend class Framework;
+
+	/// <summary>切り替えが予約されているか</summary>
+	bool HasNextScene() const { return nextScene_ != nullptr; }
+
+	/// <summary>予約されたシーンを引き取る。予約は空になる</summary>
+	std::unique_ptr<Scene> TakeNextScene() { return std::move(nextScene_); }
+
+
 	/// <summary>ノード1つを GameObject にして、子を再帰で作る</summary>
 	GameObject* BuildNodeObject(Model* model, uint32_t nodeIndex, GameObject* parent);
 
@@ -164,4 +190,10 @@ private:
 	//     「生きているか」の判定が嘘になる
 	// ────────────────────────────────────────────────────────────────
 	uint32_t nextGameObjectId_ = 1;
+
+
+	// 切り替えの予約。nullptr なら予約なし
+	//   Framework がフレームの最後に引き取って、本当に差し替える
+	//   この時点ではまだ Initialize されていない（Framework::SetScene が呼ぶ）
+	std::unique_ptr<Scene> nextScene_;
 };

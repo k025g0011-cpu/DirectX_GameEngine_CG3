@@ -110,6 +110,16 @@ void Framework::Run() {
 		imGuiManager_.Draw();
 
 		dxCommon_.PostDraw(); // 実際に描画命令をGPUに送り、バックバッファを画面に表示する。
+
+		// ────────────────────────────────────────────────────────
+		// ⑤ 切り替えの予約があれば、ここで差し替える
+		//   描画まで全部終わったこの位置なら、scene_ を見ている人がいない
+		//     途中で差し替えると、1フレームに2つのシーンが混ざる
+		//   古いシーンは SetScene の中の代入で解放される
+		// ────────────────────────────────────────────────────────
+		if (scene_->HasNextScene()) {
+			SetScene(scene_->TakeNextScene());
+		}
 	}
 
 	Finalize();
@@ -207,6 +217,13 @@ void Framework::Initialize() {
 //     ImGui のコンテキスト / フェンスのイベントハンドル / ウィンドウ
 // ════════════════════════════════════════════════════════════════════
 void Framework::Finalize() {
+
+	//   シーンを先に畳む
+	//     コンポーネントの OnDestroy が道具を使うかもしれないので、
+	//     道具を畳む前に済ませておく
+	//   ここで畳まないと ~Framework まで残り、
+	//   dxCommon_ を終了したあとに OnDestroy が走ることになる
+	scene_.reset();
 
 	//   ImGui は内部で device と SRV ヒープを掴んでいるので、必ず先に終了させる
 	imGuiManager_.Finalize();

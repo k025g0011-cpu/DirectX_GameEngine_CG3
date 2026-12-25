@@ -11,12 +11,13 @@
 #include "TextureManager.h"
 #include "WinApp.h"
 #include "GameTag.h" 
+
 // コンポーネントファイル
 #include "LightComponent.h"
 #include "MeshRenderer.h"
 #include "ParticleEmitter.h"
 #include "Rotator.h"
-
+#include "LifecycleProbe.h"
 
 #ifdef USE_IMGUI
 #include "externals/imgui/imgui.h"
@@ -56,6 +57,8 @@ void GameScene::OnInitialize() {
 	sphere1->AddComponent<MeshRenderer>(sphereModel_);
 	sphere1->AddComponent<Rotator>();
 	sphere1->SetTag(GameTag::kTarget);
+
+	sphere1->AddComponent<LifecycleProbe>();
 
 	GameObject* sphere2 = CreateGameObject("Sphere2");
 	sphere2->GetTransform().translate = { 0.0f, 3.0f, 0.0f };

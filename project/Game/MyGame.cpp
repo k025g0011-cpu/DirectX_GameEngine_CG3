@@ -1,5 +1,5 @@
 #include "MyGame.h"
-#include "GameScene.h"
+#include "TitleScene.h"
 #include <memory>
 
 // ════════════════════════════════════════════════════════════════════
@@ -13,5 +13,5 @@ void MyGame::Initialize() {
 
 	//   最初のシーンを渡す
 	//     初期化とエディタへの登録は SetScene() がやってくれる
-	SetScene(std::make_unique<GameScene>());
+	SetScene(std::make_unique<TitleScene>());
 }

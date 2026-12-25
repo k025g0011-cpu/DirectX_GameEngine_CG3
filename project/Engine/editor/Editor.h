@@ -31,7 +31,13 @@ public:
 	/// <summary>いま編集しているシーンを指定する</summary>
 	///   オブジェクト一覧もゲームカメラも、ここから辿る
 	///   シーンを切り替えたら、この1本を差し替えるだけで済む
-	void SetScene(Scene* scene) { scene_ = scene; }
+	void SetScene(Scene* scene) { 
+		scene_ = scene; 
+
+		//   ID はシーンごとに 1 から振り直されるので、
+		//   持ち越すと新しいシーンの無関係なオブジェクトを指してしまう
+		selectedObjectId_ = 0;
+	}
 
 	/// <summary>毎フレーム。レイアウト計算 → ドロップ取り込み → 各パネル描画 → デバッグカメラ更新</summary>
 	void Update();
