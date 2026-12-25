@@ -40,6 +40,23 @@ public:
 	/// <summary>GameObject に付けられた直後に1回だけ呼ばれる</summary>
 	virtual void Initialize() {}
 
+	/// <summary>持ち主が破棄されるとき、消える直前に1回だけ呼ばれる</summary>
+	///   Initialize と対になる。登録の解除や、音の停止などを書く
+	///   この時点では持ち主も親子もシーンもまだ生きているので、
+	///   新しいオブジェクトを作ってもよい（死亡エフェクトなど）
+	///   IsEnabled() が false でも呼ばれる
+	virtual void OnDestroy() {}
+
+	/// <summary>動き始めたときに1回だけ呼ばれる</summary>
+	///   自分を有効にした、持ち主を有効にした、親を有効にした、のどれでも呼ばれる
+	///   最初に動けるようになったときにも1回呼ばれる
+	virtual void OnEnable() {}
+
+	/// <summary>止まったときに1回だけ呼ばれる</summary>
+	///   OnEnable と対になる。音を止める、エフェクトを消すなどを書く
+	///   破棄されるときは OnDisable → OnDestroy の順で呼ばれる
+	virtual void OnDisable() {}
+
 	/// <summary>毎フレーム。値を変えるだけで描画コマンドは積まない</summary>
 	virtual void Update() {}
 
@@ -83,8 +100,17 @@ private:
 	// owner_ を設定できるのは GameObject だけ
 	friend class GameObject;
 
+	/// <summary>いま動くべきかを伝える</summary>
+	///   前回から変わっていたときだけ OnEnable / OnDisable を呼ぶ
+	///   何度同じ値を渡しても、2回目以降は何も起きない
+	void ApplyRunningState(bool shouldRun);
+
 	// 自分を持っている GameObject。所有していないので delete しない
 	GameObject* owner_ = nullptr;
 
 	bool isEnabled_ = true;
+
+	// 前回伝えられた「動いていたか」
+	//   false から始めるので、初めて動けるようになったときに OnEnable が1回呼ばれる
+	bool isRunning_ = false;
 };

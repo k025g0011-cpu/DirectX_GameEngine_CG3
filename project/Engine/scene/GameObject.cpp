@@ -34,12 +34,19 @@ void GameObject::Initialize(const EngineContext& context, const std::string& nam
 //   自分では何もせず、コンポーネントに配るだけ
 // ════════════════════════════════════════════════════════════════════
 void GameObject::Update() {
-	if (!IsRunnable()) {
-		return;
-	}
+	//   動けないときも、ここで抜けてはいけない
+	//     止まった瞬間に OnDisable を配る必要があるため
+	const bool running = IsRunnable();
 
 	for (const std::unique_ptr<Component>& component : components_) {
-		if (component->IsEnabled()) {
+
+		//   持ち主の事情と、自分の事情の両方を満たしたときだけ動く
+		const bool shouldRun = running && component->IsEnabled();
+
+		//   前回と変わっていれば、この中で OnEnable / OnDisable が呼ばれる
+		component->ApplyRunningState(shouldRun);
+
+		if (shouldRun) {
 			component->Update();
 		}
 	}
@@ -260,5 +267,23 @@ void GameObject::Destroy() {
 	// ────────────────────────────────────────────────────────────────
 	for (GameObject* child : children_) {
 		child->Destroy();
+	}
+}
+
+// ════════════════════════════════════════════════════════════════════
+// 消えることを全コンポーネントに知らせる
+//   Scene::RemoveDestroyedObjects から、配列から外す前に呼ばれる
+//   IsEnabled() は見ない
+//     止めてあった機能にも後始末はあるので、無効でも知らせる必要がある
+// ════════════════════════════════════════════════════════════════════
+void GameObject::NotifyDestroyed() {
+
+	for (const std::unique_ptr<Component>& component : components_) {
+
+		//   動いていたなら、先に OnDisable を配る
+		//     止まっていたコンポーネントには何も起きない（中で弾かれる）
+		component->ApplyRunningState(false);
+
+		component->OnDestroy();
 	}
 }

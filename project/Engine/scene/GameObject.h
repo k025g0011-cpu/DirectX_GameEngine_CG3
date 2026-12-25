@@ -179,6 +179,11 @@ private:
 	//   公開セッターにすると、誰でも所属を書き換えられてしまう
 	friend class Scene;
 
+	/// <summary>全コンポーネントに OnDestroy() を配る</summary>
+	///   Scene の回収処理から、配列から外す前に1回だけ呼ばれる
+	///   private なのは、2回呼ばれると後始末が二重に走るため
+	void NotifyDestroyed();
+
 	// 借りているもの（所有していない）
 	const EngineContext* context_ = nullptr;
 
