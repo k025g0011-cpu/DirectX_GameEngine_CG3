@@ -18,7 +18,7 @@ public:
 	/// <summary>生成物に使うモデルと、作る間隔を指定して作る</summary>
 	/// <param name="model">生成物の見た目。ModelManager が所有している</param>
 	/// <param name="interval">何秒ごとに作るか</param>
-	explicit Spawner(Model* model, float interval = 1.0f)
+	explicit Spawner(Model* model = nullptr, float interval = 1.0f)
 		: model_(model), interval_(interval) {}
 
 	// ───── Component の実装 ─────

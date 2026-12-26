@@ -4,6 +4,7 @@
 #include <memory>
 
 #include "AssetDatabase.h"
+#include "ComponentRegistry.h"
 #include "CrashHandler.h"
 #include "DirectXCommon.h"
 #include "Editor.h"
@@ -120,6 +121,9 @@ private:
 	PrimitiveDrawer  primitiveDrawer_;
 	Input            input_;
 	GameTime         gameTime_;
+	//   コンポーネントの型の一覧
+	//     文字列と関数しか持たないので、壊れる順番を気にしなくてよい
+	ComponentRegistry componentRegistry_;
 
 	//   dxCommon_ より後に宣言する ＝ dxCommon_ より先に壊れる
 	//     ImGui は内部で device と SRV ヒープを掴んでいる

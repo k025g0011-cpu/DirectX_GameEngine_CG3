@@ -1,5 +1,6 @@
 #include "GameObject.h"
 
+#include "ComponentRegistry.h"
 #include "EngineContext.h"
 #include <algorithm>   // std::remove
 
@@ -179,6 +180,57 @@ void GameObject::DrawInspector() {
 
 		ImGui::PopID();
 	}
+
+	// ────────────────────────────────────────────────────────────────
+	// コンポーネントを追加
+	//   走査を抜けたこの位置なら、components_ が伸びても壊れない
+	//   どんな型があるかは知らない。レジストリに訊く
+	// ────────────────────────────────────────────────────────────────
+	ImGui::Separator();
+
+	//   幅に -1 を渡すと「使える幅いっぱい」になる
+	if (ImGui::Button("コンポーネントを追加", ImVec2(-1.0f, 0.0f))) {
+		ImGui::OpenPopup("AddComponent");
+	}
+
+	//   BeginPopup 系は、true のときだけ EndPopup を呼ぶ
+	if (ImGui::BeginPopup("AddComponent")) {
+
+		const ComponentRegistry* registry = context_->componentRegistry;
+
+		if (registry == nullptr) {
+			ImGui::TextDisabled("(レジストリが設定されていません)");
+		} else {
+
+			for (const ComponentRegistry::Entry& entry : registry->GetEntries()) {
+
+				// ────────────────────────────────────────────────
+				// すでに付いている型は、灰色にして選べなくする
+				//   登録名と GetTypeName() が同じ文字列であることが前提
+				//   数はどちらも十数個なので、総当たりで十分
+				// ────────────────────────────────────────────────
+				bool alreadyHas = false;
+
+				for (const std::unique_ptr<Component>& component : components_) {
+					if (entry.typeName == component->GetTypeName()) {
+						alreadyHas = true;
+						break;
+					}
+				}
+
+				//   第3引数は「チェックを付けるか」、第4引数は「選べるか」
+				if (ImGui::MenuItem(entry.typeName.c_str(), nullptr, false, !alreadyHas)) {
+
+					//   ここで初めて作られる
+					//     *this ＝ いまインスペクタに出ているオブジェクト
+					entry.create(*this);
+				}
+			}
+		}
+
+		ImGui::EndPopup();
+	}
+
 
 #endif
 }

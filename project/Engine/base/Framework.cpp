@@ -5,6 +5,7 @@
 #include <format>
 #include <string>
 
+#include "BuiltinComponents.h"
 #include "CrashHandler.h"
 #include "Logger.h"
 #include "RenderTexture.h"
@@ -183,6 +184,11 @@ void Framework::Initialize() {
 	input_.Initialize(winApp_.GetHInstance(), winApp_.GetHwnd());
 	gameTime_.Initialize();
 
+	//   コンポーネントの型を登録する
+	//     GPU も何も使わないので、順番を気にせずどこで呼んでもよい
+	//     増やすときは BuiltinComponents.cpp に1行足す
+	RegisterBuiltinComponents(componentRegistry_);
+
 	imGuiManager_.Initialize(&winApp_, &dxCommon_);
 
 	// ════════════════════════════════════════
@@ -198,6 +204,7 @@ void Framework::Initialize() {
 	context_.primitiveDrawer = &primitiveDrawer_;
 	context_.input = &input_;
 	context_.gameTime = &gameTime_;
+	context_.componentRegistry = &componentRegistry_;
 
 	//   エディタは context_ を握るので、中身が揃ってから初期化する
 	//     シーンは、派生が SetScene() を呼んだときに渡される
