@@ -67,6 +67,12 @@ public:
 	template <class T>
 	bool HasComponent() const { return GetComponent<T>() != nullptr; }
 
+	/// <summary>コンポーネントに取り外しの印を付ける</summary>
+	///   その場では外れない。Update() の末尾でまとめて取り除かれる
+	///     走査の最中に呼ばれても壊れないようにするため
+	///   他のオブジェクトのコンポーネントは外せない（黙って無視する）
+	void RemoveComponent(Component* component);
+
 	// インスペクタ用（型を知らずに全部を列挙する）
 	uint32_t   GetComponentCount() const { return static_cast<uint32_t>(components_.size()); }
 	Component* GetComponentAt(uint32_t index) const { return components_[index].get(); }
@@ -183,6 +189,10 @@ private:
 	///   Scene の回収処理から、配列から外す前に1回だけ呼ばれる
 	///   private なのは、2回呼ばれると後始末が二重に走るため
 	void NotifyDestroyed();
+
+	/// <summary>取り外しの印が付いたコンポーネントを取り除く</summary>
+	///   Update() の末尾だけが呼ぶ
+	void RemoveMarkedComponents();
 
 	// 借りているもの（所有していない）
 	const EngineContext* context_ = nullptr;

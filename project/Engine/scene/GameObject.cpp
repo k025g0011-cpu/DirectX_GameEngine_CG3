@@ -51,6 +51,9 @@ void GameObject::Update() {
 			component->Update();
 		}
 	}
+
+	//   取り外しの印が付いたものを、走査を抜けてから取り除く
+	RemoveMarkedComponents();
 }
 
 // ════════════════════════════════════════════════════════════════════
@@ -174,7 +177,20 @@ void GameObject::DrawInspector() {
 		}
 		ImGui::SameLine();
 
-		if (ImGui::CollapsingHeader(component->GetTypeName())) {
+		const bool opened = ImGui::CollapsingHeader(component->GetTypeName());
+
+		//   見出しを右クリックで取り外す
+		//     印を付けるだけなので、この走査の最中に呼んでも壊れない
+		//     ポップアップは見出しの直後に置く（開いた中身が「直前の項目」に
+		//     なってしまわないようにするため）
+		if (ImGui::BeginPopupContextItem()) {
+			if (ImGui::MenuItem("削除")) {
+				RemoveComponent(component);
+			}
+			ImGui::EndPopup();
+		}
+
+		if (opened) {
 			component->DrawInspector();
 		}
 
@@ -338,4 +354,52 @@ void GameObject::NotifyDestroyed() {
 
 		component->OnDestroy();
 	}
+
+}
+
+// ════════════════════════════════════════════════════════════════════
+// コンポーネントに取り外しの印を付ける
+//   ここでは印だけ。実際に外すのは Update() の末尾
+// ════════════════════════════════════════════════════════════════════
+void GameObject::RemoveComponent(Component* component) {
+
+	//   他のオブジェクトのコンポーネントを渡されても外さない
+	//     外すと、相手の components_ と食い違った状態になる
+	if (component == nullptr || component->owner_ != this) {
+		return;
+	}
+
+	component->isRemoved_ = true;
+}
+
+// ════════════════════════════════════════════════════════════════════
+// 印が付いたコンポーネントを取り除く
+//   Update() の末尾から、走査が終わったあとに呼ばれる
+// ════════════════════════════════════════════════════════════════════
+void GameObject::RemoveMarkedComponents() {
+
+	// ────────────────────────────────────────────────────────────────
+	// ① 後始末を配る（まだ配列に居るうちに）
+	//   OnDestroy の中でコンポーネントが足されても壊れないよう、添字で回す
+	// ────────────────────────────────────────────────────────────────
+	const size_t count = components_.size();
+
+	for (size_t i = 0; i < count; ++i) {
+
+		if (components_[i]->isRemoved_) {
+
+			//   動いていたなら OnDisable → OnDestroy の順
+			//     オブジェクトごと消えるときと同じ順番に揃える
+			components_[i]->ApplyRunningState(false);
+			components_[i]->OnDestroy();
+		}
+	}
+
+	// ────────────────────────────────────────────────────────────────
+	// ② 配列から外す
+	//   unique_ptr が外れた時点でコンポーネントが片付く
+	// ────────────────────────────────────────────────────────────────
+	std::erase_if(components_, [](const std::unique_ptr<Component>& component) {
+		return component->isRemoved_;
+		});
 }

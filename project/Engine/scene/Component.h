@@ -113,4 +113,8 @@ private:
 	// 前回伝えられた「動いていたか」
 	//   false から始めるので、初めて動けるようになったときに OnEnable が1回呼ばれる
 	bool isRunning_ = false;
+
+	// 取り外しの予約。一度 true になったら戻らない
+	//   走査中に配列から外すと壊れるので、印だけ付けて後でまとめて取り除く
+	bool isRemoved_ = false;
 };
