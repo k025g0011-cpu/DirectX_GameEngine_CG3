@@ -10,6 +10,7 @@
 #include "Model.h"
 #include "ModelManager.h"
 #include "Rotator.h"
+#include "AudioManager.h"
 
 #ifdef USE_IMGUI
 #include "externals/imgui/imgui.h"
@@ -32,6 +33,10 @@ void TitleScene::OnInitialize() {
 	sun->GetTransform().rotate =
 		MakeRotateAxisAngleQuaternion({ 1.0f, 0.0f, 0.0f }, kPi / 2.0f);
 	sun->AddComponent<DirectionalLightComponent>();
+
+	//   決定音を先に読み込んでおく
+	//     鳴らす瞬間に読むと、そのフレームだけ処理落ちする
+	decideSeHandle_ = context_.audioManager->Load("resources/audio/fanfare.wav");
 }
 
 // ════════════════════════════════════════════════════════════════════
@@ -43,6 +48,11 @@ void TitleScene::OnInitialize() {
 void TitleScene::OnUpdate() {
 
 	if (context_.input->TriggerKey(DIK_SPACE)) {
+
+		//   AudioManager は Framework が持っているので、
+		//   このシーンが消えても音は鳴り続ける
+		context_.audioManager->PlaySE(decideSeHandle_);
+
 		ChangeScene(std::make_unique<GameScene>());
 	}
 }

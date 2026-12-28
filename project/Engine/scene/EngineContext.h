@@ -12,6 +12,7 @@ class PrimitiveDrawer;
 class Input;
 class GameTime;
 class ComponentRegistry;
+class AudioManager;
 
 // ════════════════════════════════════════════════════════════════════
 // エンジンが提供する道具一式
@@ -35,4 +36,6 @@ struct EngineContext {
 	//   コンポーネントの型の一覧（名前から作るための表）
 	//     インスペクタの「コンポーネントを追加」と、シーンの読み込みが使う
 	ComponentRegistry* componentRegistry = nullptr;
+	//   音の読み込みと再生
+	AudioManager* audioManager = nullptr;
 };

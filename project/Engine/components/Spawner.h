@@ -1,6 +1,7 @@
 #pragma once
 
 #include <cstdint>
+#include <string>
 
 #include "Component.h"
 
@@ -34,10 +35,14 @@ private:
 	// 生成物に持たせるモデル（所有していない）
 	Model* model_ = nullptr;
 
+	// インスペクタに出す表示用のパス。コードで設定された場合は空のまま
+	std::string modelPath_;
+
 	float interval_ = 1.0f;        // 何秒ごとに作るか
 	float timer_ = 0.0f;           // 前回作ってからの経過
 	float spawnLifetime_ = 3.0f;   // 生成物の寿命
 	float radius_ = 2.0f;          // 中心から何メートル離して置くか
+	float spawnScale_ = 0.3f;      // 生成物の大きさ（モデルの元の大きさへの倍率）
 
 	// 作った総数。並べる角度と、確認の表示に使う
 	uint32_t spawnCount_ = 0;

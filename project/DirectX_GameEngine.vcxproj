@@ -190,6 +190,7 @@ copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)dx
     <ClCompile Include="Engine\3d\ParticleSystem.cpp" />
     <ClCompile Include="Engine\3d\PrimitiveDrawer.cpp" />
     <ClCompile Include="Engine\asset\AssetDatabase.cpp" />
+    <ClCompile Include="Engine\audio\AudioManager.cpp" />
     <ClCompile Include="Engine\base\CrashHandler.cpp" />
     <ClCompile Include="Engine\base\DirectXCommon.cpp" />
     <ClCompile Include="Engine\base\Framework.cpp" />
@@ -200,6 +201,7 @@ copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)dx
     <ClCompile Include="Engine\base\TextureManager.cpp" />
     <ClCompile Include="Engine\base\WinApp.cpp" />
     <ClCompile Include="Engine\components\BuiltinComponents.cpp" />
+    <ClCompile Include="Engine\components\InspectorWidgets.cpp" />
     <ClCompile Include="Engine\components\LifecycleProbe.cpp" />
     <ClCompile Include="Engine\components\Lifetime.cpp" />
     <ClCompile Include="Engine\components\LightComponent.cpp" />
@@ -212,6 +214,7 @@ copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)dx
     <ClCompile Include="Engine\editor\EditorLayout.cpp" />
     <ClCompile Include="Engine\input\Input.cpp" />
     <ClCompile Include="Engine\loader\AssimpLoader.cpp" />
+    <ClCompile Include="Engine\loader\AudioLoader.cpp" />
     <ClCompile Include="Engine\loader\PrimitiveModel.cpp" />
     <ClCompile Include="Engine\math\Easing.cpp" />
     <ClCompile Include="Engine\math\MathUtility.cpp" />
@@ -272,6 +275,8 @@ copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)dx
     <ClInclude Include="Engine\3d\ParticleSystem.h" />
     <ClInclude Include="Engine\3d\PrimitiveDrawer.h" />
     <ClInclude Include="Engine\asset\AssetDatabase.h" />
+    <ClInclude Include="Engine\audio\AudioManager.h" />
+    <ClInclude Include="Engine\audio\SoundData.h" />
     <ClInclude Include="Engine\base\CrashHandler.h" />
     <ClInclude Include="Engine\base\DirectXCommon.h" />
     <ClInclude Include="Engine\base\Framework.h" />
@@ -282,6 +287,7 @@ copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)dx
     <ClInclude Include="Engine\base\TextureManager.h" />
     <ClInclude Include="Engine\base\WinApp.h" />
     <ClInclude Include="Engine\components\BuiltinComponents.h" />
+    <ClInclude Include="Engine\components\InspectorWidgets.h" />
     <ClInclude Include="Engine\components\LifecycleProbe.h" />
     <ClInclude Include="Engine\components\Lifetime.h" />
     <ClInclude Include="Engine\components\LightComponent.h" />
@@ -294,6 +300,7 @@ copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)dx
     <ClInclude Include="Engine\editor\EditorLayout.h" />
     <ClInclude Include="Engine\input\Input.h" />
     <ClInclude Include="Engine\loader\AssimpLoader.h" />
+    <ClInclude Include="Engine\loader\AudioLoader.h" />
     <ClInclude Include="Engine\loader\PrimitiveModel.h" />
     <ClInclude Include="Engine\math\Easing.h" />
     <ClInclude Include="Engine\math\MathUtility.h" />

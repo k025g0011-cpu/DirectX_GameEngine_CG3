@@ -4,6 +4,7 @@
 #include "EngineContext.h"
 #include "DirectXCommon.h"
 #include "Model.h"
+#include "InspectorWidgets.h"
 
 #ifdef USE_IMGUI
 #include "externals/imgui/imgui.h"
@@ -90,33 +91,10 @@ void MeshRenderer::Draw(const CameraData& camera) {
 void MeshRenderer::DrawInspector() {
 #ifdef USE_IMGUI
 	// ════════════════════════════════════════
-	// モデル欄（ここにアセットパネルから落とせる）  
+	// モデル欄（ここにアセットパネルから落とせる）
+	//   Spawner でも同じ枠を使うので、関数に出した
 	// ════════════════════════════════════════
-	ImGui::TextDisabled("モデル");
-
-	// 表示文字はパス。コードから直接 Model* を渡された場合はパスが無い
-	const char* modelLabel =
-		!modelPath_.empty() ? modelPath_.c_str()
-		: (model_ != nullptr ? "(コードで設定)" : "(未設定)");
-
-	// ラベルが変わっても ID が変わらないように、ID を固定する
-	ImGui::PushID("model");
-	ImGui::Button(modelLabel, ImVec2(-1.0f, 0.0f));   // 押しても何も起きない。ドロップ先の枠
-	ImGui::PopID();
-
-	// 直前のアイテム（= 上のボタン）をドロップ先にする
-	if (ImGui::BeginDragDropTarget()) {
-
-		// 名前が一致したときだけ中身が返る。違う種類なら nullptr
-		if (const ImGuiPayload* payload =
-			ImGui::AcceptDragDropPayload(AssetPayload::kModel)) {
-
-			// 小包の中身は '\0' 終端の文字列
-			SetModelFromPath(static_cast<const char*>(payload->Data));
-		}
-
-		ImGui::EndDragDropTarget();   // Begin が true のときだけ呼ぶ
-	}
+	DrawModelSlot(GetContext(), model_, modelPath_);
 
 	ImGui::Separator();
 

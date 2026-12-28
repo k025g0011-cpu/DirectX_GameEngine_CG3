@@ -4,6 +4,7 @@
 #include <memory>
 
 #include "AssetDatabase.h"
+#include "AudioManager.h"
 #include "ComponentRegistry.h"
 #include "CrashHandler.h"
 #include "DirectXCommon.h"
@@ -121,6 +122,8 @@ private:
 	PrimitiveDrawer  primitiveDrawer_;
 	Input            input_;
 	GameTime         gameTime_;
+	//   音。DirectX とは独立しているので、壊れる順番を気にしなくてよい
+	AudioManager     audioManager_;
 	//   コンポーネントの型の一覧
 	//     文字列と関数しか持たないので、壊れる順番を気にしなくてよい
 	ComponentRegistry componentRegistry_;

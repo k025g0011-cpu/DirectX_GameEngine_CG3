@@ -26,4 +26,8 @@ protected:
 	/// <summary>キー入力でゲームへ進む</summary>
 	///   パネルのボタンに頼ると、ImGui が消える Release で進めなくなる
 	void OnUpdate() override;
+private:
+	// 決定音。OnInitialize で読み込んでおく
+	//   鳴らす瞬間に読み込むと、そのフレームだけ処理落ちする
+	uint32_t decideSeHandle_ = 0;
 };

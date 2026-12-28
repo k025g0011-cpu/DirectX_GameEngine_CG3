@@ -184,6 +184,10 @@ void Framework::Initialize() {
 	input_.Initialize(winApp_.GetHInstance(), winApp_.GetHwnd());
 	gameTime_.Initialize();
 
+	//   Media Foundation と XAudio2 を起こす
+	//     COM の初期化は WinApp が済ませている
+	audioManager_.Initialize();
+
 	//   コンポーネントの型を登録する
 	//     GPU も何も使わないので、順番を気にせずどこで呼んでもよい
 	//     増やすときは BuiltinComponents.cpp に1行足す
@@ -205,6 +209,7 @@ void Framework::Initialize() {
 	context_.input = &input_;
 	context_.gameTime = &gameTime_;
 	context_.componentRegistry = &componentRegistry_;
+	context_.audioManager = &audioManager_;
 
 	//   エディタは context_ を握るので、中身が揃ってから初期化する
 	//     シーンは、派生が SetScene() を呼んだときに渡される
@@ -231,6 +236,10 @@ void Framework::Finalize() {
 	//   ここで畳まないと ~Framework まで残り、
 	//   dxCommon_ を終了したあとに OnDestroy が走ることになる
 	scene_.reset();
+
+	//   シーンを畳んだ後に音を止める
+	//     コンポーネントの OnDestroy が音を鳴らすことがあるため
+	audioManager_.Finalize();
 
 	//   ImGui は内部で device と SRV ヒープを掴んでいるので、必ず先に終了させる
 	imGuiManager_.Finalize();

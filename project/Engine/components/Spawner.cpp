@@ -9,6 +9,7 @@
 #include "MeshRenderer.h"
 #include "PrimitiveDrawer.h"
 #include "Scene.h"
+#include "InspectorWidgets.h"
 
 #ifdef USE_IMGUI
 #include "externals/imgui/imgui.h"
@@ -81,7 +82,7 @@ void Spawner::Spawn() {
 	transform.translate = GetOwner()->GetTransform().translate;
 	transform.translate.x += std::cos(angle) * radius_;
 	transform.translate.z += std::sin(angle) * radius_;
-	transform.scale = { 0.3f, 0.3f, 0.3f };
+	transform.scale = { spawnScale_, spawnScale_, spawnScale_ };
 
 	// ───── 機能を足す ─────
 	spawned->AddComponent<MeshRenderer>(model_);
@@ -145,12 +146,18 @@ void Spawner::DrawGizmos(PrimitiveDrawer& drawer) const {
 void Spawner::DrawInspector() {
 #ifdef USE_IMGUI
 
+	//   MeshRenderer と同じ枠。アセットパネルからモデルを落とせる
+	DrawModelSlot(GetContext(), model_, modelPath_);
+	ImGui::Separator();
+
 	ImGui::Text("作った数 : %u", spawnCount_);
 	ImGui::Text("次まで   : %.2f 秒", interval_ - timer_);
 
 	ImGui::DragFloat("間隔 (秒)", &interval_, 0.1f, 0.1f, 10.0f, "%.1f");
 	ImGui::DragFloat("生成物の寿命 (秒)", &spawnLifetime_, 0.1f, 0.1f, 30.0f, "%.1f");
 	ImGui::DragFloat("半径 (m)", &radius_, 0.1f, 0.0f, 20.0f, "%.1f");
+	//   0 にすると見えなくなるので、下限は 0 より上にする
+	ImGui::DragFloat("生成物の大きさ", &spawnScale_, 0.01f, 0.01f, 10.0f, "%.2f");
 
 	//   パネルの描画は Scene::Update() の外なので、ここから作っても安全
 	if (ImGui::Button("いま1個出す")) {
