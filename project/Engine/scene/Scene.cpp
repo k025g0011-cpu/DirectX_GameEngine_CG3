@@ -58,22 +58,28 @@ void Scene::Update() {
 	OnUpdate();                 
 
 	// ────────────────────────────────────────────────────────────────
-	// ③ 全オブジェクト。コンポーネントがここで動く
-	//   範囲 for ではなく添字で回す
+	// ○ 全オブジェクト。コンポーネントがここで動く
+	//	   範囲 for ではなく添字で回す
 	//     この中で新しいオブジェクトが作られると gameObjects_ が伸びて、
 	//     引っ越しが起きたときに範囲 for の目印が無効になる
 	//
-	//   先に数を控えるので、このフレームで作られたものは次のフレームから動く
+	//     先に数を控えるので、このフレームで作られたものは次のフレームから動く
 	//     Unity も同じ（Update 中に作ったものは、そのフレームでは動かない）
 	//
-	//   走査中に減ることは無い（Destroy は印を付けるだけ）ので、
-	//   控えた数で最後まで回しても範囲外にならない
+	//     走査中に減ることは無い（Destroy は印を付けるだけ）ので、
+	//     控えた数で最後まで回しても範囲外にならない
 	// ────────────────────────────────────────────────────────────────
 	const size_t count = gameObjects_.size();
 
 	for (size_t i = 0; i < count; ++i) {
 		gameObjects_[i]->Update();
 	}
+
+	// ────────────────────────────────────────────────────────────────
+	// ③ めり込みを直す
+	//   知らせるより先に直しておくと、受け取った側が正しい位置を見られる
+	// ────────────────────────────────────────────────────────────────
+	ResolveCollisions();
 
 	// ④ 当たり判定。オブジェクトが動き終わった位置で調べる
 	DetectCollisions();
@@ -129,6 +135,58 @@ void Scene::RemoveDestroyedObjects() {
 	std::erase_if(gameObjects_, [](const std::unique_ptr<GameObject>& gameObject) {
 		return gameObject->IsDestroyed();
 		});
+}
+
+// ════════════════════════════════════════════════════════════════════
+// めり込みを直す
+//   currentPairs_ の順に、重ならない位置へ押し戻していく
+// ════════════════════════════════════════════════════════════════════
+void Scene::ResolveCollisions() {
+
+	for (const CollisionPair& pair : currentPairs_) {
+
+		GameObject* a = FindById(pair.a);
+		GameObject* b = FindById(pair.b);
+
+		if (a == nullptr || b == nullptr) {
+			continue;
+		}
+
+		BoxCollider* colliderA = a->GetComponent<BoxCollider>();
+		BoxCollider* colliderB = b->GetComponent<BoxCollider>();
+
+		if (colliderA == nullptr || colliderB == nullptr) {
+			continue;
+		}
+
+		//   どちらか片方でもトリガーなら、すり抜ける
+		if (colliderA->IsTrigger() || colliderB->IsTrigger()) {
+			continue;
+		}
+
+		//   両方とも動かないなら、直す相手がいない（壁同士など）
+		if (colliderA->IsStatic() && colliderB->IsStatic()) {
+			continue;
+		}
+
+		//   いまの位置で計算し直す
+		//     同じフレームの前の組で、すでに動いているかもしれない
+		const Vector3 push = colliderA->GetWorldAABB().GetPushOut(colliderB->GetWorldAABB());
+
+		if (colliderB->IsStatic()) {
+			//   b は壁。a だけを押し出す
+			a->GetTransform().translate += push;
+
+		} else if (colliderA->IsStatic()) {
+			//   a は壁。b を逆向きに押し出す
+			b->GetTransform().translate -= push;
+
+		} else {
+			//   どちらも動く。半分ずつ分け合って押し合う
+			a->GetTransform().translate += push * 0.5f;
+			b->GetTransform().translate -= push * 0.5f;
+		}
+	}
 }
 
 // ════════════════════════════════════════════════════════════════════

@@ -548,6 +548,71 @@ bool AABB::Intersects(const AABB& other) const {
 }
 
 // ════════════════════════════════════════════════════════════════════
+// この箱を other の外へ出すのに必要な、一番短い移動
+// ════════════════════════════════════════════════════════════════════
+Vector3 AABB::GetPushOut(const AABB& other) const {
+
+	// 押し出したあとに、わざと残しておく重なりの厚み
+	//   0 まで出しきると、小数の誤差でわずかに離れてしまい、
+	//   「接している」という通知が途切れる（床に乗っている判定が作れない）
+	//   残す量としきい値を同じにすることで、次のフレームでは押さずに安定する
+	constexpr float kContactSkin = 0.01f;
+
+	// ────────────────────────────────────────────────────────────────
+	// ① 軸ごとの重なり量
+	//   重なり ＝ 小さいほうの max − 大きいほうの min
+	//
+	//   (std::min) のカッコは消さないこと
+	//     Windows.h が min / max という名前のマクロを作っているため、
+	//     カッコで囲まないと、そのマクロに食われてコンパイルエラーになる
+	// ────────────────────────────────────────────────────────────────
+	const float overlapX = (std::min)(max.x, other.max.x) - (std::max)(min.x, other.min.x);
+	const float overlapY = (std::min)(max.y, other.max.y) - (std::max)(min.y, other.min.y);
+	const float overlapZ = (std::min)(max.z, other.max.z) - (std::max)(min.z, other.min.z);
+
+	// ────────────────────────────────────────────────────────────────
+	// ② 離れている、または薄く接しているだけなら、押し出さない
+	//   残しておいた厚みのぶんを、もう一度押し返さないようにする
+	// ────────────────────────────────────────────────────────────────
+	if (overlapX <= kContactSkin || overlapY <= kContactSkin || overlapZ <= kContactSkin) {
+		return { 0.0f, 0.0f, 0.0f };
+	}
+
+	// ────────────────────────────────────────────────────────────────
+	// ③ お互いの中心
+	//   どちら向きに押し出すかを決めるために使う
+	// ────────────────────────────────────────────────────────────────
+	const Vector3 center{
+		(min.x + max.x) * 0.5f,
+		(min.y + max.y) * 0.5f,
+		(min.z + max.z) * 0.5f,
+	};
+
+	const Vector3 otherCenter{
+		(other.min.x + other.max.x) * 0.5f,
+		(other.min.y + other.max.y) * 0.5f,
+		(other.min.z + other.max.z) * 0.5f,
+	};
+
+	// ────────────────────────────────────────────────────────────────
+	// ④ 一番浅い軸へ、重なり量ぶんだけ押し出す
+	//   相手より手前にいるなら手前へ、奥にいるなら奥へ
+	// ────────────────────────────────────────────────────────────────
+	if (overlapX <= overlapY && overlapX <= overlapZ) {
+		const float amount = overlapX - kContactSkin;
+		return { (center.x < otherCenter.x) ? -amount : amount, 0.0f, 0.0f };
+	}
+
+	if (overlapY <= overlapZ) {
+		const float amount = overlapY - kContactSkin;
+		return { 0.0f, (center.y < otherCenter.y) ? -amount : amount, 0.0f };
+	}
+
+	const float amount = overlapZ - kContactSkin;
+	return { 0.0f, 0.0f, (center.z < otherCenter.z) ? -amount : amount };
+}
+
+// ════════════════════════════════════════════════════════════════════
 // min と max が逆転していたら入れ替える
 //   min > max の箱は、Contains も Intersects も必ず false を返す
 //   症状は「当たらない」なので、原因が範囲の反転だと気づきにくい

@@ -9,8 +9,12 @@
 
 namespace {
 
-	// ギズモの色（緑）。パーティクルの効果範囲（水色）と区別する
-	constexpr Vector4 kColliderColor{ 0.2f, 1.0f, 0.4f, 1.0f };
+	// 押し戻すコライダー（緑）。パーティクルの効果範囲（水色）と区別する
+	constexpr Vector4 kSolidColor{ 0.2f, 1.0f, 0.4f, 1.0f };
+
+	// 通知だけのコライダー（黄）
+	//   見た目で区別できないと、「なぜすり抜けるのか」を調べる手間が増える
+	constexpr Vector4 kTriggerColor{ 1.0f, 0.85f, 0.2f, 1.0f };
 
 }   // namespace
 
@@ -58,14 +62,18 @@ AABB BoxCollider::GetWorldAABB() const {
 //   当たり判定は目に見えないので、これが無いと調整できない
 // ════════════════════════════════════════════════════════════════════
 void BoxCollider::DrawGizmos(PrimitiveDrawer& drawer) const {
-	drawer.DrawAABB(GetWorldAABB(), kColliderColor);
+	drawer.DrawAABB(GetWorldAABB(), isTrigger_ ? kTriggerColor : kSolidColor);
 }
-
 // ════════════════════════════════════════════════════════════════════
 // インスペクタ
 // ════════════════════════════════════════════════════════════════════
 void BoxCollider::DrawInspector() {
 #ifdef USE_IMGUI
+
+	ImGui::Checkbox("通知だけ（すり抜ける）", &isTrigger_);
+	ImGui::Checkbox("動かない（壁・床）", &isStatic_);
+
+	ImGui::Separator();
 
 	ImGui::DragFloat3("中心のずれ", &center_.x, 0.01f);
 

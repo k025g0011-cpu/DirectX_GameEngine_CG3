@@ -47,6 +47,12 @@ struct AABB {
 	///   接しているだけ（面がぴったり合う）の場合も重なり扱いにする
 	bool Intersects(const AABB& other) const;
 
+	/// <summary>この箱を other の外へ出すのに必要な、一番短い移動</summary>
+	///   重なっていなければゼロベクトルを返す
+	///   押し出す向きは、めり込みが一番浅い軸1本だけ
+	///     深い軸へ押すと、相手の反対側に抜けてしまうため
+	Vector3 GetPushOut(const AABB& other) const;
+
 	/// <summary>min と max が逆転していたら入れ替える</summary>
 	void Normalize();
 };

@@ -33,6 +33,17 @@ public:
 	const Vector3& GetSize() const { return size_; }
 	void SetSize(const Vector3& size) { size_ = size; }
 
+	/// <summary>通知だけして、すり抜けるか</summary>
+	///   true  : アイテム、ダメージ範囲、ゴール地点
+	///   false : 壁、床、箱（押し戻す）
+	bool IsTrigger() const { return isTrigger_; }
+	void SetTrigger(bool isTrigger) { isTrigger_ = isTrigger; }
+
+	/// <summary>押し戻されない側か</summary>
+	///   true  : 壁、地面（動かない）
+	///   false : プレイヤー、敵、箱（動かされる）
+	bool IsStatic() const { return isStatic_; }
+	void SetStatic(bool isStatic) { isStatic_ = isStatic; }
 private:
 	// 持ち主の位置からのずれ
 	//   足元に判定を置きたいときなどに使う
@@ -40,4 +51,16 @@ private:
 
 	// 箱の大きさ（辺の長さ。半分ではない）
 	Vector3 size_{ 1.0f, 1.0f, 1.0f };
+
+
+	// 通知だけして、すり抜けるか
+	//   既定は false（押し戻す）
+	//     壁や床のほうが数が多いので、よく使うほうを既定にする
+	bool isTrigger_ = false;
+
+	// 押し戻されない側か
+	//   既定は false（動かされる）
+	//     うっかり壁扱いになって「動かない」より、
+	//     うっかり動くほうが原因に気づきやすい
+	bool isStatic_ = false;
 };

@@ -208,6 +208,10 @@ private:
 	///   Update() の中から1回だけ呼ぶ
 	void DetectCollisions();
 
+	/// <summary>めり込んでいる組を、重ならない位置へ押し戻す</summary>
+	///   トリガー同士・動かない物同士は何もしない
+	void ResolveCollisions();
+
 	/// <summary>前フレームと見比べて Enter / Stay / Exit を配る</summary>
 	void DispatchCollisions();
 
