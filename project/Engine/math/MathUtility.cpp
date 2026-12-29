@@ -523,3 +523,38 @@ Vector3 TransformPoint(const Vector3& point, const Matrix4x4& matrix) {
 
 	return result;
 }
+
+
+// ════════════════════════════════════════════════════════════════════
+// 点が箱の中にあるか
+//   3方向すべてで「min 以上 max 以下」なら中にいる
+// ════════════════════════════════════════════════════════════════════
+bool AABB::Contains(const Vector3& point) const {
+	return min.x <= point.x && point.x <= max.x
+		&& min.y <= point.y && point.y <= max.y
+		&& min.z <= point.z && point.z <= max.z;
+}
+
+// ════════════════════════════════════════════════════════════════════
+// 箱どうしが重なっているか
+//   1方向ぶんの「重なっているか」を3回やるだけ
+//     自分の始まりが相手の終わり以下 かつ 相手の始まりが自分の終わり以下
+//   3方向すべてで成り立ったときだけ、箱として重なっている
+// ════════════════════════════════════════════════════════════════════
+bool AABB::Intersects(const AABB& other) const {
+	return min.x <= other.max.x && other.min.x <= max.x
+		&& min.y <= other.max.y && other.min.y <= max.y
+		&& min.z <= other.max.z && other.min.z <= max.z;
+}
+
+// ════════════════════════════════════════════════════════════════════
+// min と max が逆転していたら入れ替える
+//   min > max の箱は、Contains も Intersects も必ず false を返す
+//   症状は「当たらない」なので、原因が範囲の反転だと気づきにくい
+//   インスペクタで触れる値なので、入力の直後に直しておく
+// ════════════════════════════════════════════════════════════════════
+void AABB::Normalize() {
+	if (min.x > max.x) { std::swap(min.x, max.x); }
+	if (min.y > max.y) { std::swap(min.y, max.y); }
+	if (min.z > max.z) { std::swap(min.z, max.z); }
+}

@@ -7,25 +7,6 @@ struct Particle;
 class PrimitiveDrawer;
 
 // ════════════════════════════════════════════════════════════════════
-// 軸平行境界ボックス（Axis-Aligned Bounding Box）
-//   傾かない直方体。中に入っているかの判定が3回の比較で済む
-// ════════════════════════════════════════════════════════════════════
-struct AABB {
-	Vector3 min{ -1.0f, -1.0f, -1.0f };
-	Vector3 max{ 1.0f, 1.0f, 1.0f };
-
-	/// <summary>点がこの箱の中にあるか</summary>
-	bool Contains(const Vector3& point) const;
-
-	/// <summary>min と max が逆転していたら入れ替える</summary>
-	void Normalize();
-};
-
-/// <summary>AABB を12本の線で描く（ワイヤーフレーム）</summary>
-///   AABB と一緒に置いてある。将来 AABB を MathUtility へ移すときは一緒に移す
-void DrawAABBWireframe(PrimitiveDrawer& drawer, const AABB& area, const Vector4& color);
-
-// ════════════════════════════════════════════════════════════════════
 // 場（Field）の基底
 //   「効果範囲」と「効果」を持ち、範囲内の粒に影響を与える
 //

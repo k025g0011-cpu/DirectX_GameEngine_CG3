@@ -16,6 +16,7 @@
 //   ここで #include "Editor.h" すると Editor.h ←→ Scene.h の相互参照になる
 class Editor;
 class Model;
+class BoxCollider;
 
 // ════════════════════════════════════════════════════════════════════
 // シーンの基底
@@ -167,6 +168,27 @@ private:
 	//     他から横取りされると、切り替わらないまま消えてしまう
 	friend class Framework;
 
+	// ────────────────────────────────────────────────────────────────
+	// このクラスの中だけで使う型
+	//   引数や戻り値に使う関数の「宣言」より上に書く必要がある
+	//     宣言はその行で読まれるので、まだ出てきていない型は使えない
+	// ────────────────────────────────────────────────────────────────
+
+	// 判定に使うコライダーと、そのワールド座標の箱
+	struct ColliderEntry {
+		BoxCollider* collider = nullptr;
+		AABB         worldBox{};
+	};
+
+	// 接触している組
+	//   フレームをまたいで覚えるので、GameObject* ではなく ID で持つ
+	//     覚えている間に破棄されると、ポインタは解放済みの場所を指す
+	//   a < b になるよう並べて入れる（同じ組が2通りに書けないようにするため）
+	struct CollisionPair {
+		uint32_t a = 0;
+		uint32_t b = 0;
+	};
+
 	/// <summary>切り替えが予約されているか</summary>
 	bool HasNextScene() const { return nextScene_ != nullptr; }
 
@@ -182,6 +204,17 @@ private:
 	///   走査の最中に配列が変わって壊れるので private にしてある
 	void RemoveDestroyedObjects();
 
+	/// <summary>全コライダーを総当たりして、当たっている組に知らせる</summary>
+	///   Update() の中から1回だけ呼ぶ
+	void DetectCollisions();
+
+	/// <summary>前フレームと見比べて Enter / Stay / Exit を配る</summary>
+	void DispatchCollisions();
+
+	/// <summary>その組が一覧に入っているか</summary>
+	///   メンバ変数を使わないので static にしてある
+	static bool HasPair(const std::vector<CollisionPair>& pairs, const CollisionPair& pair);
+
 	// ────────────────────────────────────────────────────────────────
 	// 次に配る ID
 	//   1 から始める。0 は「まだ Initialize されていない」を表す値として空ける
@@ -196,4 +229,15 @@ private:
 	//   Framework がフレームの最後に引き取って、本当に差し替える
 	//   この時点ではまだ Initialize されていない（Framework::SetScene が呼ぶ）
 	std::unique_ptr<Scene> nextScene_;
+
+	// ────────────────────────────────────────────────────────────────
+	// 当たり判定の作業用
+	//   毎フレーム使うので、メンバにしてメモリ確保が繰り返し起きないようにする
+	//   ワールド座標の箱を先に計算して持っておく（総当たりの中で計算し直さない）
+	// ────────────────────────────────────────────────────────────────
+	std::vector<ColliderEntry> colliderWork_;
+
+	// 接触している組の記録。前フレームと見比べて Enter / Exit を決める
+	std::vector<CollisionPair> currentPairs_;    // 今フレーム
+	std::vector<CollisionPair> previousPairs_;   // 前フレーム
 };

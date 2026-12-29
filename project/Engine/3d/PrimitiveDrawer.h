@@ -39,6 +39,12 @@ public:
 	/// <param name="color">色(RGBA)</param>
 	void DrawLine3d(const Vector3& p1, const Vector3& p2, const Vector4& color);
 
+	/// <summary>AABB を12本の線で描く（ワイヤーフレーム）</summary>
+	///   当たり判定の範囲や、パーティクルの効果範囲を目で見るために使う
+	/// <param name="area">描く箱</param>
+	/// <param name="color">色(RGBA)</param>
+	void DrawAABB(const AABB& area, const Vector4& color);
+
 	/// <summary>積んだ線をまとめて1回で描画する</summary>
 	/// <param name="commandList">描画コマンドを積むコマンドリスト（所有しない）</param>
 	/// <param name="viewProjection">ビュー行列 × 射影行列</param>

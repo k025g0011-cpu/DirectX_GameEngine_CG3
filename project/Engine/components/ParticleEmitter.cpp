@@ -114,7 +114,7 @@ void ParticleEmitter::DrawGizmos(PrimitiveDrawer& drawer) const {
 	emitArea.min = position - emitRange_;
 	emitArea.max = position + emitRange_;
 
-	DrawAABBWireframe(drawer, emitArea, kEmitAreaColor);
+	drawer.DrawAABB(emitArea, kEmitAreaColor);
 
 	// ────────────────────────────────────────────────────────────────
 	// ② 場の効果範囲（色は場自身が決める）

@@ -194,6 +194,11 @@ private:
 	///   Update() の末尾だけが呼ぶ
 	void RemoveMarkedComponents();
 
+	/// <summary>接触を全コンポーネントに知らせる</summary>
+	///   当たり判定は Scene がまとめて行うので、呼ぶのは Scene だけ
+	/// <param name="phase">Enter / Stay / Exit のどれか</param>
+	void NotifyCollision(CollisionPhase phase, GameObject& other);
+
 	// 借りているもの（所有していない）
 	const EngineContext* context_ = nullptr;
 

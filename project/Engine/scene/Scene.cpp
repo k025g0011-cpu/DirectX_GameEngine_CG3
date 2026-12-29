@@ -5,6 +5,7 @@
 #include "Model.h"
 #include "PrimitiveDrawer.h"
 #include "WinApp.h"
+#include "BoxCollider.h"
 
 // ════════════════════════════════════════════════════════════════════
 // 後始末
@@ -74,10 +75,13 @@ void Scene::Update() {
 		gameObjects_[i]->Update();
 	}
 
-	// ④ ③の結果を読む処理
+	// ④ 当たり判定。オブジェクトが動き終わった位置で調べる
+	DetectCollisions();
+
+	// ⑤ ③④の結果を読む処理
 	OnLateUpdate();
 
-	// ⑤ 破棄の予約を回収する（走査が全部終わったあと）
+	// ⑥ 破棄の予約を回収する（走査が全部終わったあと）
 	RemoveDestroyedObjects();
 }
 
@@ -125,6 +129,143 @@ void Scene::RemoveDestroyedObjects() {
 	std::erase_if(gameObjects_, [](const std::unique_ptr<GameObject>& gameObject) {
 		return gameObject->IsDestroyed();
 		});
+}
+
+// ════════════════════════════════════════════════════════════════════
+// 当たり判定
+//   全コライダーを総当たりして、重なっている組の両方に知らせる
+// ════════════════════════════════════════════════════════════════════
+void Scene::DetectCollisions() {
+
+	// ────────────────────────────────────────────────────────────────
+	// ① 判定に使うコライダーを集める
+	//   ワールド座標の箱も、ここで1回だけ計算しておく
+	//     総当たりの中で呼ぶと、同じ箱を何度も計算し直すことになる
+	// ────────────────────────────────────────────────────────────────
+	colliderWork_.clear();
+
+	for (const std::unique_ptr<GameObject>& gameObject : gameObjects_) {
+
+		//   止まっているオブジェクト・破棄予定のものは当たらない
+		if (!gameObject->IsRunnable()) {
+			continue;
+		}
+
+		BoxCollider* collider = gameObject->GetComponent<BoxCollider>();
+
+		if (collider == nullptr || !collider->IsEnabled()) {
+			continue;
+		}
+
+		ColliderEntry entry{};
+		entry.collider = collider;
+		entry.worldBox = collider->GetWorldAABB();
+
+		colliderWork_.push_back(entry);
+	}
+
+	// ────────────────────────────────────────────────────────────────
+	// ② 総当たり
+	//   内側を i + 1 から始めることで、同じ組を2回調べない
+	//     自分自身との判定も、これで自動的に省ける
+	// ────────────────────────────────────────────────────────────────
+	//   ここでは知らせず、当たっている組を記録するだけにする
+	//     知らせるのは、前フレームと見比べたあと
+	currentPairs_.clear();
+
+	const size_t count = colliderWork_.size();
+
+	for (size_t i = 0; i < count; ++i) {
+		for (size_t j = i + 1; j < count; ++j) {
+
+			if (!colliderWork_[i].worldBox.Intersects(colliderWork_[j].worldBox)) {
+				continue;
+			}
+
+			const uint32_t idA = colliderWork_[i].collider->GetOwner()->GetId();
+			const uint32_t idB = colliderWork_[j].collider->GetOwner()->GetId();
+
+			//   小さいほうを a に入れて、組の書き方を1通りに決める
+			CollisionPair pair{};
+			pair.a = (idA < idB) ? idA : idB;
+			pair.b = (idA < idB) ? idB : idA;
+
+			currentPairs_.push_back(pair);
+		}
+	}
+
+	// ────────────────────────────────────────────────────────────────
+	// ③ 前フレームと見比べて配る
+	// ────────────────────────────────────────────────────────────────
+	DispatchCollisions();
+
+	// ────────────────────────────────────────────────────────────────
+	// ④ 今フレームの記録を、前フレームの記録にする
+	//   swap なら中身の引っ越しが起きない（入れ物の持ち手を交換するだけ）
+	//   currentPairs_ に残る古い中身は、次フレームの clear() で消える
+	// ────────────────────────────────────────────────────────────────
+	previousPairs_.swap(currentPairs_);
+}
+
+// ════════════════════════════════════════════════════════════════════
+// その組が一覧に入っているか
+//   組の数はせいぜい数十なので、素直に全部見る
+// ════════════════════════════════════════════════════════════════════
+bool Scene::HasPair(const std::vector<CollisionPair>& pairs, const CollisionPair& pair) {
+
+	for (const CollisionPair& item : pairs) {
+		if (item.a == pair.a && item.b == pair.b) {
+			return true;
+		}
+	}
+
+	return false;
+}
+
+// ════════════════════════════════════════════════════════════════════
+// 前フレームと見比べて配る
+//   ID から実体を引き直すのは、配っている最中に破棄される可能性があるため
+//     FindById は破棄済みのオブジェクトに nullptr を返す
+// ════════════════════════════════════════════════════════════════════
+void Scene::DispatchCollisions() {
+
+	// ───── 今フレームの組 → Enter か Stay ─────
+	for (const CollisionPair& pair : currentPairs_) {
+
+		GameObject* a = FindById(pair.a);
+		GameObject* b = FindById(pair.b);
+
+		if (a == nullptr || b == nullptr) {
+			continue;
+		}
+
+		const CollisionPhase phase = HasPair(previousPairs_, pair)
+			? CollisionPhase::Stay      // 前フレームにもあった
+			: CollisionPhase::Enter;    // 今フレームで初めて当たった
+
+		a->NotifyCollision(phase, *b);
+		b->NotifyCollision(phase, *a);
+	}
+
+	// ───── 前フレームにあって今フレームに無い組 → Exit ─────
+	for (const CollisionPair& pair : previousPairs_) {
+
+		if (HasPair(currentPairs_, pair)) {
+			continue;
+		}
+
+		GameObject* a = FindById(pair.a);
+		GameObject* b = FindById(pair.b);
+
+		//   どちらかが破棄されていたら Exit は配れない
+		//     相手の参照を渡せないため
+		if (a == nullptr || b == nullptr) {
+			continue;
+		}
+
+		a->NotifyCollision(CollisionPhase::Exit, *b);
+		b->NotifyCollision(CollisionPhase::Exit, *a);
+	}
 }
 
 // ════════════════════════════════════════════════════════════════════

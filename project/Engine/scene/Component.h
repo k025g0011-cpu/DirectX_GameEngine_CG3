@@ -13,6 +13,22 @@ class PrimitiveDrawer;
 struct EngineContext;
 
 // ════════════════════════════════════════════════════════════════════
+// 接触の種類
+//   Scene が「どの窓口を呼ぶか」を GameObject に伝えるために使う
+//
+//   enum class にする理由
+//     ・CollisionPhase::Enter のように、どのグループの値か必ず書くことになる
+//       ほかの enum と名前がぶつからない
+//     ・勝手に int に化けないので、数値と取り違えるとコンパイルエラーになる
+//     ・#define と違い型が付くので、打ち間違いをコンパイラが見つけてくれる
+// ════════════════════════════════════════════════════════════════════
+enum class CollisionPhase {
+	Enter,   // 当たった瞬間
+	Stay,    // 当たっている間
+	Exit,    // 離れた瞬間
+};
+
+// ════════════════════════════════════════════════════════════════════
 // コンポーネントの基底
 //   GameObject に付けて機能を足すための共通インターフェース
 //   ・付ける側（GameObject）は中身を知らなくていい
@@ -56,6 +72,20 @@ public:
 	///   OnEnable と対になる。音を止める、エフェクトを消すなどを書く
 	///   破棄されるときは OnDisable → OnDestroy の順で呼ばれる
 	virtual void OnDisable() {}
+
+	/// <summary>当たり判定が重なった瞬間に1回だけ呼ばれる</summary>
+	///   ダメージ、アイテム取得、効果音など「1回で済むこと」はここに書く
+	/// <param name="other">相手のオブジェクト</param>
+	virtual void OnCollisionEnter(GameObject& other) { (void)other; }
+
+	/// <summary>重なっている間、毎フレーム呼ばれる</summary>
+	///   押し戻し、継続ダメージなど「当たり続けている間やること」を書く
+	virtual void OnCollisionStay(GameObject& other) { (void)other; }
+
+	/// <summary>重なりが解けた瞬間に1回だけ呼ばれる</summary>
+	///   足場から離れた、範囲から出た、などに使う
+	///   相手が破棄された場合は呼ばれない（後述）
+	virtual void OnCollisionExit(GameObject& other) { (void)other; }
 
 	/// <summary>毎フレーム。値を変えるだけで描画コマンドは積まない</summary>
 	virtual void Update() {}

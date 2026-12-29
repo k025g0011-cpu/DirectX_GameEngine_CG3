@@ -31,6 +31,25 @@ struct UVTransform{
 	Vector2 translate{ 0.0f, 0.0f };
 };
 
+// ════════════════════════════════════════════════════════════════════
+// 軸平行境界ボックス（Axis-Aligned Bounding Box）
+//   傾かない直方体。傾かないぶん、判定が3方向の比較だけで済む
+//   当たり判定とパーティクルの効果範囲で共通して使う
+// ════════════════════════════════════════════════════════════════════
+struct AABB {
+	Vector3 min{ -1.0f, -1.0f, -1.0f };
+	Vector3 max{ 1.0f, 1.0f, 1.0f };
+
+	/// <summary>点がこの箱の中にあるか</summary>
+	bool Contains(const Vector3& point) const;
+
+	/// <summary>もう1つの箱と重なっているか</summary>
+	///   接しているだけ（面がぴったり合う）の場合も重なり扱いにする
+	bool Intersects(const AABB& other) const;
+
+	/// <summary>min と max が逆転していたら入れ替える</summary>
+	void Normalize();
+};
 
 // ════════════════════════════════════════
 // 円周率と角度の変換

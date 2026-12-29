@@ -10,6 +10,8 @@
 #include "ParticleEmitter.h"
 #include "Rotator.h"
 #include "Spawner.h"
+#include "BoxCollider.h"
+#include "CollisionProbe.h"
 
 // ════════════════════════════════════════════════════════════════════
 // 組み込みコンポーネントの登録
@@ -28,6 +30,10 @@ void RegisterBuiltinComponents(ComponentRegistry& registry) {
 
 	// ───── 動き ─────
 	registry.Register<Rotator>("Rotator");
+
+	// ───── 当たり判定 ─────
+	registry.Register<BoxCollider>("BoxCollider");
+	registry.Register<CollisionProbe>("CollisionProbe");
 
 	// ───── 寿命と生成 ─────
 	registry.Register<Lifetime>("Lifetime");

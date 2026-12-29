@@ -403,3 +403,32 @@ void GameObject::RemoveMarkedComponents() {
 		return component->isRemoved_;
 		});
 }
+
+// ════════════════════════════════════════════════════════════════════
+// 接触を全コンポーネントに知らせる
+//   無効なコンポーネントには知らせない（Update / Draw と同じ扱い）
+// ════════════════════════════════════════════════════════════════════
+void GameObject::NotifyCollision(CollisionPhase phase, GameObject& other) {
+
+	for (const std::unique_ptr<Component>& component : components_) {
+
+		if (!component->IsEnabled()) {
+			continue;
+		}
+
+		//   呼ぶ窓口だけが違うので、ループと判定は共通にする
+		switch (phase) {
+		case CollisionPhase::Enter:
+			component->OnCollisionEnter(other);
+			break;
+
+		case CollisionPhase::Stay:
+			component->OnCollisionStay(other);
+			break;
+
+		case CollisionPhase::Exit:
+			component->OnCollisionExit(other);
+			break;
+		}
+	}
+}
