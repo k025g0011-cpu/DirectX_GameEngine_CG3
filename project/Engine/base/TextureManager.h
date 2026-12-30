@@ -40,6 +40,15 @@ public:
 	/// <returns>SRV ヒープ上の番号。描画時にこれを使う</returns>
 	uint32_t LoadFromMemory(const std::string& name, const void* data, size_t size);
 
+	/// <summary>生のピクセルからテクスチャを作る</summary>
+	///   画像ファイルではなく、プログラムが作った絵を載せるときに使う
+	///   （フォントのアトラスなど）
+	/// <param name="name">キャッシュのキー。他と被らない名前にする</param>
+	/// <param name="pixels">左上から1行ずつ並んだ RGBA。width × height × 4 バイト</param>
+	/// <returns>SRV ヒープ上の番号</returns>
+	uint32_t CreateFromPixels(const std::string& name, uint32_t width, uint32_t height,
+		const uint8_t* pixels);
+
 	/// <summary>
 	/// 指定したテクスチャ（SRV)の GPU ディスクリプタハンドルを取得する
 	/// </summary>

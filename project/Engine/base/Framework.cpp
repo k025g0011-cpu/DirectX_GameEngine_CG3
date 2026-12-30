@@ -210,6 +210,11 @@ void Framework::Initialize() {
 	context_.gameTime = &gameTime_;
 	context_.componentRegistry = &componentRegistry_;
 	context_.audioManager = &audioManager_;
+	context_.uiDrawer = &uiDrawer_;
+
+	//   2D の描画受付は、道具一式と画面の大きさが揃ってから
+	//     画面の大きさは、平行投影行列（ピクセル座標系）を作るのに要る
+	uiDrawer_.Initialize(context_, winApp_.GetClientSize());
 
 	//   エディタは context_ を握るので、中身が揃ってから初期化する
 	//     シーンは、派生が SetScene() を呼んだときに渡される

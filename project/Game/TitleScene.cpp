@@ -9,8 +9,10 @@
 #include "MeshRenderer.h"
 #include "Model.h"
 #include "ModelManager.h"
-#include "Rotator.h"
 #include "AudioManager.h"
+#include "Rotator.h"
+#include "UIDrawer.h"
+#include "FontAtlas.h"
 
 #ifdef USE_IMGUI
 #include "externals/imgui/imgui.h"
@@ -46,6 +48,21 @@ void TitleScene::OnInitialize() {
 //     実際に切り替わるのは、描画まで終わったフレームの最後
 // ════════════════════════════════════════════════════════════════════
 void TitleScene::OnUpdate() {
+
+	// ────────────────────────────────────────────────────────────────
+	// タイトルの表示
+	//   毎フレーム積み直す。消す処理は要らない（呼ぶのをやめれば消える）
+	// ────────────────────────────────────────────────────────────────
+	UIDrawer& ui = *context_.uiDrawer;
+
+	//   画面の大きさは決め打ちにしない。ウィンドウを変えても中央に来る
+	const float centerX = ui.GetScreenSize().x * 0.5f;
+
+	ui.DrawString(L"MY GAME", { centerX, 120.0f }, 64.0f,
+		{ 1.0f, 1.0f, 1.0f, 1.0f }, TextAlign::Center);
+
+	ui.DrawString(L"スペースキーで かいし", { centerX, 220.0f }, 24.0f,
+		{ 0.8f, 0.8f, 0.8f, 1.0f }, TextAlign::Center);
 
 	if (context_.input->TriggerKey(DIK_SPACE)) {
 

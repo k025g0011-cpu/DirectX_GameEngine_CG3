@@ -11,6 +11,7 @@
 #include "TextureManager.h"
 #include "WinApp.h"
 #include "GameTag.h" 
+#include "UIDrawer.h"
 
 // コンポーネントファイル
 #include "LightComponent.h"
@@ -18,6 +19,10 @@
 #include "ParticleEmitter.h"
 #include "Rotator.h"
 #include "LifecycleProbe.h"
+
+
+#include <cmath>        // std::sin
+
 
 #ifdef USE_IMGUI
 #include "externals/imgui/imgui.h"
@@ -85,13 +90,11 @@ void GameScene::OnInitialize() {
 	testParticle->AddComponent<ParticleEmitter>();
 
 	// ════════════════════════════════════════
-	// スプライト
+	// HUD で使うテクスチャ
+	//   Load は読み込み済みなら番号を返すだけ。ここで1回取っておく
 	// ════════════════════════════════════════
-	uint32_t uvCheckerTextureIndex =
-		context_.textureManager->Load("resources/uvChecker.png");
-
-	sprite_.Initialize(context_.dxCommon, context_.textureManager,
-		uvCheckerTextureIndex, { 640.0f, 360.0f }, context_.winApp->GetClientSize());
+	uvCheckerTextureIndex_ = context_.textureManager->Load("resources/uvChecker.png");
+	particleTextureIndex_ = context_.textureManager->Load("resources/particle.png");
 
 	// ════════════════════════════════════════
 	// ライトを「オブジェクト」として置く
@@ -125,6 +128,63 @@ void GameScene::OnInitialize() {
 	spotObject->SetTag(GameTag::kLight);
 }
 
+// ════════════════════════════════════════════════════════════════════
+// ゲームのロジックと HUD
+//   UIDrawer に積むだけで、実際に描くのは Renderer
+//   毎フレーム積み直すので、消す処理は要らない
+// ════════════════════════════════════════════════════════════════════
+void GameScene::OnUpdate() {
+
+	UIDrawer& ui = *context_.uiDrawer;
+	const Vector2 screen = ui.GetScreenSize();
+
+	hudTimer_ += context_.gameTime->GetDeltaTime();
+
+	// ────────────────────────────────────────────────────────────────
+	// 左上：プレイヤーの状態
+	//   下地 → 文字 → バー の順に積む。後に積んだものが上に乗る
+	// ────────────────────────────────────────────────────────────────
+	ui.DrawRect({ 16.0f, 16.0f }, { 288.0f, 80.0f }, { 0.0f, 0.0f, 0.0f, 0.55f });
+
+	ui.DrawString(L"PLAYER", { 28.0f, 24.0f }, 20.0f);
+
+	//   時間でゆっくり増減させて、毎フレーム積み直されていることを見る
+	const float hp = 0.5f + 0.5f * std::sin(hudTimer_);
+
+	ui.DrawProgressBar({ 28.0f, 54.0f }, { 264.0f, 24.0f }, hp,
+		{ 0.9f, 0.25f, 0.25f, 1.0f }, { 0.15f, 0.15f, 0.15f, 1.0f });
+
+	// ────────────────────────────────────────────────────────────────
+	// 右上：スコア（右端でそろえる）
+	// ────────────────────────────────────────────────────────────────
+	ui.DrawString(L"SCORE\n0012340", { screen.x - 20.0f, 20.0f }, 26.0f,
+		{ 1.0f, 1.0f, 1.0f, 1.0f }, TextAlign::Right);
+
+	// ────────────────────────────────────────────────────────────────
+	// 左下：アイテム欄。同じ画像を3枚並べる
+	//   プールが使い回されていることの確認にもなる
+	// ────────────────────────────────────────────────────────────────
+	for (int slot = 0; slot < 3; ++slot) {
+
+		const float x = 20.0f + slot * 76.0f;
+		const float y = screen.y - 96.0f;
+
+		ui.DrawRect({ x, y }, { 68.0f, 68.0f }, { 1.0f, 1.0f, 1.0f, 0.15f });
+		ui.DrawImage(particleTextureIndex_, { x + 6.0f, y + 6.0f }, { 56.0f, 56.0f });
+	}
+
+	// ────────────────────────────────────────────────────────────────
+	// 中央下：画像の左上 1/4 だけを切り出して描く
+	// ────────────────────────────────────────────────────────────────
+	const Vector2 resolution = context_.textureManager->GetTextureSize(uvCheckerTextureIndex_);
+
+	ui.DrawImageRect(uvCheckerTextureIndex_,
+		{ screen.x * 0.5f - 64.0f, screen.y - 180.0f }, { 128.0f, 128.0f },
+		{ 0.0f, 0.0f }, { resolution.x * 0.5f, resolution.y * 0.5f });
+
+	ui.DrawString(L"きりだし 1/4", { screen.x * 0.5f, screen.y - 44.0f }, 20.0f,
+		{ 0.7f, 0.9f, 1.0f, 1.0f }, TextAlign::Center);
+}
 
 // ════════════════════════════════════════════════════════════════════
 // 更新
@@ -148,10 +208,6 @@ void GameScene::OnLateUpdate() {
 	for (uint32_t i = 0; i < sphereModel_->GetMaterialCount(); ++i) {
 		sphereModel_->GetMaterialData(i)->uvTransform = uvTransformMatrixModel;
 	}
-
-	const Matrix4x4 uvTransformMatrixSprite = MakeUVMatrix(uvTransformSprite_);
-
-	sprite_.GetMaterialData()->uvTransform = uvTransformMatrixSprite;
 }
 
 // ════════════════════════════════════════════════════════════════════
@@ -164,7 +220,6 @@ void GameScene::OnLateUpdate() {
 //     名前を書かずに型だけ残せば「使っていない」と明示でき、警告も出ない
 // ════════════════════════════════════════════════════════════════════
 void GameScene::Draw(const CameraData&) {
-	sprite_.Draw();
 }
 
 // ════════════════════════════════════════════════════════════════════
@@ -201,54 +256,6 @@ void GameScene::DrawSettingsPanel(Editor& editor) {
 		ImGui::DragFloat2("ModelUVTranslate", &uvTransformModel_.translate.x, 0.01f, -10.0f, 10.0f);
 		ImGui::DragFloat2("ModelUVScale", &uvTransformModel_.scale.x, 0.01f, -10.0f, 10.0f);
 		ImGui::SliderAngle("ModelUVRotate", &uvTransformModel_.rotate);
-		ImGui::Separator();
-
-
-		// ───── スプライト ─────
-		Vector2 spritePosition = sprite_.GetPosition();
-		if (ImGui::DragFloat2("sprite position", &spritePosition.x, 1.0f)) {
-			sprite_.SetPosition(spritePosition);
-		}
-		float spriteRotation = sprite_.GetRotation();
-		if (ImGui::SliderAngle("sprite rotate", &spriteRotation)) {
-			sprite_.SetRotation(spriteRotation);
-		}
-		Vector2 spriteAnchor = sprite_.GetAnchorPoint();
-		if (ImGui::DragFloat2("sprite anchor", &spriteAnchor.x, 0.01f, 0.0f, 1.0f)) {
-			sprite_.SetAnchorPoint(spriteAnchor);
-		}
-
-		ImGui::DragFloat2("SpriteUVTranslate", &uvTransformSprite_.translate.x, 0.01f, -10.0f, 10.0f);
-		ImGui::DragFloat2("SpriteUVScale", &uvTransformSprite_.scale.x, 0.01f, -10.0f, 10.0f);
-		ImGui::SliderAngle("SpriteUVRotate", &uvTransformSprite_.rotate);
-
-		// ───── テクスチャの切り出し（ピクセル指定） ─────
-		ImGui::Separator();
-		const Vector2 textureResolution = sprite_.GetTextureResolution();
-		ImGui::TextDisabled("切り出し（元画像 %.0f x %.0f）",
-			textureResolution.x, textureResolution.y);
-
-		Vector2 rectLeftTop = sprite_.GetTextureRectLeftTop();
-		Vector2 rectSize = sprite_.GetTextureRectSize();
-
-		//   どちらを動かしても反映したいので、|| ではなく | で両方評価する
-		//   || だと左の DragFloat2 が true のとき右が描かれなくなる
-		bool rectChanged = false;
-		rectChanged |= ImGui::DragFloat2("切り出し 左上", &rectLeftTop.x, 1.0f, 0.0f, 0.0f, "%.0f");
-		rectChanged |= ImGui::DragFloat2("切り出し サイズ", &rectSize.x, 1.0f, 0.0f, 0.0f, "%.0f");
-
-		if (rectChanged) {
-			sprite_.SetTextureRect(rectLeftTop, rectSize);
-		}
-
-		if (ImGui::Button("画像全体に戻す")) {
-			sprite_.ResetTextureRect();
-		}
-		ImGui::SameLine();
-		if (ImGui::Button("表示サイズを切り出しに合わせる")) {
-			sprite_.AdjustTextureSize();
-		}
-
 	}
 	editor.EndPanel();
 

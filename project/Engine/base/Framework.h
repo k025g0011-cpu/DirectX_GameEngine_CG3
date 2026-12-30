@@ -20,6 +20,7 @@
 #include "Renderer.h"
 #include "Scene.h"
 #include "TextureManager.h"
+#include "UIDrawer.h"
 #include "WinApp.h"
 
 // ════════════════════════════════════════════════════════════════════
@@ -121,6 +122,7 @@ private:
 	ParticlePipeline particlePipeline_;
 	PrimitiveDrawer  primitiveDrawer_;
 	Input            input_;
+	UIDrawer         uiDrawer_;
 	GameTime         gameTime_;
 	//   音。DirectX とは独立しているので、壊れる順番を気にしなくてよい
 	AudioManager     audioManager_;

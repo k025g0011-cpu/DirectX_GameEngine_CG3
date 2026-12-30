@@ -9,6 +9,7 @@ class AssetDatabase;
 class Object3dPipeline;
 class ParticlePipeline;
 class PrimitiveDrawer;
+class UIDrawer;
 class Input;
 class GameTime;
 class ComponentRegistry;
@@ -31,6 +32,7 @@ struct EngineContext {
 	Object3dPipeline* object3dPipeline = nullptr;
 	ParticlePipeline* particlePipeline = nullptr;
 	PrimitiveDrawer* primitiveDrawer = nullptr;
+	UIDrawer* uiDrawer = nullptr;
 	Input* input = nullptr;
 	GameTime* gameTime = nullptr;
 	//   コンポーネントの型の一覧（名前から作るための表）

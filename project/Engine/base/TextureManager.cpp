@@ -375,6 +375,48 @@ uint32_t TextureManager::LoadFromMemory(
 
 	return srvIndex;
 }
+
+// ════════════════════════════════════════════════════════════════════
+// 生のピクセルからテクスチャを作る
+// ════════════════════════════════════════════════════════════════════
+uint32_t TextureManager::CreateFromPixels(
+	const std::string& name, uint32_t width, uint32_t height, const uint8_t* pixels) {
+
+	assert(pixels != nullptr && width > 0 && height > 0);
+
+	// ① 既に作ってあれば、その番号をそのまま返す
+	if (std::optional<uint32_t> cached = FindCached(name)) {
+		return *cached;
+	}
+
+	// ② CPU 側に1枚ぶんの入れ物を作る
+	//    ミップマップは作らない（UI は等倍で描くので要らない）
+	DirectX::ScratchImage image{};
+
+	if (FAILED(image.Initialize2D(DXGI_FORMAT_R8G8B8A8_UNORM, width, height, 1, 1))) {
+		return dummySrvIndex_;
+	}
+
+	// ③ 1行ずつ写す
+	//    DirectXTex が用意した1行の長さは、こちらの width × 4 と一致しないことがある
+	//    （GPU の都合で余白が付く）ので、まとめて1回では写せない
+	const DirectX::Image* destination = image.GetImage(0, 0, 0);
+
+	for (uint32_t y = 0; y < height; ++y) {
+		std::memcpy(
+			destination->pixels + destination->rowPitch * y,
+			pixels + static_cast<size_t>(width) * 4 * y,
+			static_cast<size_t>(width) * 4);
+	}
+
+	// ④ GPU に載せて一覧に登録する
+	const uint32_t srvIndex = RegisterTexture(name, image);
+
+	Log(dxCommon_->GetLogStream(), "Create texture (pixels): " + name + "\n");
+
+	return srvIndex;
+}
+
 // ════════════════════════════════════════════════════════════════════
 // SRV 番号から GPU ハンドルを得る
 // ════════════════════════════════════════════════════════════════════

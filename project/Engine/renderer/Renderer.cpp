@@ -11,6 +11,7 @@
 #include "PrimitiveDrawer.h"
 #include "RenderTexture.h"
 #include "Scene.h"
+#include "UIDrawer.h"
 
 using Microsoft::WRL::ComPtr;
 
@@ -111,6 +112,17 @@ RenderTexture& Renderer::Render(Scene& scene, Editor& editor) {
 	context_.object3dPipeline->SetPipeline();
 	SetSceneConstants(camera);
 	scene.Draw(camera);
+
+	//    ③-f 画面に貼る 2D（UI）。一番手前なので最後に描く
+	//         シーンが途中でパイプラインを変えているかもしれないので、戻してから
+	//         積んだものはここで全部描かれて空になる
+	//
+	//         UI は透明度を使うので、ブレンドを「通常」にする
+	//           省略すると「ブレンドなし」になり、文字の周りに
+	//           透明度 0 がそのまま残って、四角い穴が開く
+	context_.object3dPipeline->SetPipeline(BlendMode::Normal);
+	SetSceneConstants(camera);
+	context_.uiDrawer->Draw();
 
 	target.PostDraw();
 

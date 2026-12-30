@@ -2,7 +2,6 @@
 
 #include "MathUtility.h"   // UVTransform
 #include "Scene.h"
-#include "Sprite.h"
 
 // 前方宣言
 class Model;
@@ -28,6 +27,10 @@ protected:
 	/// <summary>モデルの読み込みとオブジェクトの配置</summary>
 	void OnInitialize() override;
 
+	/// <summary>ゲームのロジック。オブジェクトの更新より前に走る</summary>
+	///   画面に出す表示（HUD）もここで積む
+	void OnUpdate() override;
+
 	/// <summary>オブジェクトが動き終わったあとの処理</summary>
 	///   UV の反映だけ。ライト集めは Renderer::CollectLights へ移した
 	void OnLateUpdate() override;
@@ -45,15 +48,22 @@ private:
 	// ────────────────────────────────────────────────────────────────
 	Model* sphereModel_ = nullptr;
 
+
 	// ────────────────────────────────────────────────────────────────
-	// スプライト（まだコンポーネント化していない）
+	// HUD で使うテクスチャ
+	//   TextureManager が所有している。ここは番号を借りているだけ
+	//   毎フレーム Load を呼ばずに済むよう、初期化で1回だけ取る
 	// ────────────────────────────────────────────────────────────────
-	Sprite sprite_;
+	uint32_t uvCheckerTextureIndex_ = 0;
+	uint32_t particleTextureIndex_ = 0;
+
+	// HUD を動かして見せるための時間（確認用）
+	float hudTimer_ = 0.0f;
+
 
 	// ────────────────────────────────────────────────────────────────
 	// ImGui で操作する値
 	// ────────────────────────────────────────────────────────────────
 	UVTransform uvTransformModel_{};
-	UVTransform uvTransformSprite_{};
 
 };
