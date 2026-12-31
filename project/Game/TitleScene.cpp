@@ -4,7 +4,7 @@
 
 #include "Editor.h"
 #include "GameScene.h"
-#include "Input.h"
+#include "InputActions.h"
 #include "LightComponent.h"
 #include "MeshRenderer.h"
 #include "Model.h"
@@ -61,10 +61,10 @@ void TitleScene::OnUpdate() {
 	ui.DrawString(L"MY GAME", { centerX, 120.0f }, 64.0f,
 		{ 1.0f, 1.0f, 1.0f, 1.0f }, TextAlign::Center);
 
-	ui.DrawString(L"スペースキーで かいし", { centerX, 220.0f }, 24.0f,
+	ui.DrawString(L"スペース または Aボタンで かいし", { centerX, 220.0f }, 24.0f,
 		{ 0.8f, 0.8f, 0.8f, 1.0f }, TextAlign::Center);
 
-	if (context_.input->TriggerKey(DIK_SPACE)) {
+	if (context_.inputActions->IsTriggered("Submit")) {
 
 		//   AudioManager は Framework が持っているので、
 		//   このシーンが消えても音は鳴り続ける

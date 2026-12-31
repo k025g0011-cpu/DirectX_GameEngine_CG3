@@ -22,6 +22,7 @@
 #include "TextureManager.h"
 #include "UIDrawer.h"
 #include "WinApp.h"
+#include "InputActions.h"
 
 // ════════════════════════════════════════════════════════════════════
 // ゲームの骨格
@@ -122,6 +123,7 @@ private:
 	ParticlePipeline particlePipeline_;
 	PrimitiveDrawer  primitiveDrawer_;
 	Input            input_;
+	InputActions     inputActions_;
 	UIDrawer         uiDrawer_;
 	GameTime         gameTime_;
 	//   音。DirectX とは独立しているので、壊れる順番を気にしなくてよい

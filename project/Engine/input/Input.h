@@ -10,9 +10,14 @@
 #define DIRECTINPUT_VERSION 0x0800   // DirectInput 8.00 を使う
 #endif
 #include <dinput.h>
+#include <Xinput.h>
 
 #include <wrl.h>
 #include <cstdint>
+
+//   XInput のライブラリをリンクする
+//     こう書けば .vcxproj を触らずに済む
+#pragma comment(lib, "xinput.lib")
 
 #include "MathUtility.h"   // Vector2
 
@@ -61,6 +66,32 @@ public:
 	/// <summary>ホイールの回転量（1ノッチで ±1.0）</summary>
 	float GetMouseWheel() const;
 
+	// ───── ゲームパッド（XInput） ─────
+	// button には XINPUT_GAMEPAD_A のような定数を渡す
+	// これは「番号」ではなく「桁」。1つの数の中のどのビットかを表す
+
+	/// <summary>パッドがつながっているか</summary>
+	///   つながっていないときは、ボタンもスティックも全部 0 になる
+	bool IsPadConnected() const { return padConnected_; }
+
+	bool PushPadButton(uint16_t button) const;
+	bool TriggerPadButton(uint16_t button) const;
+	bool ReleaseTriggerPadButton(uint16_t button) const;
+
+	/// <summary>左スティック（-1〜1）。中心付近の遊びは取り除いてある</summary>
+	///   Y は上が ＋
+	Vector2 GetLeftStick() const;
+	Vector2 GetRightStick() const;
+
+	/// <summary>トリガー（0〜1）</summary>
+	/// <param name="isRight">false=L2 / true=R2</param>
+	float GetPadTrigger(bool isRight) const;
+
+	/// <summary>振動させる（0〜1）</summary>
+	///   左は重い振動、右は細かい振動
+	void SetPadVibration(float left, float right);
+
+
 private:
 	// ヘッダでは using を使わず完全修飾で書く（後述）
 	Microsoft::WRL::ComPtr<IDirectInput8>       directInput_;
@@ -74,4 +105,11 @@ private:
 	// マウスの状態（lX, lY, lZ, rgbButtons[8]）
 	DIMOUSESTATE2 mouseState_ = {};   // 今フレーム
 	DIMOUSESTATE2 mouseStatePre_ = {};   // 前フレーム
+
+	// パッドの状態
+	//   キーボードと同じく、前フレームも持って「瞬間」を作る
+	XINPUT_STATE padState_{};      // 今フレーム
+	XINPUT_STATE padStatePre_{};   // 前フレーム
+
+	bool padConnected_ = false;
 };

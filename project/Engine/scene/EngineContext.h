@@ -11,6 +11,7 @@ class ParticlePipeline;
 class PrimitiveDrawer;
 class UIDrawer;
 class Input;
+class InputActions;
 class GameTime;
 class ComponentRegistry;
 class AudioManager;
@@ -34,6 +35,8 @@ struct EngineContext {
 	PrimitiveDrawer* primitiveDrawer = nullptr;
 	UIDrawer* uiDrawer = nullptr;
 	Input* input = nullptr;
+	//   名前で入力を引く表。ゲーム側はこちらを使う
+	InputActions* inputActions = nullptr;
 	GameTime* gameTime = nullptr;
 	//   コンポーネントの型の一覧（名前から作るための表）
 	//     インスペクタの「コンポーネントを追加」と、シーンの読み込みが使う

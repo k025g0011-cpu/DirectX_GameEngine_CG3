@@ -12,6 +12,7 @@
 #include "WinApp.h"
 #include "GameTag.h" 
 #include "UIDrawer.h"
+#include "InputActions.h"
 
 // コンポーネントファイル
 #include "LightComponent.h"
@@ -309,6 +310,16 @@ void GameScene::DrawDebugPanel(Editor& editor) {
 		ImGui::Text("mouse    : %.0f, %.0f   wheel %.1f",
 			context_.input->GetMouseMove().x, context_.input->GetMouseMove().y,
 			context_.input->GetMouseWheel());
+
+		//   パッドの確認。あとで消す
+		const Input& input = *context_.input;
+		ImGui::Text("pad      : %s", input.IsPadConnected() ? "connected" : "none");
+
+		const Vector2 stick = input.GetLeftStick();
+		ImGui::Text("stick    : %.2f, %.2f", stick.x, stick.y);
+
+		const Vector2 move = context_.inputActions->GetMoveAxis();
+		ImGui::Text("move     : %.2f, %.2f", move.x, move.y);
 	}
 	editor.EndPanel();
 

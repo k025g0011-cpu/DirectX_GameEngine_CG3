@@ -216,6 +216,7 @@ copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)dx
     <ClCompile Include="Engine\editor\Editor.cpp" />
     <ClCompile Include="Engine\editor\EditorLayout.cpp" />
     <ClCompile Include="Engine\input\Input.cpp" />
+    <ClCompile Include="Engine\input\InputActions.cpp" />
     <ClCompile Include="Engine\loader\AssimpLoader.cpp" />
     <ClCompile Include="Engine\loader\AudioLoader.cpp" />
     <ClCompile Include="Engine\loader\PrimitiveModel.cpp" />
@@ -306,6 +307,7 @@ copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)dx
     <ClInclude Include="Engine\editor\Editor.h" />
     <ClInclude Include="Engine\editor\EditorLayout.h" />
     <ClInclude Include="Engine\input\Input.h" />
+    <ClInclude Include="Engine\input\InputActions.h" />
     <ClInclude Include="Engine\loader\AssimpLoader.h" />
     <ClInclude Include="Engine\loader\AudioLoader.h" />
     <ClInclude Include="Engine\loader\PrimitiveModel.h" />

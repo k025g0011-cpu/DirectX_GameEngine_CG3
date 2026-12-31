@@ -1,4 +1,6 @@
 #include "Input.h"
+#include <algorithm>
+#include <cmath>
 
 #include <cassert>
 #include <cstring>
@@ -6,6 +8,36 @@
 // このcppで使うライブラリはこのcppで指定する
 #pragma comment(lib, "dinput8.lib")
 #pragma comment(lib, "dxguid.lib")
+
+namespace {
+
+	// スティックの生の値（-32768〜32767）を -1〜1 に直す
+	//   中心付近の遊び（デッドゾーン）より内側は 0 にする
+	//     手を離しても値がぴったり 0 にならないため
+	Vector2 MakeStickValue(int16_t rawX, int16_t rawY, int16_t deadZone) {
+
+		const float x = static_cast<float>(rawX);
+		const float y = static_cast<float>(rawY);
+
+		const float length = std::sqrt(x * x + y * y);
+
+		//   遊びの内側。倒していないとみなす
+		if (length <= static_cast<float>(deadZone)) {
+			return { 0.0f, 0.0f };
+		}
+
+		//   遊びのぶんを引いてから 0〜1 に伸ばす
+		//     こうしないと、遊びを抜けた瞬間にいきなり大きな値になる
+		constexpr float kMaxLength = 32767.0f;
+
+		const float scaled = (std::min)(
+			(length - deadZone) / (kMaxLength - deadZone), 1.0f);
+
+		//   向きはそのまま、長さだけ差し替える
+		return { x / length * scaled, y / length * scaled };
+	}
+
+}   // namespace
 
 // ════════════════════════════════════════
 // 初期化
@@ -80,6 +112,14 @@ void Input::Update() {
 	if (FAILED(mouseDevice_->GetDeviceState(sizeof(DIMOUSESTATE2), &mouseState_))) {
 		mouseState_ = {};   // 移動量もボタンも全部0
 	}
+
+	// ─── ゲームパッド ───
+	//   キーボードと同じ順。退避してから取得する
+	padStatePre_ = padState_;
+	padState_ = {};
+
+	//   0 は1台目のパッド。つながっていなければ失敗するが、それが正常
+	padConnected_ = (XInputGetState(0, &padState_) == ERROR_SUCCESS);
 }
 
 // ════════════════════════════════════════
@@ -142,4 +182,73 @@ float Input::GetMouseWheel() const {
 	// lZ は 1ノッチで ±120（WHEEL_DELTA）。ここで正規化して「ノッチ数」で返す
 	// 生の120を外へ出すと、使う側が毎回120で割る羽目になる
 	return static_cast<float>(mouseState_.lZ) / static_cast<float>(WHEEL_DELTA);
+}
+
+// ════════════════════════════════════════════════════════════════════
+// パッドのボタン
+//   wButtons は16個のボタンを1つの数にまとめたもの
+//   & で、その桁だけを取り出す
+// ════════════════════════════════════════════════════════════════════
+bool Input::PushPadButton(uint16_t button) const {
+	return (padState_.Gamepad.wButtons & button) != 0;
+}
+
+bool Input::TriggerPadButton(uint16_t button) const {
+	return (padState_.Gamepad.wButtons & button) != 0
+		&& (padStatePre_.Gamepad.wButtons & button) == 0;
+}
+
+bool Input::ReleaseTriggerPadButton(uint16_t button) const {
+	return (padState_.Gamepad.wButtons & button) == 0
+		&& (padStatePre_.Gamepad.wButtons & button) != 0;
+}
+
+// ════════════════════════════════════════════════════════════════════
+// スティック
+// ════════════════════════════════════════════════════════════════════
+Vector2 Input::GetLeftStick() const {
+	return MakeStickValue(padState_.Gamepad.sThumbLX, padState_.Gamepad.sThumbLY,
+		XINPUT_GAMEPAD_LEFT_THUMB_DEADZONE);
+}
+
+Vector2 Input::GetRightStick() const {
+	return MakeStickValue(padState_.Gamepad.sThumbRX, padState_.Gamepad.sThumbRY,
+		XINPUT_GAMEPAD_RIGHT_THUMB_DEADZONE);
+}
+
+// ════════════════════════════════════════════════════════════════════
+// トリガー（0〜1）
+//   生の値は 0〜255
+// ════════════════════════════════════════════════════════════════════
+float Input::GetPadTrigger(bool isRight) const {
+
+	const uint8_t raw = isRight
+		? padState_.Gamepad.bRightTrigger
+		: padState_.Gamepad.bLeftTrigger;
+
+	//   軽く触れただけで反応しないよう、ここにも遊びを入れる
+	if (raw <= XINPUT_GAMEPAD_TRIGGER_THRESHOLD) {
+		return 0.0f;
+	}
+
+	constexpr float kMaxTrigger = 255.0f;
+
+	return (raw - XINPUT_GAMEPAD_TRIGGER_THRESHOLD)
+		/ (kMaxTrigger - XINPUT_GAMEPAD_TRIGGER_THRESHOLD);
+}
+
+// ════════════════════════════════════════════════════════════════════
+// 振動
+// ════════════════════════════════════════════════════════════════════
+void Input::SetPadVibration(float left, float right) {
+
+	constexpr float kMaxSpeed = 65535.0f;
+
+	XINPUT_VIBRATION vibration{};
+	vibration.wLeftMotorSpeed =
+		static_cast<WORD>(std::clamp(left, 0.0f, 1.0f) * kMaxSpeed);
+	vibration.wRightMotorSpeed =
+		static_cast<WORD>(std::clamp(right, 0.0f, 1.0f) * kMaxSpeed);
+
+	XInputSetState(0, &vibration);
 }

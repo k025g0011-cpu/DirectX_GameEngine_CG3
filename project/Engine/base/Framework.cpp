@@ -182,6 +182,10 @@ void Framework::Initialize() {
 	primitiveDrawer_.Initialize(&dxCommon_);
 
 	input_.Initialize(winApp_.GetHInstance(), winApp_.GetHwnd());
+
+	//   既定の割り当てを作る。デバイスの準備が済んでから
+	inputActions_.Initialize(&input_);
+
 	gameTime_.Initialize();
 
 	//   Media Foundation と XAudio2 を起こす
@@ -207,6 +211,7 @@ void Framework::Initialize() {
 	context_.particlePipeline = &particlePipeline_;
 	context_.primitiveDrawer = &primitiveDrawer_;
 	context_.input = &input_;
+	context_.inputActions = &inputActions_;
 	context_.gameTime = &gameTime_;
 	context_.componentRegistry = &componentRegistry_;
 	context_.audioManager = &audioManager_;
