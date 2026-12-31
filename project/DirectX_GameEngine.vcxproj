@@ -179,10 +179,10 @@ copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)dx
     </None>
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="Engine\2d\FontAtlas.cpp" />
     <ClCompile Include="Engine\2d\Sprite.cpp" />
     <ClCompile Include="Engine\2d\UIDrawer.cpp" />
     <ClCompile Include="Engine\3d\BlendMode.cpp" />
-    <ClCompile Include="Engine\3d\Camera.cpp" />
     <ClCompile Include="Engine\3d\Field.cpp" />
     <ClCompile Include="Engine\3d\Model.cpp" />
     <ClCompile Include="Engine\3d\ModelManager.cpp" />
@@ -203,6 +203,8 @@ copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)dx
     <ClCompile Include="Engine\base\WinApp.cpp" />
     <ClCompile Include="Engine\components\BoxCollider.cpp" />
     <ClCompile Include="Engine\components\BuiltinComponents.cpp" />
+    <ClCompile Include="Engine\components\CameraComponent.cpp" />
+    <ClCompile Include="Engine\components\CameraFollow.cpp" />
     <ClCompile Include="Engine\components\CollisionProbe.cpp" />
     <ClCompile Include="Engine\components\InspectorWidgets.cpp" />
     <ClCompile Include="Engine\components\LifecycleProbe.cpp" />
@@ -210,6 +212,7 @@ copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)dx
     <ClCompile Include="Engine\components\LightComponent.cpp" />
     <ClCompile Include="Engine\components\MeshRenderer.cpp" />
     <ClCompile Include="Engine\components\ParticleEmitter.cpp" />
+    <ClCompile Include="Engine\components\PlayerMover.cpp" />
     <ClCompile Include="Engine\components\Rotator.cpp" />
     <ClCompile Include="Engine\components\Spawner.cpp" />
     <ClCompile Include="Engine\editor\DebugCamera.cpp" />
@@ -256,7 +259,6 @@ copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)dx
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Development|x64'">true</ExcludedFromBuild>
     </ClCompile>
-    <ClCompile Include="FontAtlas.cpp" />
     <ClCompile Include="Game\GameScene.cpp" />
     <ClCompile Include="Game\main.cpp">
       <Optimization Condition="'$(Configuration)|$(Platform)'=='Development|x64'">MaxSpeed</Optimization>
@@ -264,13 +266,12 @@ copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)dx
     </ClCompile>
     <ClCompile Include="Game\MyGame.cpp" />
     <ClCompile Include="Game\TitleScene.cpp" />
-    <ClCompile Include="PlayerMover.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="Engine\2d\FontAtlas.h" />
     <ClInclude Include="Engine\2d\Sprite.h" />
     <ClInclude Include="Engine\2d\UIDrawer.h" />
     <ClInclude Include="Engine\3d\BlendMode.h" />
-    <ClInclude Include="Engine\3d\Camera.h" />
     <ClInclude Include="Engine\3d\Field.h" />
     <ClInclude Include="Engine\3d\Model.h" />
     <ClInclude Include="Engine\3d\ModelData.h" />
@@ -295,6 +296,8 @@ copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)dx
     <ClInclude Include="Engine\base\WinApp.h" />
     <ClInclude Include="Engine\components\BoxCollider.h" />
     <ClInclude Include="Engine\components\BuiltinComponents.h" />
+    <ClInclude Include="Engine\components\CameraComponent.h" />
+    <ClInclude Include="Engine\components\CameraFollow.h" />
     <ClInclude Include="Engine\components\CollisionProbe.h" />
     <ClInclude Include="Engine\components\InspectorWidgets.h" />
     <ClInclude Include="Engine\components\LifecycleProbe.h" />
@@ -302,6 +305,7 @@ copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)dx
     <ClInclude Include="Engine\components\LightComponent.h" />
     <ClInclude Include="Engine\components\MeshRenderer.h" />
     <ClInclude Include="Engine\components\ParticleEmitter.h" />
+    <ClInclude Include="Engine\components\PlayerMover.h" />
     <ClInclude Include="Engine\components\Rotator.h" />
     <ClInclude Include="Engine\components\Spawner.h" />
     <ClInclude Include="Engine\editor\DebugCamera.h" />
@@ -350,12 +354,10 @@ copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)dx
     <ClInclude Include="externals\imgui\imstb_truetype.h">
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</ExcludedFromBuild>
     </ClInclude>
-    <ClInclude Include="FontAtlas.h" />
     <ClInclude Include="Game\GameScene.h" />
     <ClInclude Include="Game\GameTag.h" />
     <ClInclude Include="Game\MyGame.h" />
     <ClInclude Include="Game\TitleScene.h" />
-    <ClInclude Include="PlayerMover.h" />
   </ItemGroup>
   <ItemGroup>
     <Text Include="externals\imgui\LICENSE.txt">

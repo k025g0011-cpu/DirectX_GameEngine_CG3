@@ -85,21 +85,7 @@ private:
 	///   ID から毎回引き直す。シーン未設定でも安全に nullptr を返す
 	GameObject* GetSelectedObject() const;
 
-	// ────────────────────────────────────────────────────────────────
-	// GetCameraData() の内訳
-	//   いま有効なカメラから1つずつ取り出す。外からは使わせない
-	// ────────────────────────────────────────────────────────────────
-	const Matrix4x4& GetViewMatrix() const;
-	const Matrix4x4& GetProjectionMatrix() const;
-	const Matrix4x4& GetViewProjectionMatrix() const;
-
-	/// <summary>いまゲームカメラを使うべきか</summary>
-		///   ゲームビューでも、まだシーンが無ければ編集カメラで代用する
-		///   起動直後の1フレームで nullptr 参照を防ぐ
-	bool UseGameCamera() const {
-		return viewMode_ == ViewMode::Game && scene_ != nullptr;
-	}
-
+	// エンジンの道具一式。シーンやパネルに渡すため、借りているだけ
 	const EngineContext* context_ = nullptr;
 
 	//   いま編集しているシーン（借りているだけ。所有は Framework）

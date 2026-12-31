@@ -17,6 +17,7 @@
 class Editor;
 class Model;
 class BoxCollider;
+class CameraComponent;
 
 // ════════════════════════════════════════════════════════════════════
 // シーンの基底
@@ -25,21 +26,21 @@ class BoxCollider;
 //
 //   ── 呼ばれる順番 ──
 //     Initialize(context)
-//       camera_.Initialize()
 //       OnInitialize()              派生：何を置くか
 //
 //     Update()                      毎フレーム
-//       camera_.Update()
 //       OnUpdate()                  派生：ゲームのロジック
 //       全オブジェクトの Update()    コンポーネントが動く
+//       当たり判定
 //       OnLateUpdate()              派生：動いた結果を読む処理
 //
 //     Draw(camera)                  派生：描き方
 //     DrawPanels(editor)            派生：シーン固有の ImGui パネル
 //
-//   ── Editor との向き ──
-//     Scene は Editor を持たない。Editor が Scene を見る
-//     パネルを描くときだけ、Framework が Editor を渡してくる
+//   ── カメラ ──
+//     シーンは持たない。CameraComponent を付けたオブジェクトを置く
+//     GetMainCamera() が、そのうち有効なものを探して返す
+//     置き忘れても落ちない（編集カメラで映る）
 // ════════════════════════════════════════════════════════════════════
 class Scene {
 public:
@@ -79,8 +80,11 @@ public:
 		return gameObjects_;
 	}
 
-	/// <summary>ゲームビューで使うカメラ</summary>
-	Camera& GetMainCamera() { return camera_; }
+
+	/// <summary>シーンに置かれたカメラ。見つからなければ nullptr</summary>
+	///   有効なものを先頭から探す。複数あれば、先に作られたほうを使う
+	///   毎フレーム探すが、オブジェクトが数百個までなら問題にならない
+	CameraComponent* GetMainCamera() const;
 
 	// ────────────────────────────────────────────────────────────────
 	// 生成
@@ -158,7 +162,6 @@ protected:
 	// 派生からも触る持ち物
 	// ────────────────────────────────────────────────────────────────
 	EngineContext context_{};
-	Camera        camera_;
 
 	std::vector<std::unique_ptr<GameObject>> gameObjects_;
 

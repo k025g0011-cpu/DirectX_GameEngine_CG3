@@ -13,6 +13,8 @@
 #include "BoxCollider.h"
 #include "CollisionProbe.h"
 #include "PlayerMover.h"
+#include "CameraComponent.h"
+#include "CameraFollow.h"
 
 // ════════════════════════════════════════════════════════════════════
 // 組み込みコンポーネントの登録
@@ -32,6 +34,10 @@ void RegisterBuiltinComponents(ComponentRegistry& registry) {
 	// ───── 動き ─────
 	registry.Register<Rotator>("Rotator");
 	registry.Register<PlayerMover>("PlayerMover");
+
+	// ───── カメラ ─────
+	registry.Register<CameraComponent>("Camera");
+	registry.Register<CameraFollow>("CameraFollow");
 
 	// ───── 当たり判定 ─────
 	registry.Register<BoxCollider>("BoxCollider");

@@ -15,6 +15,7 @@
 #include "InputActions.h"
 
 // コンポーネントファイル
+#include "CameraComponent.h"
 #include "LightComponent.h"
 #include "MeshRenderer.h"
 #include "ParticleEmitter.h"
@@ -77,10 +78,13 @@ void GameScene::OnInitialize() {
 	suzanne->SetTag(GameTag::kTarget);
 
 	// ════════════════════════════════════════
-	// コンポーネントの確認場所
+	// ゲームカメラ
+	//   オブジェクトとして置く。移動も回転も親子付けも、他と同じようにできる
+	//     既定の向きは +Z を向くので、原点を見るには −Z 側に置く
 	// ════════════════════════════════════════
-
-
+	GameObject* camera = CreateGameObject("MainCamera");
+	camera->GetTransform().translate = { 0.0f, 2.0f, -8.0f };
+	camera->AddComponent<CameraComponent>();
 
 	// ════════════════════════════════════════
 	// パーティクル
@@ -241,17 +245,6 @@ void GameScene::DrawSettingsPanel(Editor& editor) {
 #ifdef USE_IMGUI
 
 	if (editor.BeginPanel(EditorPanel::Settings)) {
-
-		// ───── ゲームカメラ ─────
-		Vector3 cameraTranslate = camera_.GetTranslate();
-		if (ImGui::DragFloat3("camera translate", &cameraTranslate.x, 0.01f)) {
-			camera_.SetTranslate(cameraTranslate);
-		}
-		Vector3 cameraRotate = camera_.GetRotate();
-		if (ImGui::DragFloat3("camera rotate", &cameraRotate.x, 0.01f)) {
-			camera_.SetRotate(cameraRotate);
-		}
-		ImGui::Separator();
 
 		// ───── モデルの UV（Model 共有データなので詳細ではなくここ） ─────
 		ImGui::DragFloat2("ModelUVTranslate", &uvTransformModel_.translate.x, 0.01f, -10.0f, 10.0f);

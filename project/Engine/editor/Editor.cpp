@@ -1,7 +1,7 @@
 #include "Editor.h"
 
 #include "AssetDatabase.h" // AssetEntry / AssetType / GetTypeName を使う
-#include "Camera.h"
+#include "CameraComponent.h"
 #include "DirectXCommon.h"
 #include "EngineContext.h"
 #include "GameObject.h"
@@ -119,54 +119,40 @@ RenderTexture& Editor::GetActiveRenderTexture() {
 }
 
 // ════════════════════════════════════════════════════════════════════
-// いま使うカメラのビュー×射影行列
-// ════════════════════════════════════════════════════════════════════
-const Matrix4x4& Editor::GetViewProjectionMatrix() const {
-	return UseGameCamera()
-		? scene_->GetMainCamera().GetViewProjectionMatrix()
-		: debugCamera_.GetViewProjectionMatrix();
-}
-
-// ════════════════════════════════════════════════════════════════════
-// いま使うカメラのビュー行列
-//   ビルボードのように「カメラの向き」が必要なときに使う
-// ════════════════════════════════════════════════════════════════════
-const Matrix4x4& Editor::GetViewMatrix() const {
-	return UseGameCamera()
-		? scene_->GetMainCamera().GetViewMatrix()
-		: debugCamera_.GetViewMatrix();
-}
-
-// ════════════════════════════════════════════════════════════════════
-// いま使うカメラの射影行列
-// ════════════════════════════════════════════════════════════════════
-const Matrix4x4& Editor::GetProjectionMatrix() const {
-	return UseGameCamera()
-		? scene_->GetMainCamera().GetProjectionMatrix()
-		: debugCamera_.GetProjectionMatrix();
-}
-
-// ════════════════════════════════════════════════════════════════════
 // 今のカメラの行列一式
 //   3つ別々に取ると「別のカメラのものを混ぜる」事故が起きうるので、
 //   ここで1回にまとめて渡す
+//
+//   ゲームビューでも、シーンにカメラが置かれていなければ編集カメラで代用する
+//     真っ暗な画面より、見えているほうが原因に気づきやすい
 // ════════════════════════════════════════════════════════════════════
 CameraData Editor::GetCameraData() const {
 
-	CameraData camera{};
-	camera.viewMatrix = GetViewMatrix();
-	camera.projectionMatrix = GetProjectionMatrix();
-	camera.viewProjectionMatrix = GetViewProjectionMatrix();
+	//   シーンに置かれたカメラを探す。1フレームに1回だけ
+	CameraComponent* gameCamera =
+		(scene_ != nullptr) ? scene_->GetMainCamera() : nullptr;
 
-	// カメラの位置。鏡面反射で「どこから見ているか」に使う
-	//   Camera は親を持たないので、translate がそのままワールド座標になる
-	camera.worldPosition = UseGameCamera()
-		? scene_->GetMainCamera().GetTranslate()
-		: debugCamera_.GetWorldPosition();
+	CameraData camera{};
+
+	if (viewMode_ == ViewMode::Game && gameCamera != nullptr) {
+
+		camera.viewMatrix = gameCamera->GetViewMatrix();
+		camera.projectionMatrix = gameCamera->GetProjectionMatrix();
+		camera.viewProjectionMatrix = gameCamera->GetViewProjectionMatrix();
+
+		//   親子付けされていても、ワールド座標はカメラ側が計算済み
+		camera.worldPosition = gameCamera->GetWorldPosition();
+
+	} else {
+
+		camera.viewMatrix = debugCamera_.GetViewMatrix();
+		camera.projectionMatrix = debugCamera_.GetProjectionMatrix();
+		camera.viewProjectionMatrix = debugCamera_.GetViewProjectionMatrix();
+		camera.worldPosition = debugCamera_.GetWorldPosition();
+	}
 
 	return camera;
 }
-
 
 // ════════════════════════════════════════════════════════════════════
 // ツールバー（再生・コマ送り・速度・fps）

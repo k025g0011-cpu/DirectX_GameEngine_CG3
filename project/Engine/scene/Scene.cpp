@@ -4,8 +4,8 @@
 #include "MeshRenderer.h"
 #include "Model.h"
 #include "PrimitiveDrawer.h"
-#include "WinApp.h"
 #include "BoxCollider.h"
+#include "CameraComponent.h"
 
 // ════════════════════════════════════════════════════════════════════
 // 後始末
@@ -38,10 +38,6 @@ void Scene::Initialize(const EngineContext& context) {
 
 	context_ = context;
 
-	//   メインカメラは全シーン共通なので、ここで作る
-	//     派生側に書かせると、書き忘れたシーンだけ映らなくなる
-	camera_.Initialize(context_.winApp->GetAspectRatio());
-
 	OnInitialize();
 }
 
@@ -51,10 +47,7 @@ void Scene::Initialize(const EngineContext& context) {
 // ════════════════════════════════════════════════════════════════════
 void Scene::Update() {
 
-	// ① メインカメラ
-	camera_.Update();
-
-	// ② ゲームのロジック（オブジェクトの状態を決める）
+	// ① ゲームのロジック（オブジェクトの状態を決める）
 	OnUpdate();                 
 
 	// ────────────────────────────────────────────────────────────────
@@ -76,18 +69,18 @@ void Scene::Update() {
 	}
 
 	// ────────────────────────────────────────────────────────────────
-	// ③ めり込みを直す
+	// ② めり込みを直す
 	//   知らせるより先に直しておくと、受け取った側が正しい位置を見られる
 	// ────────────────────────────────────────────────────────────────
 	ResolveCollisions();
 
-	// ④ 当たり判定。オブジェクトが動き終わった位置で調べる
+	// ③ 当たり判定。オブジェクトが動き終わった位置で調べる
 	DetectCollisions();
 
-	// ⑤ ③④の結果を読む処理
+	// ④  ②③ の結果を読む処理
 	OnLateUpdate();
 
-	// ⑥ 破棄の予約を回収する（走査が全部終わったあと）
+	// ⑤ 破棄の予約を回収する（走査が全部終わったあと）
 	RemoveDestroyedObjects();
 }
 
@@ -452,6 +445,30 @@ void Scene::DrawGizmos() {
 	for (const std::unique_ptr<GameObject>& gameObject : gameObjects_) {
 		gameObject->DrawGizmos(drawer);
 	}
+}
+
+// ════════════════════════════════════════════════════════════════════
+// シーンに置かれたカメラを探す
+//   Renderer がライトを探しているのと同じ形
+//   毎フレーム呼ばれるが、Editor が1フレームに1回しか呼ばない
+// ════════════════════════════════════════════════════════════════════
+CameraComponent* Scene::GetMainCamera() const {
+
+	for (const std::unique_ptr<GameObject>& gameObject : gameObjects_) {
+
+		//   止まっているオブジェクトのカメラは使わない
+		if (!gameObject->IsRunnable()) {
+			continue;
+		}
+
+		CameraComponent* camera = gameObject->GetComponent<CameraComponent>();
+
+		if (camera != nullptr && camera->IsEnabled()) {
+			return camera;
+		}
+	}
+
+	return nullptr;
 }
 
 // ════════════════════════════════════════════════════════════════════
