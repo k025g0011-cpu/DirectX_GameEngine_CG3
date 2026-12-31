@@ -12,6 +12,7 @@
 #include "Spawner.h"
 #include "BoxCollider.h"
 #include "CollisionProbe.h"
+#include "PlayerMover.h"
 
 // ════════════════════════════════════════════════════════════════════
 // 組み込みコンポーネントの登録
@@ -30,6 +31,7 @@ void RegisterBuiltinComponents(ComponentRegistry& registry) {
 
 	// ───── 動き ─────
 	registry.Register<Rotator>("Rotator");
+	registry.Register<PlayerMover>("PlayerMover");
 
 	// ───── 当たり判定 ─────
 	registry.Register<BoxCollider>("BoxCollider");

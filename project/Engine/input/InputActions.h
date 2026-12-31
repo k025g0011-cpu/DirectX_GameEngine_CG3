@@ -58,10 +58,27 @@ public:
 
 		//   軸として使うスティック。None なら使わない
 		StickAxis stickAxis = StickAxis::None;
+
+		//   前フレームの軸の値（実行中だけの値。ファイルには保存しない）
+		//     「しきい値を越えた瞬間」を見つけるのに使う
+		float previousValue = 0.0f;
 	};
 
 	/// <summary>既定の割り当てを作る</summary>
 	void Initialize(const Input* input);
+
+	/// <summary>割り当てを既定に戻す</summary>
+	///   読み込みに失敗したときの土台にもなる
+	void SetDefaults();
+
+	/// <summary>いまの割り当てをファイルに書き出す</summary>
+	/// <returns>書けたら true</returns>
+	bool SaveToFile(const std::string& filePath) const;
+
+	/// <summary>ファイルから読み込む</summary>
+	///   読めなければ何もしない（いまの割り当てはそのまま）
+	/// <returns>読めたら true</returns>
+	bool LoadFromFile(const std::string& filePath);
 
 	// ───── ボタンとして使う ─────
 
@@ -82,6 +99,16 @@ public:
 	/// <summary>移動入力（MoveX と MoveY）</summary>
 	///   斜めでも長さが 1 を超えない。斜めだけ速くなるのを防ぐ
 	Vector2 GetMoveAxis() const;
+
+	/// <summary>軸がしきい値を越えた瞬間か</summary>
+	///   メニューの上下移動のように「1回だけ」反応させたいときに使う
+	///   スティックには「押した瞬間」が無いので、値の変化から作る
+	/// <param name="positive">true なら ＋側、false なら −側</param>
+	bool IsAxisTriggered(std::string_view axisName, bool positive) const;
+
+	/// <summary>前フレームの軸の値を記録する</summary>
+	///   Input::Update() より「前」に、フレームの先頭で呼ぶ
+	void Update();
 
 	// ───── 割り当ての編集 ─────
 
@@ -106,6 +133,9 @@ public:
 	/// <summary>一覧（設定画面やデバッグ表示用）</summary>
 	std::span<const Action> GetActions() const { return actions_; }
 
+	/// <summary>割り当ての設定画面を描く</summary>
+	///   毎フレーム呼ぶ。自分でウィンドウを開く
+	void DrawSettingsWindow();
 private:
 	/// <summary>名前から探す。無ければ nullptr</summary>
 	const Action* Find(std::string_view name) const;
@@ -116,10 +146,33 @@ private:
 	/// <summary>スティックから1本ぶんの値を取り出す</summary>
 	float GetStickValue(StickAxis axis) const;
 
+	// ────────────────────────────────────────────────────────────────
+	// 設定画面の部品
+	// ────────────────────────────────────────────────────────────────
+
+	/// <summary>キーの並びを1行ぶん描く（× で削除、＋ で追加待ち）</summary>
+	void DrawKeyList(const char* label, std::vector<uint8_t>& keys,
+		int actionIndex, bool isNegative);
+
+	/// <summary>パッドボタンの並びを1行ぶん描く</summary>
+	void DrawPadList(const char* label, std::vector<uint16_t>& buttons,
+		int actionIndex, bool isNegative);
+
+	/// <summary>待ち受け中なら、押されたキー／ボタンを登録する</summary>
+	void UpdateWaiting();
+	
 	// 借りているもの（所有していない）
 	const Input* input_ = nullptr;
 
 	//   数が少ないので素直に並べて線形に探す
 	//     順番が保たれるので、設定画面にそのまま並べられる
 	std::vector<Action> actions_;
+
+	// ────────────────────────────────────────────────────────────────
+	// キー入力の待ち受け（設定画面でだけ使う）
+	//   -1 なら待っていない
+	// ────────────────────────────────────────────────────────────────
+	int  waitingActionIndex_ = -1;
+	bool waitingIsNegative_ = false;
+	bool waitingIsPad_ = false;
 };

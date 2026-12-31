@@ -87,6 +87,14 @@ public:
 	///   改行があれば、一番長い行の幅を返す
 	float MeasureString(std::wstring_view text, float fontSize) const;
 
+	/// <summary>メニューのボタンを1つ積み、決定されたかを返す</summary>
+	///   選択がどこにあるかは呼ぶ側が持つ。ここは見た目と判定だけ
+	/// <param name="isSelected">いま選ばれているか</param>
+	/// <returns>選ばれている状態で Submit が押された瞬間なら true</returns>
+	bool Button(std::wstring_view label, const Vector2& position, const Vector2& size,
+		bool isSelected);
+
+
 	/// <summary>横に伸びるゲージを積む（HP・経験値など）</summary>
 	/// <param name="value">0〜1。外に出ても内側に丸める</param>
 	/// <param name="fillColor">伸びる部分の色</param>

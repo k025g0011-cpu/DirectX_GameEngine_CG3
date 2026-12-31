@@ -1,0 +1,103 @@
+{
+    "actions": [
+        {
+            "keys": [
+                32,
+                205
+            ],
+            "name": "MoveX",
+            "negativeKeys": [
+                30,
+                203
+            ],
+            "negativePadButtons": [
+                4
+            ],
+            "padButtons": [
+                8
+            ],
+            "stickAxis": "LeftX"
+        },
+        {
+            "keys": [
+                17,
+                200
+            ],
+            "name": "MoveY",
+            "negativeKeys": [
+                31,
+                208
+            ],
+            "negativePadButtons": [
+                2
+            ],
+            "padButtons": [
+                1
+            ],
+            "stickAxis": "LeftY"
+        },
+        {
+            "keys": [
+                57
+            ],
+            "name": "Jump",
+            "negativeKeys": [],
+            "negativePadButtons": [],
+            "padButtons": [
+                4096
+            ],
+            "stickAxis": "None"
+        },
+        {
+            "keys": [
+                36,
+                29
+            ],
+            "name": "Attack",
+            "negativeKeys": [],
+            "negativePadButtons": [],
+            "padButtons": [
+                16384
+            ],
+            "stickAxis": "None"
+        },
+        {
+            "keys": [
+                28,
+                57
+            ],
+            "name": "Submit",
+            "negativeKeys": [],
+            "negativePadButtons": [],
+            "padButtons": [
+                4096
+            ],
+            "stickAxis": "None"
+        },
+        {
+            "keys": [
+                14
+            ],
+            "name": "Cancel",
+            "negativeKeys": [],
+            "negativePadButtons": [],
+            "padButtons": [
+                8192
+            ],
+            "stickAxis": "None"
+        },
+        {
+            "keys": [
+                25
+            ],
+            "name": "Pause",
+            "negativeKeys": [],
+            "negativePadButtons": [],
+            "padButtons": [
+                16
+            ],
+            "stickAxis": "None"
+        }
+    ],
+    "version": 1
+}

@@ -61,10 +61,32 @@ void TitleScene::OnUpdate() {
 	ui.DrawString(L"MY GAME", { centerX, 120.0f }, 64.0f,
 		{ 1.0f, 1.0f, 1.0f, 1.0f }, TextAlign::Center);
 
-	ui.DrawString(L"スペース または Aボタンで かいし", { centerX, 220.0f }, 24.0f,
-		{ 0.8f, 0.8f, 0.8f, 1.0f }, TextAlign::Center);
+	// ────────────────────────────────────────────────────────────────
+	// 選択を動かす
+	//   キー・十字キー・スティックのどれでも、同じ1行で扱える
+	// ────────────────────────────────────────────────────────────────
+	constexpr int kMenuCount = 2;
 
-	if (context_.inputActions->IsTriggered("Submit")) {
+	const InputActions& actions = *context_.inputActions;
+
+	if (actions.IsAxisTriggered("MoveY", false)) {   // 下（−側）
+		++menuIndex_;
+	}
+	if (actions.IsAxisTriggered("MoveY", true)) {    // 上（＋側）
+		--menuIndex_;
+	}
+
+	//   端まで行ったら反対側へ回り込む
+	//     負の数でも正しく回るよう、いったん足してから余りを取る
+	menuIndex_ = (menuIndex_ + kMenuCount) % kMenuCount;
+
+	// ────────────────────────────────────────────────────────────────
+	// ボタンを並べる
+	// ────────────────────────────────────────────────────────────────
+	const Vector2 buttonSize{ 280.0f, 56.0f };
+	const float buttonLeft = centerX - buttonSize.x * 0.5f;
+
+	if (ui.Button(L"はじめる", { buttonLeft, 240.0f }, buttonSize, menuIndex_ == 0)) {
 
 		//   AudioManager は Framework が持っているので、
 		//   このシーンが消えても音は鳴り続ける
@@ -72,6 +94,14 @@ void TitleScene::OnUpdate() {
 
 		ChangeScene(std::make_unique<GameScene>());
 	}
+
+	if (ui.Button(L"おわる", { buttonLeft, 312.0f }, buttonSize, menuIndex_ == 1)) {
+		context_.audioManager->PlaySE(decideSeHandle_);
+		//   終了のしかたは、まだ用意していない（下の解説を参照）
+	}
+
+	ui.DrawString(L"上下で選択 / 決定で実行", { centerX, 400.0f }, 18.0f,
+		{ 0.6f, 0.6f, 0.6f, 1.0f }, TextAlign::Center);
 }
 
 // ════════════════════════════════════════════════════════════════════
@@ -95,7 +125,7 @@ void TitleScene::DrawPanels(Editor& editor) {
 
 		//   進行そのものは OnUpdate が持つ。ここは案内を出すだけ
 		//     ボタンに持たせると、ImGui が消える Release で進めなくなる
-		ImGui::TextDisabled("SPACE キーでゲーム開始");
+		ImGui::TextDisabled("上下で選択 / 決定キー・Aボタンで実行");
 	}
 	editor.EndPanel();
 

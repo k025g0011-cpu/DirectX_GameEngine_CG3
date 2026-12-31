@@ -75,7 +75,10 @@ void Framework::Run() {
 		//    ②-c オブジェクト一覧と詳細。エディタがシーンに訊いて描く
 		editor_.DrawObjectPanels();
 
-		//    ②-d シーン固有のパネル。枠を貸すためにエディタを渡す
+		//    ②-d 入力の割り当て設定。エンジンの備品なので、ここで描く
+		inputActions_.DrawSettingsWindow();
+
+		//    ②-e シーン固有のパネル。枠を貸すためにエディタを渡す
 		scene_->DrawPanels(editor_);
 
 		imGuiManager_.End();
@@ -140,6 +143,9 @@ bool Framework::ProcessFrameStart() {
 	}
 
 	gameTime_.Update();
+	//   新しい状態を取る「前」に、いまの値を前フレームとして記録する
+	//     Input が keyPre_ に退避するのと同じ段取り
+	inputActions_.Update();
 	input_.Update();
 
 	//   ESC で終了

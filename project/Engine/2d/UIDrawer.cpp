@@ -5,6 +5,7 @@
 
 #include "Logger.h"
 #include "TextureManager.h"
+#include "InputActions.h"
 
 namespace {
 
@@ -14,6 +15,17 @@ namespace {
 	// 文字の大きさ（ピクセル）
 	//   大きく作っておけば、小さく描くぶんにはきれいに出る
 	constexpr int kFontSize = 32;
+
+	// アトラスに入れる漢字
+	//   ひらがな・カタカナ・英数字は自動で入る
+	//   漢字は数が多すぎるので、使うものだけをここに並べる
+	//     出したい字が消えていたら、ここに足す
+	constexpr const wchar_t* kExtraCharacters =
+		L"上下左右前後中大小"
+		L"決定選択実行開始終了再戻進次"
+		L"得点残機時間体力攻撃防御速度回復"
+		L"敵味方武器道具地図設定音量画面全体"
+		L"新規続行保存読込削除確認中止完了失敗成功";
 
 	// 揃え方から「幅の何倍ずらすか」を出す
 	float AlignRatio(TextAlign align) {
@@ -43,7 +55,7 @@ void UIDrawer::Initialize(const EngineContext& context, const Vector2& screenSiz
 	whiteTextureIndex_ = context_.textureManager->Load(kWhiteTexturePath);
 
 	//   文字の絵を用意する。起動時に1回だけ
-	fontAtlas_.Initialize(context_, kFontSize);
+	fontAtlas_.Initialize(context_, kFontSize, kExtraCharacters);
 }
 
 // ════════════════════════════════════════════════════════════════════
@@ -238,6 +250,47 @@ void UIDrawer::DrawProgressBar(const Vector2& position, const Vector2& size,
 }
 
 // ════════════════════════════════════════════════════════════════════
+// メニューのボタン
+//   枠を描き、中央に文字を置き、決定されたかを返す
+// ════════════════════════════════════════════════════════════════════
+bool UIDrawer::Button(std::wstring_view label, const Vector2& position,
+	const Vector2& size, bool isSelected) {
+
+	// ───── 見た目 ─────
+	const Vector4 background = isSelected
+		? Vector4{ 0.95f, 0.78f, 0.25f, 0.95f }
+	: Vector4{ 0.12f, 0.12f, 0.15f, 0.80f };
+
+	const Vector4 textColor = isSelected
+		? Vector4{ 0.08f, 0.08f, 0.08f, 1.0f }
+	: Vector4{ 0.85f, 0.85f, 0.85f, 1.0f };
+
+	DrawRect(position, size, background);
+
+	// ───── 文字を枠の中央に置く ─────
+	const float fontSize = size.y * 0.45f;
+
+	//   DrawString は「行の上端」を基準にするので、行の高さぶん戻す
+	const float scale = fontSize / fontAtlas_.GetFontSize();
+	const float lineHeight = fontAtlas_.GetLineHeight() * scale;
+
+	const Vector2 textPosition{
+		position.x + size.x * 0.5f,
+		position.y + (size.y - lineHeight) * 0.5f,
+	};
+
+	DrawString(label, textPosition, fontSize, textColor, TextAlign::Center);
+
+	// ───── 決定されたか ─────
+	//   選ばれていないボタンは、何があっても反応しない
+	if (!isSelected || context_.inputActions == nullptr) {
+		return false;
+	}
+
+	return context_.inputActions->IsTriggered("Submit");
+}
+
+// ════════════════════════════════════════════════════════════════════
 // まとめて描いて、積み場所を空にする
 // ════════════════════════════════════════════════════════════════════
 void UIDrawer::Draw() {
@@ -249,3 +302,4 @@ void UIDrawer::Draw() {
 	//   作ったスプライトは捨てない。枚数だけ 0 に戻す
 	used_ = 0;
 }
+
