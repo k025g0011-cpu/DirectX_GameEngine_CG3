@@ -75,6 +75,14 @@ void Scene::Update() {
 	// ────────────────────────────────────────────────────────────────
 	DetectCollisions();
 
+	// ③.5 動き終わった結果を読む処理（カメラの追従はここ）
+	//      ②と同じ count を使い回す
+	//        ②や③の途中で作られたオブジェクトは、今フレームまだ Update を
+	//        受けていない。LateUpdate だけ先に呼ぶと順番が狂う
+	for (size_t i = 0; i < count; ++i) {
+		gameObjects_[i]->LateUpdate();
+	}
+
 	// ④  ②③ の結果を読む処理
 	OnLateUpdate();
 

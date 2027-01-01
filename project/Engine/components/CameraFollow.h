@@ -17,7 +17,7 @@
 // ════════════════════════════════════════════════════════════════════
 class CameraFollow : public Component {
 public:
-	void Update() override;
+	void LateUpdate() override;
 	void DrawInspector() override;
 	const char* GetTypeName() const override { return "CameraFollow"; }
 

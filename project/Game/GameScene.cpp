@@ -21,8 +21,10 @@
 #include "ParticleEmitter.h"
 #include "Rotator.h"
 #include "LifecycleProbe.h"
-
-
+#include "PlayerMover.h"
+#include "GravityBody.h"
+#include "BoxCollider.h"
+#include "CameraFollow.h"
 #include <cmath>        // std::sin
 
 
@@ -36,101 +38,93 @@
 // ════════════════════════════════════════════════════════════════════
 void GameScene::OnInitialize() {
 
-	//   context_ の設定とカメラの初期化は Scene::Initialize が済ませている
-	//   エディタへのシーン登録は Framework::SetScene が済ませている
-	//     ここは「このシーンに何を置くか」だけを書く
-
 	// ════════════════════════════════════════
 	// モデルを用意する
 	//   ModelManager が所有するので、ここはポインタを借りるだけ
 	// ════════════════════════════════════════
-	//   メンバにするのは「あとで中身を触るモデル」だけ
-	//     sphereModel_ は OnLateUpdate で UV を書き換えるのでメンバ
 	sphereModel_ = context_.modelManager->Create("Sphere16",
 		PrimitiveModel::CreateSphere(16, "resources/uvChecker.png"));
 
-	//   suzanne は置くだけなので、借りた先をその場で使い切る
-	Model* suzanneModel = context_.modelManager->Load("resources/suzanne.obj");
+	boxModel_ = context_.modelManager->Create("Box",
+		PrimitiveModel::CreateBox(1.0f, "resources/uvChecker.png"));
 
 	// ════════════════════════════════════════
-	// オブジェクトを配置する
-	//   「箱を作る → 位置を決める → 機能を足す」の3手順
-	//
-	//   作ったあと触らないオブジェクトはローカル変数で受ける
-	//     メンバにすると「あとで使うのかな」と読む人を迷わせる
+	// ステージ
+	//   +Z 方向へ進んでいくコース
+	//   高さを少しずつ上げて、ジャンプしないと届かないようにする
 	// ════════════════════════════════════════
-	GameObject* sphere1 = CreateGameObject("Sphere1");
-	sphere1->GetTransform().translate = { 0.0f, 0.0f, 0.0f };
-	sphere1->AddComponent<MeshRenderer>(sphereModel_);
-	sphere1->AddComponent<Rotator>();
-	sphere1->SetTag(GameTag::kTarget);
+	CreatePlatform("Start", { 0.0f, 0.0f, 0.0f }, { 8.0f, 1.0f, 8.0f });
 
-	sphere1->AddComponent<LifecycleProbe>();
+	CreatePlatform("Step1", { 0.0f, 1.0f, 10.0f }, { 4.0f, 1.0f, 4.0f });
+	CreatePlatform("Step2", { 4.0f, 2.0f, 16.0f }, { 4.0f, 1.0f, 4.0f });
+	CreatePlatform("Step3", { -2.0f, 3.0f, 22.0f }, { 4.0f, 1.0f, 4.0f });
 
-	GameObject* sphere2 = CreateGameObject("Sphere2");
-	sphere2->GetTransform().translate = { 0.0f, 3.0f, 0.0f };
-	sphere2->AddComponent<MeshRenderer>(sphereModel_);
-	sphere2->SetTag(GameTag::kTarget);
+	CreatePlatform("GoalFloor", { 0.0f, 4.0f, 30.0f }, { 6.0f, 1.0f, 6.0f });
 
-	//   読み込んだ suzanne も1体置いておく（今まで読むだけで置いていなかった）
-	GameObject* suzanne = CreateObjectFromModel("Suzanne", suzanneModel);
-	suzanne->GetTransform().translate = { 3.0f, 0.0f, 0.0f };
-	suzanne->SetTag(GameTag::kTarget);
+	//   壁ずりを試せるよう、スタート地点に壁を1枚
+	CreatePlatform("Wall", { 5.0f, 2.0f, 2.0f }, { 1.0f, 3.0f, 8.0f });
 
 	// ════════════════════════════════════════
-	// ゲームカメラ
-	//   オブジェクトとして置く。移動も回転も親子付けも、他と同じようにできる
-	//     既定の向きは +Z を向くので、原点を見るには −Z 側に置く
+	// プレイヤー
+	//   「箱を作る → 位置 → 見た目 → 機能」の手順は、他と同じ
+	// ════════════════════════════════════════
+	GameObject* player = CreateGameObject("Player");
+	player->GetTransform().translate = { 0.0f, 2.0f, 0.0f };
+
+	player->AddComponent<MeshRenderer>(sphereModel_);
+	player->AddComponent<PlayerMover>();
+	player->AddComponent<GravityBody>();
+
+	BoxCollider* playerCollider = player->AddComponent<BoxCollider>();
+	playerCollider->SetLayer(CollisionLayer::kPlayer);
+
+	// ════════════════════════════════════════
+	// カメラ
+	//   プレイヤーを追いかける
+	//   相手は ID で指すので、作ったあとに渡す
 	// ════════════════════════════════════════
 	GameObject* camera = CreateGameObject("MainCamera");
-	camera->GetTransform().translate = { 0.0f, 2.0f, -8.0f };
+
+	//   追従を先に付ける
+	//     コンポーネントは付けた順に呼ばれる
+	//     「カメラを動かす」→「その位置から行列を作る」の順にしたい
+	CameraFollow* follow = camera->AddComponent<CameraFollow>();
+	follow->SetTargetId(player->GetId());
+
 	camera->AddComponent<CameraComponent>();
 
 	// ════════════════════════════════════════
-	// パーティクル
-	//   他のオブジェクトと同じ3手順：箱を作る → 位置を決める → 機能を足す
+	// 明かり
+	//   +Z を下に向けるので X 軸まわりに 90度
 	// ════════════════════════════════════════
-	GameObject* testParticle = CreateGameObject("testParticle");
-	testParticle->GetTransform().translate = { 0.0f, 5.0f, 0.0f };
-	testParticle->AddComponent<ParticleEmitter>();
-
-	// ════════════════════════════════════════
-	// HUD で使うテクスチャ
-	//   Load は読み込み済みなら番号を返すだけ。ここで1回取っておく
-	// ════════════════════════════════════════
-	uvCheckerTextureIndex_ = context_.textureManager->Load("resources/uvChecker.png");
-	particleTextureIndex_ = context_.textureManager->Load("resources/particle.png");
-
-	// ════════════════════════════════════════
-	// ライトを「オブジェクト」として置く
-	//   他のオブジェクトと同じ3手順：箱を作る → 位置と向きを決める → 機能を足す
-	//
-	//   定数バッファは Renderer が持っている。ここは「置く」だけでよい
-	//     Renderer::CollectLights が毎フレーム、
-	//     シーン内の LightComponent を探して GPU へ詰めてくれる
-	// ════════════════════════════════════════
-
-	//   太陽（真上から下へ）。+Z を下に向けるので X 軸まわりに 90度
 	GameObject* sunObject = CreateGameObject("Sun");
-	sunObject->GetTransform().translate = { 0.0f, 5.0f, 0.0f };
 	sunObject->GetTransform().rotate =
 		MakeRotateAxisAngleQuaternion({ 1.0f, 0.0f, 0.0f }, kPi / 2.0f);
 	sunObject->AddComponent<DirectionalLightComponent>();
-	sunObject->SetTag(GameTag::kLight);
+}
 
-	//   点光源
-	GameObject* lampObject = CreateGameObject("Lamp");
-	lampObject->GetTransform().translate = { 0.0f, 2.0f, 0.0f };
-	lampObject->AddComponent<PointLightComponent>();
-	lampObject->SetTag(GameTag::kLight);
+// ════════════════════════════════════════════════════════════════════
+// 足場を1つ置く
+//   当たり判定の大きさは、コライダーが Transform のスケールを掛けてくれる
+//   なので、ここでスケールを入れるだけで箱の大きさも合う
+// ════════════════════════════════════════════════════════════════════
+GameObject* GameScene::CreatePlatform(const std::string& name,
+	const Vector3& position, const Vector3& size) {
 
-	//   スポットライト。真下を向かせると床に円が落ちて見やすい
-	GameObject* spotObject = CreateGameObject("Spot");
-	spotObject->GetTransform().translate = { 0.0f, 4.0f, 0.0f };
-	spotObject->GetTransform().rotate =
-		MakeRotateAxisAngleQuaternion({ 1.0f, 0.0f, 0.0f }, kPi / 2.0f);
-	spotObject->AddComponent<SpotLightComponent>();
-	spotObject->SetTag(GameTag::kLight);
+	GameObject* platform = CreateGameObject(name);
+
+	platform->GetTransform().translate = position;
+	platform->GetTransform().scale = size;
+
+	platform->AddComponent<MeshRenderer>(boxModel_);
+
+	BoxCollider* collider = platform->AddComponent<BoxCollider>();
+
+	//   押されて動かれては困るので、動かない側にする
+	collider->SetStatic(true);
+	collider->SetLayer(CollisionLayer::kWall);
+
+	return platform;
 }
 
 // ════════════════════════════════════════════════════════════════════
@@ -143,52 +137,10 @@ void GameScene::OnUpdate() {
 	UIDrawer& ui = *context_.uiDrawer;
 	const Vector2 screen = ui.GetScreenSize();
 
-	hudTimer_ += context_.gameTime->GetDeltaTime();
-
-	// ────────────────────────────────────────────────────────────────
-	// 左上：プレイヤーの状態
-	//   下地 → 文字 → バー の順に積む。後に積んだものが上に乗る
-	// ────────────────────────────────────────────────────────────────
-	ui.DrawRect({ 16.0f, 16.0f }, { 288.0f, 80.0f }, { 0.0f, 0.0f, 0.0f, 0.55f });
-
-	ui.DrawString(L"PLAYER", { 28.0f, 24.0f }, 20.0f);
-
-	//   時間でゆっくり増減させて、毎フレーム積み直されていることを見る
-	const float hp = 0.5f + 0.5f * std::sin(hudTimer_);
-
-	ui.DrawProgressBar({ 28.0f, 54.0f }, { 264.0f, 24.0f }, hp,
-		{ 0.9f, 0.25f, 0.25f, 1.0f }, { 0.15f, 0.15f, 0.15f, 1.0f });
-
-	// ────────────────────────────────────────────────────────────────
-	// 右上：スコア（右端でそろえる）
-	// ────────────────────────────────────────────────────────────────
-	ui.DrawString(L"SCORE\n0012340", { screen.x - 20.0f, 20.0f }, 26.0f,
-		{ 1.0f, 1.0f, 1.0f, 1.0f }, TextAlign::Right);
-
-	// ────────────────────────────────────────────────────────────────
-	// 左下：アイテム欄。同じ画像を3枚並べる
-	//   プールが使い回されていることの確認にもなる
-	// ────────────────────────────────────────────────────────────────
-	for (int slot = 0; slot < 3; ++slot) {
-
-		const float x = 20.0f + slot * 76.0f;
-		const float y = screen.y - 96.0f;
-
-		ui.DrawRect({ x, y }, { 68.0f, 68.0f }, { 1.0f, 1.0f, 1.0f, 0.15f });
-		ui.DrawImage(particleTextureIndex_, { x + 6.0f, y + 6.0f }, { 56.0f, 56.0f });
-	}
-
-	// ────────────────────────────────────────────────────────────────
-	// 中央下：画像の左上 1/4 だけを切り出して描く
-	// ────────────────────────────────────────────────────────────────
-	const Vector2 resolution = context_.textureManager->GetTextureSize(uvCheckerTextureIndex_);
-
-	ui.DrawImageRect(uvCheckerTextureIndex_,
-		{ screen.x * 0.5f - 64.0f, screen.y - 180.0f }, { 128.0f, 128.0f },
-		{ 0.0f, 0.0f }, { resolution.x * 0.5f, resolution.y * 0.5f });
-
-	ui.DrawString(L"きりだし 1/4", { screen.x * 0.5f, screen.y - 44.0f }, 20.0f,
-		{ 0.7f, 0.9f, 1.0f, 1.0f }, TextAlign::Center);
+	//   操作の案内だけ出しておく。スコアは J-3 で
+	ui.DrawString(L"WASD / スティックで移動　スペース / Aでジャンプ",
+		{ screen.x * 0.5f, screen.y - 40.0f }, 20.0f,
+		{ 0.8f, 0.8f, 0.8f, 1.0f }, TextAlign::Center);
 }
 
 // ════════════════════════════════════════════════════════════════════

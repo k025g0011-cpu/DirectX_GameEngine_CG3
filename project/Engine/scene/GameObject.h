@@ -30,6 +30,9 @@ public:
 	/// <summary>毎フレームの更新。全コンポーネントに配る</summary>
 	void Update();
 
+	/// <summary>Update と当たり判定のあとの更新。全コンポーネントに配る</summary>
+	void LateUpdate();
+
 	/// <summary>描画コマンドを積む。全コンポーネントに配る</summary>
 	void Draw(const CameraData& camera);
 

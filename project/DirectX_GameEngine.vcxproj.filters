@@ -212,7 +212,7 @@
     <ClCompile Include="Engine\components\CameraFollow.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
-    <ClCompile Include="GravityBody.cpp">
+    <ClCompile Include="Engine\components\GravityBody.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
   </ItemGroup>
@@ -442,7 +442,7 @@
     <ClInclude Include="Engine\components\CollisionLayer.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
-    <ClInclude Include="GravityBody.h">
+    <ClInclude Include="Engine\components\GravityBody.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
   </ItemGroup>

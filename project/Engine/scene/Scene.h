@@ -6,7 +6,6 @@
 #include <string>
 #include <vector>
 
-#include "Camera.h"
 #include "CameraData.h"
 #include "EngineContext.h"
 #include "GameObject.h"

@@ -90,6 +90,16 @@ public:
 	/// <summary>毎フレーム。値を変えるだけで描画コマンドは積まない</summary>
 	virtual void Update() {}
 
+	/// <summary>毎フレーム、Update と当たり判定がすべて終わったあとに呼ばれる</summary>
+	///   「動かす処理」ではなく「動き終わった結果を読む処理」を書く
+	///     例：カメラの追従、体力バーを頭の上に合わせる、足元の影を置く
+	///
+	///   Update に書いてはいけない理由
+	///     Update の最中はまだ他のオブジェクトが動いている途中で、
+	///     めり込みの押し戻しも終わっていない
+	///     その位置を読むと、毎フレーム少しずつズレた値を拾ってしまう
+	virtual void LateUpdate() {}
+
 	/// <summary>描画コマンドを積む。描画しないコンポーネントは上書き不要</summary>
 	/// <param name="camera">今のカメラの行列一式</param>
 	virtual void Draw(const CameraData& camera) { (void)camera; }

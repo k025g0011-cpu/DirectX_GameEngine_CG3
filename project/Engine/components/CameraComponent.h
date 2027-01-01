@@ -20,7 +20,7 @@
 // ════════════════════════════════════════════════════════════════════
 class CameraComponent : public Component {
 public:
-	void Update() override;
+	void LateUpdate() override;
 	void DrawInspector() override;
 	void DrawGizmos(PrimitiveDrawer& drawer) const override;
 	const char* GetTypeName() const override { return "Camera"; }

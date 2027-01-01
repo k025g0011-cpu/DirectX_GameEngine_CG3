@@ -36,6 +36,14 @@ protected:
 	void OnLateUpdate() override;
 
 private:
+
+	/// <summary>足場を1つ置く</summary>
+	///   「箱を作る → 位置と大きさ → 見た目 → 当たり判定」の4手順が
+	///   足場の数だけ並ぶので、関数にまとめる
+	/// <param name="size">ワールドでの大きさ（そのままスケールになる）</param>
+	GameObject* CreatePlatform(const std::string& name,
+		const Vector3& position, const Vector3& size);
+
 	/// <summary>設定パネルの中身（このゲーム固有）</summary>
 	void DrawSettingsPanel(Editor& editor);
 
@@ -47,7 +55,7 @@ private:
 	//   UV を毎フレーム書き換えるので、ここで握っておく必要がある
 	// ────────────────────────────────────────────────────────────────
 	Model* sphereModel_ = nullptr;
-
+	Model* boxModel_ = nullptr;
 
 	// ────────────────────────────────────────────────────────────────
 	// HUD で使うテクスチャ
