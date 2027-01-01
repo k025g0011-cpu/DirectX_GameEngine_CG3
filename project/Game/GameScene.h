@@ -5,6 +5,7 @@
 
 // 前方宣言
 class Model;
+class CameraFollow;
 
 // ════════════════════════════════════════════════════════════════════
 // ゲームのシーン
@@ -48,6 +49,13 @@ private:
 	///   置いた数をここで数えるので、呼ぶ側は位置だけ決めればよい
 	GameObject* CreateCoin(const Vector3& position);
 
+	/// <summary>プレイヤーが落ちたとき</summary>
+	///   Respawn に預ける処理の中身。ラムダに直接書くと長くなるので関数にする
+	void OnPlayerFell();
+
+	/// <summary>ゲームオーバーにする</summary>
+	void SetGameOver();
+
 	/// <summary>設定パネルの中身（このゲーム固有）</summary>
 	void DrawSettingsPanel(Editor& editor);
 
@@ -76,7 +84,17 @@ private:
 	int score_ = 0;
 	int coinsCollected_ = 0;
 	int coinsTotal_ = 0;
+	int lives_ = 3;
 
+	bool isGameOver_ = false;
+
+	// ────────────────────────────────────────────────────────────────
+	// よく使うオブジェクト（Scene が所有。ここは借りているだけ）
+	//   毎フレーム FindByName で探し直さずに済む
+	//   シーンと寿命を共にするので、途中で無効にはならない
+	// ────────────────────────────────────────────────────────────────
+	GameObject* player_ = nullptr;
+	CameraFollow* cameraFollow_ = nullptr;
 
 	// ────────────────────────────────────────────────────────────────
 	// ImGui で操作する値

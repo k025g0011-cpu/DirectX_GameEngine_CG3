@@ -52,9 +52,13 @@ void CameraFollow::LateUpdate() {
 	const float deltaTime = GetContext().gameTime->GetDeltaTime();
 
 	//   0 以下なら補間しない（瞬間移動）
-	const float t = (smoothness_ > 0.0f)
-		? 1.0f - std::exp(-smoothness_ * deltaTime)
-		: 1.0f;
+	//   予約が入っているときも、今回だけ一気に詰める
+	const float t = (snapRequested_ || smoothness_ <= 0.0f)
+		? 1.0f
+		: 1.0f - std::exp(-smoothness_ * deltaTime);
+
+	//   1回使ったら戻す
+	snapRequested_ = false;
 
 	transform.translate += (desiredPosition - transform.translate) * t;
 

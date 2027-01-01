@@ -24,6 +24,10 @@ public:
 	uint32_t GetTargetId() const { return targetId_; }
 	void SetTargetId(uint32_t targetId) { targetId_ = targetId; }
 
+	/// <summary>次の更新で、補間せず一気に定位置へ移る</summary>
+	///   リスポーンやワープのあとに呼ぶ
+	///   呼んだ瞬間には動かない。予約するだけ
+	void SnapToTarget() { snapRequested_ = true; }
 private:
 	// 追いかける相手。0 なら追わない
 	uint32_t targetId_ = 0;
@@ -37,4 +41,7 @@ private:
 
 	// 相手のほうを向くか
 	bool lookAtTarget_ = true;
+
+	// 次の更新で瞬間移動するか。使ったら false に戻る
+	bool snapRequested_ = false;
 };

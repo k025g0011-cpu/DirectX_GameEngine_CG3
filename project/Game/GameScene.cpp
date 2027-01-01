@@ -26,6 +26,7 @@
 #include "BoxCollider.h"
 #include "CameraFollow.h"
 #include "Coin.h"
+#include "Respawn.h"
 
 #include <cmath>        // std::sin
 
@@ -85,8 +86,11 @@ void GameScene::OnInitialize() {
 	// プレイヤー
 	//   「箱を作る → 位置 → 見た目 → 機能」の手順は、他と同じ
 	// ════════════════════════════════════════
+	//   開始位置は、戻る場所としても使うので1箇所で決める
+	const Vector3 kPlayerStart{ 0.0f, 2.0f, 0.0f };
+
 	GameObject* player = CreateGameObject("Player");
-	player->GetTransform().translate = { 0.0f, 2.0f, 0.0f };
+	player->GetTransform().translate = kPlayerStart;
 
 	player->AddComponent<MeshRenderer>(sphereModel_);
 	player->AddComponent<PlayerMover>();
@@ -94,6 +98,17 @@ void GameScene::OnInitialize() {
 
 	BoxCollider* playerCollider = player->AddComponent<BoxCollider>();
 	playerCollider->SetLayer(CollisionLayer::kPlayer);
+
+	//   落ちたらここへ戻す
+	Respawn* respawn = player->AddComponent<Respawn>();
+	respawn->SetRespawnPosition(kPlayerStart);
+	respawn->SetFallThreshold(-10.0f);
+
+	//   処理の中身は関数に置く。ラムダは橋渡しだけ
+	respawn->SetOnRespawned([this]() { OnPlayerFell(); });
+
+	//   あとで使うので覚えておく
+	player_ = player;
 
 	// ════════════════════════════════════════
 	// カメラ
@@ -107,6 +122,9 @@ void GameScene::OnInitialize() {
 	//     「カメラを動かす」→「その位置から行列を作る」の順にしたい
 	CameraFollow* follow = camera->AddComponent<CameraFollow>();
 	follow->SetTargetId(player->GetId());
+
+	//   リスポーンのときに瞬間移動させるので覚えておく
+	cameraFollow_ = follow;
 
 	camera->AddComponent<CameraComponent>();
 
@@ -165,7 +183,7 @@ GameObject* GameScene::CreateCoin(const Vector3& position) {
 
 	collider->SetTrigger(true);   // すり抜ける
 	collider->SetStatic(true);    // 押されて動かない
-	collider->SetLayer(CollisionLayer::kTrigger);
+	collider->SetLayer(CollisionLayer::kPickup);
 
 	//   プレイヤー以外とは組にもしない
 	collider->SetCollisionMask(CollisionLayer::ToBit(CollisionLayer::kPlayer));
@@ -185,6 +203,57 @@ GameObject* GameScene::CreateCoin(const Vector3& position) {
 	++coinsTotal_;
 
 	return coin;
+}
+
+// ════════════════════════════════════════════════════════════════════
+// プレイヤーが落ちたとき
+//   ここに来た時点で、位置と速度はもう戻っている（Respawn が先に済ませる）
+// ════════════════════════════════════════════════════════════════════
+void GameScene::OnPlayerFell() {
+
+	--lives_;
+
+	// ────────────────────────────────────────────────────────────────
+	// カメラを一気に追いつかせる
+	//   補間したままだと、落ちた位置からスタート地点まで、
+	//   ステージを突き抜けて1秒かけて飛んでいく
+	// ────────────────────────────────────────────────────────────────
+	if (cameraFollow_ != nullptr) {
+		cameraFollow_->SnapToTarget();
+	}
+
+	if (lives_ > 0) {
+		return;
+	}
+
+	//   マイナスを表示したくないので、ここで止める
+	lives_ = 0;
+
+	SetGameOver();
+}
+
+// ════════════════════════════════════════════════════════════════════
+// ゲームオーバーにする
+//   オブジェクトは消さない。動く部品を止めるだけ
+//     消すと、やり直しのときに組み立て直すことになる
+// ════════════════════════════════════════════════════════════════════
+void GameScene::SetGameOver() {
+
+	isGameOver_ = true;
+
+	if (player_ == nullptr) {
+		return;
+	}
+
+	//   操作と落下を止める
+	//     コンポーネントを無効にすると Update が飛ばされる
+	if (PlayerMover* mover = player_->GetComponent<PlayerMover>()) {
+		mover->SetEnabled(false);
+	}
+
+	if (GravityBody* body = player_->GetComponent<GravityBody>()) {
+		body->SetEnabled(false);
+	}
 }
 
 // ════════════════════════════════════════════════════════════════════
@@ -210,10 +279,44 @@ void GameScene::OnUpdate() {
 		{ screen.x - 32.0f, 32.0f }, 24.0f,
 		{ 1.0f, 1.0f, 1.0f, 1.0f }, TextAlign::Right);
 
+	// ───── 残機（右上、コインの下） ─────
+	//   減ったことに気づけるよう、残り1つだけ色を変える
+	const Vector4 lifeColor = (lives_ <= 1)
+		? Vector4{ 1.0f, 0.4f, 0.4f, 1.0f }
+	: Vector4{ 1.0f, 1.0f, 1.0f, 1.0f };
+
+	ui.DrawString(std::format("LIFE  {}", lives_),
+		{ screen.x - 32.0f, 64.0f }, 24.0f, lifeColor, TextAlign::Right);
+
 	// ───── 操作の案内（下） ─────
 	ui.DrawString(L"WASD / スティックで移動　スペース / Aでジャンプ",
 		{ screen.x * 0.5f, screen.y - 40.0f }, 20.0f,
 		{ 0.8f, 0.8f, 0.8f, 1.0f }, TextAlign::Center);
+
+	// ════════════════════════════════════════
+	// ゲームオーバー
+	// ════════════════════════════════════════
+	if (!isGameOver_) {
+		return;
+	}
+
+	ui.DrawString(L"GAME OVER",
+		{ screen.x * 0.5f, screen.y * 0.5f - 60.0f }, 64.0f,
+		{ 1.0f, 0.3f, 0.3f, 1.0f }, TextAlign::Center);
+
+	ui.DrawString(L"決定キー / Aボタンでやりなおし",
+		{ screen.x * 0.5f, screen.y * 0.5f + 30.0f }, 24.0f,
+		{ 0.9f, 0.9f, 0.9f, 1.0f }, TextAlign::Center);
+
+	// ────────────────────────────────────────
+	// 作り直して最初から
+	//   スコアもコインも、新しいシーンなら初期値から始まる
+	//   いま差し替えると自分が消えるので、Framework が
+	//   フレームの最後に差し替える（ChangeScene は予約するだけ）
+	// ────────────────────────────────────────
+	if (context_.inputActions->IsTriggered("Submit")) {
+		ChangeScene(std::make_unique<GameScene>());
+	}
 }
 
 // ════════════════════════════════════════════════════════════════════
