@@ -203,6 +203,11 @@ void Framework::Initialize() {
 	//     増やすときは BuiltinComponents.cpp に1行足す
 	RegisterBuiltinComponents(componentRegistry_);
 
+	//   このゲームだけのコンポーネント
+	//     エンジンはゲームのヘッダを知らないので、派生に任せる
+	//     Initialize は通常の関数なので、派生の上書きが正しく呼ばれる
+	OnRegisterComponents(componentRegistry_);
+
 	imGuiManager_.Initialize(&winApp_, &dxCommon_);
 
 	// ════════════════════════════════════════

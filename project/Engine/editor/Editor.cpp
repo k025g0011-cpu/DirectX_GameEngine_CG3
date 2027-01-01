@@ -610,6 +610,15 @@ void Editor::DrawObjectPanels() {
 	// ───────────────────────────────────────
 	if (layout_.BeginPanel(EditorPanel::Hierarchy)) {
 
+		// ───── オブジェクトを追加 ─────
+		//   中身は空。何を足すかは「コンポーネントを追加」で決める
+		//   幅に -1 を渡すと、使える幅いっぱいになる
+		if (ImGui::Button("オブジェクトを追加", ImVec2(-1.0f, 0.0f))) {
+			requestCreateObject_ = true;
+		}
+
+		ImGui::Separator();
+
 		// ───── シーンのルート ─────
 		//   ここに落とすと親が外れる（Unity の Hierarchy と同じ感覚）
 		if (ImGui::Selectable("DD シーン DD")) {
@@ -649,6 +658,24 @@ void Editor::DrawObjectPanels() {
 		pendingChild_->SetParent(pendingParent_);
 		pendingChild_ = nullptr;
 		pendingParent_ = nullptr;
+	}
+
+	// ───────────────────────────────────────
+	// 予約されていたオブジェクトの追加を実行する
+	//   走査が終わったこの位置なら、gameObjects_ が伸びても安全
+	// ───────────────────────────────────────
+	if (requestCreateObject_) {
+
+		requestCreateObject_ = false;
+
+		GameObject* created = scene_->CreateGameObject("GameObject");
+
+		//   編集カメラが見ている場所に置く
+		//     原点に置くと、遠くを見ているときに画面の外で生まれる
+		created->GetTransform().translate = debugCamera_.GetTarget();
+
+		//   作った直後は、そのまま設定を始めたいはず
+		selectedObjectId_ = created->GetId();
 	}
 
 	// ───────────────────────────────────────

@@ -1,6 +1,7 @@
 #pragma once
 
 #include "Framework.h"
+#include "GameComponents.h"
 
 // ════════════════════════════════════════════════════════════════════
 // このゲーム
@@ -10,4 +11,10 @@
 class MyGame : public Framework {
 protected:
 	void Initialize() override;
+
+	//   このゲームのコンポーネントを登録する
+	//     Framework::Initialize の中から呼ばれる
+	void OnRegisterComponents(ComponentRegistry& registry) override {
+		RegisterGameComponents(registry);
+	}
 };

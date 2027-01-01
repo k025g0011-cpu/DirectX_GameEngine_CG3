@@ -78,6 +78,13 @@ protected:
 	/// <summary>終了処理。派生は自分の後始末をしてから Framework::Finalize() を呼ぶ</summary>
 	virtual void Finalize();
 
+	/// <summary>このゲームだけのコンポーネントを登録する</summary>
+	///   エンジンの登録が済んだ直後に、Framework が自分で呼ぶ
+	///   派生は「何を登録するか」だけ書けばよく、呼ぶ場所を覚えなくてよい
+	///
+	///   既定は何もしない
+	///     ゲーム固有のコンポーネントが無いうちは、書かなくて済む
+	virtual void OnRegisterComponents(ComponentRegistry& registry) { (void)registry; }
 	// ────────────────────────────────────────────────────────────────
 	// 派生が使える機能
 	// ────────────────────────────────────────────────────────────────

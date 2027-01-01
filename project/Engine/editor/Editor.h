@@ -119,6 +119,11 @@ private:
 	GameObject* pendingChild_ = nullptr;
 	GameObject* pendingParent_ = nullptr;
 
+	// オブジェクトを1つ作る予約
+	//   一覧を描いている最中に作ると、gameObjects_ が伸びて
+	//   覗き窓（span）が無効になる。描き終わってから作る
+	bool requestCreateObject_ = false;
+
 	std::string selectedAssetPath_;   // 選択中アセット。添字ではなくパスで持つ
 	int32_t assetTypeFilter_ = 0;     // 0=すべて / 1=Model / 2=Texture / 3=Scene / 4=Audio
 
