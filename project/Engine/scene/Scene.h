@@ -8,6 +8,7 @@
 
 #include "CameraData.h"
 #include "EngineContext.h"
+#include "EventBus.h"
 #include "GameObject.h"
 
 // 前方宣言
@@ -84,6 +85,12 @@ public:
 	///   有効なものを先頭から探す。複数あれば、先に作られたほうを使う
 	///   毎フレーム探すが、オブジェクトが数百個までなら問題にならない
 	CameraComponent* GetMainCamera() const;
+
+	/// <summary>このシーンの掲示板</summary>
+	///   コンポーネントは GetOwner()->GetScene()->GetEvents() で辿る
+	///   シーンが変われば掲示板も変わるので、登録が持ち越されることはない
+	EventBus& GetEvents() { return events_; }
+	const EventBus& GetEvents() const { return events_; }
 
 	// ────────────────────────────────────────────────────────────────
 	// 生成
@@ -164,6 +171,10 @@ protected:
 
 	std::vector<std::unique_ptr<GameObject>> gameObjects_;
 
+	// 名前で知らせ合う掲示板
+	//   gameObjects_ より後に宣言する ＝ 先に壊れない
+	//     コンポーネントの OnDestroy が解除を呼ぶことがあるため
+	EventBus events_;
 private:
 
 	//   予約されたシーンを引き取れるのは Framework だけ

@@ -232,6 +232,7 @@ copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)dx
     <ClCompile Include="Engine\renderer\Renderer.cpp" />
     <ClCompile Include="Engine\scene\Component.cpp" />
     <ClCompile Include="Engine\scene\ComponentRegistry.cpp" />
+    <ClCompile Include="Engine\scene\EventBus.cpp" />
     <ClCompile Include="Engine\scene\GameObject.cpp" />
     <ClCompile Include="Engine\scene\Scene.cpp" />
     <ClCompile Include="externals\imgui\imgui.cpp">
@@ -338,6 +339,7 @@ copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)dx
     <ClInclude Include="Engine\scene\Component.h" />
     <ClInclude Include="Engine\scene\ComponentRegistry.h" />
     <ClInclude Include="Engine\scene\EngineContext.h" />
+    <ClInclude Include="Engine\scene\EventBus.h" />
     <ClInclude Include="Engine\scene\GameObject.h" />
     <ClInclude Include="Engine\scene\Scene.h" />
     <ClInclude Include="externals\imgui\imconfig.h">
