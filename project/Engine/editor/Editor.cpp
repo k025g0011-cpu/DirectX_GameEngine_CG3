@@ -21,6 +21,10 @@ namespace {
 	///   GameObject はアセットではないので、AssetPayload には置かずここで持つ
 	constexpr const char* kGameObjectPayload = "GAMEOBJECT";
 
+	// シーンの保存先
+	//   いまは1つだけ。複数扱えるようにするのは、必要になってから
+	constexpr const char* kScenePath = "Scenes/scene.json";
+
 	// ────────────────────────────────────────────────────────────────
 	// 基準グリッド（Blender の床グリッド相当）
 	//   GameScene から移してきた。エディタの備品なのでここが持つ
@@ -194,6 +198,21 @@ void Editor::DrawToolbar() {
 			layout_.RequestResetLayout();
 		}
 
+		// ───── シーンの保存と読み込み ─────
+		//   読み込みは予約だけ。実際に入れ替わるのは次の更新の最後
+		ImGui::SameLine();
+		ImGui::BeginDisabled(scene_ == nullptr);
+
+		if (ImGui::Button("シーン保存", ImVec2(100.0f, 0.0f))) {
+			scene_->SaveToFile(kScenePath);
+		}
+
+		ImGui::SameLine();
+		if (ImGui::Button("シーン読込", ImVec2(100.0f, 0.0f))) {
+			scene_->RequestLoad(kScenePath);
+		}
+
+		ImGui::EndDisabled();
 
 		// ───── 表示の切り替え ─────
 		//   見た目を確認するたびに使うので、パネルの奥ではなく常に見える場所に置く

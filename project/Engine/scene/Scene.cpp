@@ -7,7 +7,18 @@
 #include "BoxCollider.h"
 #include "CameraComponent.h"
 
+#include <filesystem>
+#include <fstream>
+
 #include "externals/nlohmann/json.hpp"
+
+namespace {
+
+	// ファイルの形式の版
+	//   あとで形を変えたとき、古いファイルを見分けるために入れておく
+	constexpr int kSceneVersion = 1;
+
+}   // namespace
 
 // ════════════════════════════════════════════════════════════════════
 // 後始末
@@ -92,8 +103,23 @@ void Scene::Update() {
 	RemoveDestroyedObjects();
 
 	// ⑥ 解除されたイベントの聞き役を回収する
-	//    ⑤ の OnDestroy から解除されることがあるので、その後ろ
+		//    ⑤ の OnDestroy から解除されることがあるので、その後ろ
 	events_.RemoveMarked();
+
+	// ────────────────────────────────────────────────────────────────
+	// ⑦ シーンの読み込みが予約されていれば、ここで実行する
+	//    走査が全部終わったこの位置なら、全オブジェクトを消しても壊れない
+	//
+	//    先にパスを写してから消す
+	//      読み込みの途中でまた予約されても、取り違えないようにする
+	// ────────────────────────────────────────────────────────────────
+	if (!pendingLoadPath_.empty()) {
+
+		const std::string path = pendingLoadPath_;
+		pendingLoadPath_.clear();
+
+		LoadFromFile(path);
+	}
 }
 
 // ════════════════════════════════════════════════════════════════════
@@ -591,4 +617,158 @@ void Scene::FindAllByTag(const std::string& tag, std::vector<GameObject*>& resul
 			result.push_back(gameObject.get());
 		}
 	}
+}
+
+// ════════════════════════════════════════════════════════════════════
+// ファイルに書き出す
+//   親は番号で指す。ポインタは保存できないため
+//     0 は「親なし」を表す（ID は 1 から配られる）
+// ════════════════════════════════════════════════════════════════════
+bool Scene::SaveToFile(const std::string& filePath) const {
+
+	Json root;
+	root["version"] = kSceneVersion;
+
+	Json objectArray = Json::array();
+
+	for (const std::unique_ptr<GameObject>& gameObject : gameObjects_) {
+
+		//   消えかけのものは残さない
+		if (gameObject->IsDestroyed()) {
+			continue;
+		}
+
+		Json item;
+
+		//   番号も保存する。読み込みでそのまま付け直すため
+		item["id"] = gameObject->GetId();
+
+		const GameObject* parent = gameObject->GetParent();
+		item["parentId"] = (parent != nullptr) ? parent->GetId() : 0u;
+
+		gameObject->Serialize(item);
+
+		objectArray.push_back(item);
+	}
+
+	root["objects"] = objectArray;
+
+	// ────────────────────────────────────────────────────────────────
+	// 書き出す
+	//   フォルダが無いと ofstream は静かに失敗する
+	// ────────────────────────────────────────────────────────────────
+	const std::filesystem::path path(filePath);
+
+	if (path.has_parent_path()) {
+		std::filesystem::create_directories(path.parent_path());
+	}
+
+	std::ofstream file(path);
+
+	if (!file) {
+		return false;
+	}
+
+	file << root.dump(4);
+
+	return true;
+}
+
+// ════════════════════════════════════════════════════════════════════
+// ファイルから読み込む
+//   いまの中身は全部消える
+//   読めなければ何もしない（いまのシーンは壊さない）
+// ════════════════════════════════════════════════════════════════════
+bool Scene::LoadFromFile(const std::string& filePath) {
+
+	std::ifstream file(filePath);
+
+	if (!file) {
+		return false;
+	}
+
+	const Json root = Json::parse(file, nullptr, false);
+
+	if (root.is_discarded() || !root.contains("objects") || !root["objects"].is_array()) {
+		return false;
+	}
+
+	// ────────────────────────────────────────────────────────────────
+	// ① いまの中身を全部消す
+	//    デストラクタと同じ段取り。消える前に後始末を配る
+	// ────────────────────────────────────────────────────────────────
+	const size_t count = gameObjects_.size();
+
+	for (size_t i = 0; i < count; ++i) {
+		gameObjects_[i]->NotifyDestroyed();
+	}
+
+	gameObjects_.clear();
+
+	//   接触の記録は、指している相手がいなくなるので捨てる
+	//     残すと、消えた相手に Exit を配ろうとする
+	currentPairs_.clear();
+	previousPairs_.clear();
+	colliderWork_.clear();
+
+	// ────────────────────────────────────────────────────────────────
+	// ② オブジェクトを作る
+	//    番号は保存されていたものをそのまま使う
+	//      振り直すと、CameraFollow が指している相手がずれる
+	// ────────────────────────────────────────────────────────────────
+	uint32_t maxId = 0;
+
+	for (const Json& item : root["objects"]) {
+
+		const uint32_t id = item.value("id", 0u);
+
+		//   0 は「未初期化」を表す値。繋ぎ先にできない
+		if (id == 0) {
+			continue;
+		}
+
+		std::unique_ptr<GameObject> gameObject = std::make_unique<GameObject>();
+
+		//   friend なので private に直接書ける
+		gameObject->scene_ = this;
+
+		//   名前は Deserialize が入れるので、ここでは空でよい
+		gameObject->Initialize(context_, "", id);
+
+		gameObject->Deserialize(item);
+
+		if (id > maxId) {
+			maxId = id;
+		}
+
+		gameObjects_.push_back(std::move(gameObject));
+	}
+
+	// ────────────────────────────────────────────────────────────────
+	// ③ 次に配る番号を、使われた最大の次に合わせる
+	//    これを忘れると、新しく作ったものが既存と同じ番号になる
+	// ────────────────────────────────────────────────────────────────
+	nextGameObjectId_ = maxId + 1;
+
+	// ────────────────────────────────────────────────────────────────
+	// ④ 親子を繋ぎ直す
+	//    全部そろってからでないと、相手がまだ居ないことがある
+	// ────────────────────────────────────────────────────────────────
+	for (const Json& item : root["objects"]) {
+
+		const uint32_t parentId = item.value("parentId", 0u);
+
+		if (parentId == 0) {
+			continue;
+		}
+
+		GameObject* child = FindById(item.value("id", 0u));
+		GameObject* parent = FindById(parentId);
+
+		if (child != nullptr && parent != nullptr) {
+			child->SetParent(parent);
+		}
+	}
+
+	return true;
 }

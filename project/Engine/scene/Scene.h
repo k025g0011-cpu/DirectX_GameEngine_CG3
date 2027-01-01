@@ -107,6 +107,20 @@ public:
 	///   子は複製しない（親子関係はシーン全体の保存で扱う）
 	GameObject* DuplicateGameObject(const GameObject& source);
 
+	// ────────────────────────────────────────────────────────────────
+	// シーンの保存と読み込み
+	// ────────────────────────────────────────────────────────────────
+
+	/// <summary>いま置かれているものを全部ファイルに書き出す</summary>
+	/// <returns>書けたら true</returns>
+	bool SaveToFile(const std::string& filePath) const;
+
+	/// <summary>ファイルからの読み込みを予約する</summary>
+	///   その場では読み込まない
+	///     走査の最中に全オブジェクトを消すと、ほぼ確実に壊れる
+	///   実際に読むのは Update() の最後
+	void RequestLoad(const std::string& filePath) { pendingLoadPath_ = filePath; }
+
 	/// <summary>モデルの階層を GameObject ツリーに展開し、根を返す</summary>
 	GameObject* CreateObjectFromModel(const std::string& name, Model* model);
 	// ────────────────────────────────────────────────────────────────
@@ -236,6 +250,11 @@ private:
 	///   メンバ変数を使わないので static にしてある
 	static bool HasPair(const std::vector<CollisionPair>& pairs, const CollisionPair& pair);
 
+	/// <summary>ファイルからシーンを読み込む（いまの中身は全部消える）</summary>
+	///   private なのは、好きな時に呼ばれると走査中に壊れるため
+	///   外からは RequestLoad() で予約してもらう
+	bool LoadFromFile(const std::string& filePath);
+
 	// ────────────────────────────────────────────────────────────────
 	// 次に配る ID
 	//   1 から始める。0 は「まだ Initialize されていない」を表す値として空ける
@@ -250,6 +269,10 @@ private:
 	//   Framework がフレームの最後に引き取って、本当に差し替える
 	//   この時点ではまだ Initialize されていない（Framework::SetScene が呼ぶ）
 	std::unique_ptr<Scene> nextScene_;
+
+	// シーン読み込みの予約。空なら予約なし
+	//   シーンごと差し替える nextScene_ と違い、こちらは中身だけを入れ替える
+	std::string pendingLoadPath_;
 
 	// ────────────────────────────────────────────────────────────────
 	// 当たり判定の作業用
