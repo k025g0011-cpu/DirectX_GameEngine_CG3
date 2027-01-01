@@ -25,6 +25,8 @@
 #include "GravityBody.h"
 #include "BoxCollider.h"
 #include "CameraFollow.h"
+#include "Coin.h"
+
 #include <cmath>        // std::sin
 
 
@@ -63,6 +65,21 @@ void GameScene::OnInitialize() {
 
 	//   壁ずりを試せるよう、スタート地点に壁を1枚
 	CreatePlatform("Wall", { 5.0f, 2.0f, 2.0f }, { 1.0f, 3.0f, 8.0f });
+
+	// ════════════════════════════════════════
+	// コイン
+	//   足場の上と、ジャンプの途中に置く
+	//   ジャンプの頂点は踏み切りから約 1.6 上（初速8・重力20）
+	//     これより高いと、どうやっても届かない
+	// ════════════════════════════════════════
+	CreateCoin({ 0.0f, 1.2f, 3.0f });     // スタート台の上
+	CreateCoin({ 0.0f, 2.0f, 6.5f });     // 1つ目のジャンプの途中
+	CreateCoin({ 0.0f, 2.2f, 10.0f });    // Step1 の上
+	CreateCoin({ 2.0f, 3.0f, 13.0f });    // 2つ目のジャンプの途中
+	CreateCoin({ 4.0f, 3.2f, 16.0f });    // Step2 の上
+	CreateCoin({ 1.0f, 4.0f, 19.0f });    // 3つ目のジャンプの途中
+	CreateCoin({ -2.0f, 4.2f, 22.0f });   // Step3 の上
+	CreateCoin({ 0.0f, 5.2f, 30.0f });    // ゴール台の上
 
 	// ════════════════════════════════════════
 	// プレイヤー
@@ -128,6 +145,49 @@ GameObject* GameScene::CreatePlatform(const std::string& name,
 }
 
 // ════════════════════════════════════════════════════════════════════
+// コインを1枚置く
+//   トリガーなので、ぶつからずにすり抜ける
+//   当たる相手をプレイヤーだけに絞るので、Coin 側は相手を調べなくてよい
+// ════════════════════════════════════════════════════════════════════
+GameObject* GameScene::CreateCoin(const Vector3& position) {
+
+	GameObject* coin = CreateGameObject("Coin");
+
+	coin->GetTransform().translate = position;
+	coin->GetTransform().scale = { 0.6f, 0.6f, 0.6f };
+
+	coin->AddComponent<MeshRenderer>(sphereModel_);
+
+	//   回転は既存のコンポーネントに任せる。毎秒3ラジアン
+	coin->AddComponent<Rotator>(Vector3{ 0.0f, 3.0f, 0.0f });
+
+	BoxCollider* collider = coin->AddComponent<BoxCollider>();
+
+	collider->SetTrigger(true);   // すり抜ける
+	collider->SetStatic(true);    // 押されて動かない
+	collider->SetLayer(CollisionLayer::kTrigger);
+
+	//   プレイヤー以外とは組にもしない
+	collider->SetCollisionMask(CollisionLayer::ToBit(CollisionLayer::kPlayer));
+
+	// ────────────────────────────────────────
+	// 拾われたときの処理を預ける
+	//   this を捕まえるので、GameScene より長生きしてはいけない
+	//     コインは gameObjects_ の中に居る ＝ GameScene が先に消えることはない
+	// ────────────────────────────────────────
+	Coin* pickup = coin->AddComponent<Coin>();
+
+	pickup->SetOnCollected([this](int value) {
+		score_ += value;
+		++coinsCollected_;
+		});
+
+	++coinsTotal_;
+
+	return coin;
+}
+
+// ════════════════════════════════════════════════════════════════════
 // ゲームのロジックと HUD
 //   UIDrawer に積むだけで、実際に描くのは Renderer
 //   毎フレーム積み直すので、消す処理は要らない
@@ -137,7 +197,20 @@ void GameScene::OnUpdate() {
 	UIDrawer& ui = *context_.uiDrawer;
 	const Vector2 screen = ui.GetScreenSize();
 
-	//   操作の案内だけ出しておく。スコアは J-3 で
+	// ───── スコア（左上） ─────
+	ui.DrawString(L"SCORE", { 32.0f, 24.0f }, 20.0f,
+		{ 0.7f, 0.75f, 0.8f, 1.0f });
+
+	//   桁数を固定する。増減のたびに数字が横に動くと読みにくい
+	ui.DrawString(std::format("{:06d}", score_), { 32.0f, 48.0f }, 40.0f,
+		{ 1.0f, 0.95f, 0.5f, 1.0f });
+
+	// ───── コインの残り（右上） ─────
+	ui.DrawString(std::format("COIN  {} / {}", coinsCollected_, coinsTotal_),
+		{ screen.x - 32.0f, 32.0f }, 24.0f,
+		{ 1.0f, 1.0f, 1.0f, 1.0f }, TextAlign::Right);
+
+	// ───── 操作の案内（下） ─────
 	ui.DrawString(L"WASD / スティックで移動　スペース / Aでジャンプ",
 		{ screen.x * 0.5f, screen.y - 40.0f }, 20.0f,
 		{ 0.8f, 0.8f, 0.8f, 1.0f }, TextAlign::Center);

@@ -44,6 +44,10 @@ private:
 	GameObject* CreatePlatform(const std::string& name,
 		const Vector3& position, const Vector3& size);
 
+	/// <summary>コインを1枚置く</summary>
+	///   置いた数をここで数えるので、呼ぶ側は位置だけ決めればよい
+	GameObject* CreateCoin(const Vector3& position);
+
 	/// <summary>設定パネルの中身（このゲーム固有）</summary>
 	void DrawSettingsPanel(Editor& editor);
 
@@ -65,8 +69,13 @@ private:
 	uint32_t uvCheckerTextureIndex_ = 0;
 	uint32_t particleTextureIndex_ = 0;
 
-	// HUD を動かして見せるための時間（確認用）
-	float hudTimer_ = 0.0f;
+	// ────────────────────────────────────────────────────────────────
+	// ゲームの進み具合
+	//   コインが拾われたときに、預けた処理から書き換えられる
+	// ────────────────────────────────────────────────────────────────
+	int score_ = 0;
+	int coinsCollected_ = 0;
+	int coinsTotal_ = 0;
 
 
 	// ────────────────────────────────────────────────────────────────
