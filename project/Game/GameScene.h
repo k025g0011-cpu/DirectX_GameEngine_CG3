@@ -49,12 +49,20 @@ private:
 	///   置いた数をここで数えるので、呼ぶ側は位置だけ決めればよい
 	GameObject* CreateCoin(const Vector3& position);
 
+	/// <summary>ゴールを置く</summary>
+	GameObject* CreateGoal(const Vector3& position, const Vector3& size);
+
 	/// <summary>プレイヤーが落ちたとき</summary>
 	///   Respawn に預ける処理の中身。ラムダに直接書くと長くなるので関数にする
 	void OnPlayerFell();
 
-	/// <summary>ゲームオーバーにする</summary>
-	void SetGameOver();
+	/// <summary>ゴールに触れたとき</summary>
+	void OnGoalReached();
+
+	/// <summary>遊びを終わらせる。クリアも力尽きたときも、ここを通る</summary>
+	///   止める処理が同じなので、分けずに引数で見分ける
+	/// <param name="cleared">ゴールしたなら true</param>
+	void FinishGame(bool cleared);
 
 	/// <summary>設定パネルの中身（このゲーム固有）</summary>
 	void DrawSettingsPanel(Editor& editor);
@@ -86,7 +94,17 @@ private:
 	int coinsTotal_ = 0;
 	int lives_ = 3;
 
-	bool isGameOver_ = false;
+	// 遊んでいた時間。終わったら止まる
+	float playTime_ = 0.0f;
+
+	// 終わったあと、結果画面へ移るまでの待ち時間
+	float endTimer_ = 0.0f;
+
+	// 終わったか。クリアでも力尽きても true になる
+	bool isFinished_ = false;
+
+	// その終わり方がクリアだったか
+	bool isCleared_ = false;
 
 	// ────────────────────────────────────────────────────────────────
 	// よく使うオブジェクト（Scene が所有。ここは借りているだけ）

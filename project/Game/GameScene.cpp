@@ -27,13 +27,22 @@
 #include "CameraFollow.h"
 #include "Coin.h"
 #include "Respawn.h"
-
+#include "ResultScene.h"
+#include "TriggerEvent.h"
 #include <cmath>        // std::sin
 
 
 #ifdef USE_IMGUI
 #include "externals/imgui/imgui.h"
 #endif
+
+namespace {
+
+	// 終わってから結果画面へ移るまでの秒数
+	//   すぐ切り替えると、何が起きたか分からないまま画面が変わる
+	constexpr float kEndWaitTime = 1.6f;
+
+}   // namespace
 
 // ════════════════════════════════════════════════════════════════════
 // 初期化
@@ -81,6 +90,12 @@ void GameScene::OnInitialize() {
 	CreateCoin({ 1.0f, 4.0f, 19.0f });    // 3つ目のジャンプの途中
 	CreateCoin({ -2.0f, 4.2f, 22.0f });   // Step3 の上
 	CreateCoin({ 0.0f, 5.2f, 30.0f });    // ゴール台の上
+
+	// ════════════════════════════════════════
+	// ゴール
+	//   コインと同じトリガー。違うのは「消えない」ことだけ
+	// ════════════════════════════════════════
+	CreateGoal({ 0.0f, 5.5f, 31.5f }, { 2.0f, 2.0f, 2.0f });
 
 	// ════════════════════════════════════════
 	// プレイヤー
@@ -206,6 +221,32 @@ GameObject* GameScene::CreateCoin(const Vector3& position) {
 }
 
 // ════════════════════════════════════════════════════════════════════
+// ゴールを置く
+//   コインとの違いは「消えない」ことと「点数が無い」ことだけ
+// ════════════════════════════════════════════════════════════════════
+GameObject* GameScene::CreateGoal(const Vector3& position, const Vector3& size) {
+
+	GameObject* goal = CreateGameObject("Goal");
+
+	goal->GetTransform().translate = position;
+	goal->GetTransform().scale = size;
+
+	goal->AddComponent<MeshRenderer>(boxModel_);
+
+	BoxCollider* collider = goal->AddComponent<BoxCollider>();
+
+	collider->SetTrigger(true);
+	collider->SetStatic(true);
+	collider->SetLayer(CollisionLayer::kTrigger);
+	collider->SetCollisionMask(CollisionLayer::ToBit(CollisionLayer::kPlayer));
+
+	TriggerEvent* trigger = goal->AddComponent<TriggerEvent>();
+	trigger->SetOnEntered([this]() { OnGoalReached(); });
+
+	return goal;
+}
+
+// ════════════════════════════════════════════════════════════════════
 // プレイヤーが落ちたとき
 //   ここに来た時点で、位置と速度はもう戻っている（Respawn が先に済ませる）
 // ════════════════════════════════════════════════════════════════════
@@ -229,17 +270,39 @@ void GameScene::OnPlayerFell() {
 	//   マイナスを表示したくないので、ここで止める
 	lives_ = 0;
 
-	SetGameOver();
+	FinishGame(false);
 }
 
 // ════════════════════════════════════════════════════════════════════
-// ゲームオーバーにする
-//   オブジェクトは消さない。動く部品を止めるだけ
-//     消すと、やり直しのときに組み立て直すことになる
+// ゴールに触れたとき
+//   残りの残機を点数に変える
+//   慎重に進んだことへの見返りが無いと、残機を使い切る遊び方が得になる
 // ════════════════════════════════════════════════════════════════════
-void GameScene::SetGameOver() {
+void GameScene::OnGoalReached() {
 
-	isGameOver_ = true;
+	score_ += lives_ * 500;
+
+	FinishGame(true);
+}
+
+// ════════════════════════════════════════════════════════════════════
+// 遊びを終わらせる
+//   オブジェクトは消さない。動く部品を止めるだけ
+//     消すと、結果画面へ移るまでの間に絵が崩れる
+//
+//   クリアも力尽きたときも、止めるものは同じ
+//     違うのは結果画面の見出しだけなので、分けずに引数で持つ
+// ════════════════════════════════════════════════════════════════════
+void GameScene::FinishGame(bool cleared) {
+
+	//   すでに終わっていれば何もしない
+	//     ゴールした同じフレームに落ちる、といった重なりを防ぐ
+	if (isFinished_) {
+		return;
+	}
+
+	isFinished_ = true;
+	isCleared_ = cleared;
 
 	if (player_ == nullptr) {
 		return;
@@ -263,8 +326,18 @@ void GameScene::SetGameOver() {
 // ════════════════════════════════════════════════════════════════════
 void GameScene::OnUpdate() {
 
+
 	UIDrawer& ui = *context_.uiDrawer;
 	const Vector2 screen = ui.GetScreenSize();
+
+	const float deltaTime = context_.gameTime->GetDeltaTime();
+
+	//   終わったら、遊んだ時間は止めて、待ち時間のほうを進める
+	if (isFinished_) {
+		endTimer_ += deltaTime;
+	} else {
+		playTime_ += deltaTime;
+	}
 
 	// ───── スコア（左上） ─────
 	ui.DrawString(L"SCORE", { 32.0f, 24.0f }, 20.0f,
@@ -288,34 +361,40 @@ void GameScene::OnUpdate() {
 	ui.DrawString(std::format("LIFE  {}", lives_),
 		{ screen.x - 32.0f, 64.0f }, 24.0f, lifeColor, TextAlign::Right);
 
-	// ───── 操作の案内（下） ─────
-	ui.DrawString(L"WASD / スティックで移動　スペース / Aでジャンプ",
-		{ screen.x * 0.5f, screen.y - 40.0f }, 20.0f,
-		{ 0.8f, 0.8f, 0.8f, 1.0f }, TextAlign::Center);
+	// ───── 経過時間（右上、残機の下） ─────
+	ui.DrawString(std::format("TIME  {:.1f}", playTime_),
+		{ screen.x - 32.0f, 96.0f }, 24.0f,
+		{ 0.8f, 0.8f, 0.8f, 1.0f }, TextAlign::Right);
 
 	// ════════════════════════════════════════
-	// ゲームオーバー
+	// まだ遊んでいる間
 	// ════════════════════════════════════════
-	if (!isGameOver_) {
+	if (!isFinished_) {
+
+		ui.DrawString(L"WASD / スティックで移動　スペース / Aでジャンプ",
+			{ screen.x * 0.5f, screen.y - 40.0f }, 20.0f,
+			{ 0.8f, 0.8f, 0.8f, 1.0f }, TextAlign::Center);
+
 		return;
 	}
 
-	ui.DrawString(L"GAME OVER",
-		{ screen.x * 0.5f, screen.y * 0.5f - 60.0f }, 64.0f,
-		{ 1.0f, 0.3f, 0.3f, 1.0f }, TextAlign::Center);
+	// ════════════════════════════════════════
+	// 終わったあと
+	//   しばらく見せてから結果画面へ
+	// ════════════════════════════════════════
+	ui.DrawString(isCleared_ ? L"STAGE CLEAR" : L"GAME OVER",
+		{ screen.x * 0.5f, screen.y * 0.5f - 40.0f }, 64.0f,
+		isCleared_
+		? Vector4{ 1.0f, 0.9f, 0.4f, 1.0f }
+		: Vector4{ 1.0f, 0.3f, 0.3f, 1.0f },
+		TextAlign::Center);
 
-	ui.DrawString(L"決定キー / Aボタンでやりなおし",
-		{ screen.x * 0.5f, screen.y * 0.5f + 30.0f }, 24.0f,
-		{ 0.9f, 0.9f, 0.9f, 1.0f }, TextAlign::Center);
+	//   予約するだけなので、切り替わるまで毎フレーム通る
+	//     後から来た予約が前のを上書きするので、重ならない
+	if (endTimer_ >= kEndWaitTime) {
 
-	// ────────────────────────────────────────
-	// 作り直して最初から
-	//   スコアもコインも、新しいシーンなら初期値から始まる
-	//   いま差し替えると自分が消えるので、Framework が
-	//   フレームの最後に差し替える（ChangeScene は予約するだけ）
-	// ────────────────────────────────────────
-	if (context_.inputActions->IsTriggered("Submit")) {
-		ChangeScene(std::make_unique<GameScene>());
+		ChangeScene(std::make_unique<ResultScene>(
+			score_, coinsCollected_, coinsTotal_, playTime_, isCleared_));
 	}
 }
 
