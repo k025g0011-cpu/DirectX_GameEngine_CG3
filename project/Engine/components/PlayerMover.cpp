@@ -5,6 +5,7 @@
 #include "EngineContext.h"
 #include "GameObject.h"
 #include "GameTime.h"
+#include "GravityBody.h"
 #include "InputActions.h"
 
 #ifdef USE_IMGUI
@@ -25,6 +26,10 @@ namespace {
 void PlayerMover::Update() {
 
 	const EngineContext& context = GetContext();
+
+	//   ジャンプは、横の入力が無くても効かせたいので先に済ませる
+	//     下の早期 return に引っかかると、止まったまま跳べなくなる
+	UpdateJump();
 
 	//   -1〜1 の2次元
 	//     どの機器で入力されたかは、ここでは分からないし、知る必要もない
@@ -61,6 +66,45 @@ void PlayerMover::Update() {
 }
 
 // ════════════════════════════════════════════════════════════════════
+// ジャンプ
+//   「押した記憶」と「まだ跳べる猶予」の両方がそろったときに跳ぶ
+// ════════════════════════════════════════════════════════════════════
+void PlayerMover::UpdateJump() {
+
+	GravityBody* body = GetOwner()->GetComponent<GravityBody>();
+
+	//   重力が無ければ、ジャンプもできない
+	if (body == nullptr) {
+		return;
+	}
+
+	const EngineContext& context = GetContext();
+	const float deltaTime = context.gameTime->GetDeltaTime();
+
+	// ────────────────────────────────────────────────────────────────
+	// ① 押したことを、しばらく覚えておく
+	//    着地より前に押しても取りこぼさない
+	// ────────────────────────────────────────────────────────────────
+	if (context.inputActions->IsTriggered("Jump")) {
+		jumpBufferTimer_ = jumpBufferTime_;
+	} else {
+		jumpBufferTimer_ -= deltaTime;
+	}
+
+	// ────────────────────────────────────────────────────────────────
+	// ② 「押した記憶がある」かつ「まだ跳べる」なら跳ぶ
+	//    崖を離れた直後も、少しの間は跳べる
+	// ────────────────────────────────────────────────────────────────
+	if (jumpBufferTimer_ > 0.0f && body->GetTimeSinceGrounded() <= coyoteTime_) {
+
+		body->Jump(jumpSpeed_);
+
+		//   同じ入力で二重に跳ばないよう、記憶を消す
+		jumpBufferTimer_ = 0.0f;
+	}
+}
+
+// ════════════════════════════════════════════════════════════════════
 // インスペクタ
 // ════════════════════════════════════════════════════════════════════
 void PlayerMover::DrawInspector() {
@@ -71,8 +115,19 @@ void PlayerMover::DrawInspector() {
 	ImGui::Checkbox("進む向きを向く", &faceMoveDirection_);
 
 	ImGui::Separator();
+
+	ImGui::DragFloat("ジャンプの速さ", &jumpSpeed_, 0.1f, 0.0f, 50.0f, "%.1f");
+	ImGui::DragFloat("崖の猶予", &coyoteTime_, 0.01f, 0.0f, 1.0f, "%.2f 秒");
+	ImGui::DragFloat("先行入力の猶予", &jumpBufferTime_, 0.01f, 0.0f, 1.0f, "%.2f 秒");
+
+	if (GetOwner()->GetComponent<GravityBody>() == nullptr) {
+		ImGui::TextDisabled("GravityBody が無いので、ジャンプできません");
+	}
+
+	ImGui::Separator();
 	ImGui::TextDisabled("WASD / 矢印 / 十字 / 左スティック で移動");
 	ImGui::TextDisabled("Attack（J / Ctrl / X）を押している間、走る");
+	ImGui::TextDisabled("Jump（Space / A）でジャンプ");
 
 	//   いまの入力。動かないときの切り分けに使う
 	const Vector2 input = GetContext().inputActions->GetMoveAxis();

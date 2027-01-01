@@ -266,6 +266,7 @@ copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)dx
     </ClCompile>
     <ClCompile Include="Game\MyGame.cpp" />
     <ClCompile Include="Game\TitleScene.cpp" />
+    <ClCompile Include="GravityBody.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Engine\2d\FontAtlas.h" />
@@ -359,6 +360,7 @@ copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)dx
     <ClInclude Include="Game\GameTag.h" />
     <ClInclude Include="Game\MyGame.h" />
     <ClInclude Include="Game\TitleScene.h" />
+    <ClInclude Include="GravityBody.h" />
   </ItemGroup>
   <ItemGroup>
     <Text Include="externals\imgui\LICENSE.txt">

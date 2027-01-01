@@ -15,6 +15,7 @@
 #include "PlayerMover.h"
 #include "CameraComponent.h"
 #include "CameraFollow.h"
+#include "GravityBody.h"
 
 // ════════════════════════════════════════════════════════════════════
 // 組み込みコンポーネントの登録
@@ -34,6 +35,7 @@ void RegisterBuiltinComponents(ComponentRegistry& registry) {
 	// ───── 動き ─────
 	registry.Register<Rotator>("Rotator");
 	registry.Register<PlayerMover>("PlayerMover");
+	registry.Register<GravityBody>("GravityBody");
 
 	// ───── カメラ ─────
 	registry.Register<CameraComponent>("Camera");
