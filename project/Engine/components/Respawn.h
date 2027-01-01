@@ -1,7 +1,6 @@
 #pragma once
 
-#include <functional>
-#include <utility>
+#include <string>
 
 #include "Component.h"
 
@@ -32,10 +31,9 @@ public:
 	float GetFallThreshold() const { return fallThreshold_; }
 	void SetFallThreshold(float y) { fallThreshold_ = y; }
 
-	/// <summary>戻したあとに呼んでほしい処理を預ける</summary>
-	void SetOnRespawned(std::function<void()> callback) {
-		onRespawned_ = std::move(callback);
-	}
+	/// <summary>戻したあとに知らせる名前</summary>
+	const std::string& GetEventName() const { return eventName_; }
+	void SetEventName(const std::string& name) { eventName_ = name; }
 
 	/// <summary>いますぐ定位置へ戻す（落ちていなくても）</summary>
 	///   ゲーム側からやり直しをさせたいときにも使える
@@ -47,6 +45,6 @@ private:
 	// ステージのいちばん下より、十分に低くしておく
 	float fallThreshold_ = -10.0f;
 
-	// 戻したあとに呼ぶ処理。空なら何もしない
-	std::function<void()> onRespawned_;
+	// 戻したあとに知らせる名前
+	std::string eventName_ = "PlayerRespawned";
 };

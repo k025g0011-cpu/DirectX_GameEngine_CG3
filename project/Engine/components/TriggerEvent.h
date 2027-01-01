@@ -1,7 +1,6 @@
 #pragma once
 
-#include <functional>
-#include <utility>
+#include <string>
 
 #include "Component.h"
 
@@ -25,10 +24,9 @@ public:
 
 	// ───── 自分固有の機能 ─────
 
-	/// <summary>触れられたときに呼んでほしい処理を預ける</summary>
-	void SetOnEntered(std::function<void()> callback) {
-		onEntered_ = std::move(callback);
-	}
+	/// <summary>触れられたときに知らせる名前</summary>
+	const std::string& GetEventName() const { return eventName_; }
+	void SetEventName(const std::string& name) { eventName_ = name; }
 
 	/// <summary>1回だけ反応するか</summary>
 	///   false にすると、離れてもう一度触れるたびに呼ばれる
@@ -36,7 +34,9 @@ public:
 	void SetOnce(bool once) { isOnce_ = once; }
 
 private:
-	std::function<void()> onEntered_;
+	// 触れられたときに知らせる名前
+	//   置いた場所ごとに付け替えて使う（"GoalReached" など）
+	std::string eventName_ = "TriggerEntered";
 
 	// 既定は1回だけ
 	//   ゴールや宝箱のほうが多い。繰り返したいときだけ外す

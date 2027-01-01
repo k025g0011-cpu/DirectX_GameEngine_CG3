@@ -1,8 +1,10 @@
 #include "Coin.h"
 
 #include "GameObject.h"
+#include "Scene.h"
 
 #ifdef USE_IMGUI
+#include "EditorField.h"
 #include "externals/imgui/imgui.h"
 #endif
 
@@ -16,10 +18,18 @@
 // ════════════════════════════════════════════════════════════════════
 void Coin::OnCollisionEnter(GameObject&) {
 
-	//   預かった処理があれば呼ぶ
-	//     std::function は、空かどうかを if で調べられる
-	if (onCollected_) {
-		onCollected_(value_);
+	// ────────────────────────────────────────────────────────────────
+	// 掲示板に知らせる
+	//   誰が聞いているかは知らない。聞き役が1人もいなくても構わない
+	// ────────────────────────────────────────────────────────────────
+	if (Scene* scene = GetOwner()->GetScene()) {
+
+		GameEvent event{};
+		event.name = eventName_;
+		event.sender = GetOwner();
+		event.value = value_;
+
+		scene->GetEvents().Send(event);
 	}
 
 	//   自分を消す
@@ -36,9 +46,7 @@ void Coin::DrawInspector() {
 
 	ImGui::DragInt("点数", &value_, 1.0f, 0, 100000);
 
-	//   預け忘れに気づけるよう、状態を出しておく
-	ImGui::TextDisabled("%s",
-		onCollected_ ? "拾われたときの処理：設定済み" : "拾われたときの処理：なし");
+	EditorField::InputText("イベント名", eventName_);
 
 #endif
 }

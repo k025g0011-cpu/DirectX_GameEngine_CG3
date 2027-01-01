@@ -1,7 +1,6 @@
 #pragma once
 
-#include <functional>
-#include <utility>
+#include <string>
 
 #include "Component.h"
 
@@ -30,16 +29,16 @@ public:
 	int GetValue() const { return value_; }
 	void SetValue(int value) { value_ = value; }
 
-	/// <summary>拾われたときに呼んでほしい処理を預ける</summary>
-	///   引数には value_ が渡される
-	///   預けなければ、消えるだけで何も起きない
-	void SetOnCollected(std::function<void(int)> callback) {
-		onCollected_ = std::move(callback);
-	}
+	/// <summary>拾われたときに知らせる名前</summary>
+	///   処理そのものではなく名前を持つので、ファイルに保存できる
+	const std::string& GetEventName() const { return eventName_; }
+	void SetEventName(const std::string& name) { eventName_ = name; }
+
 
 private:
 	int value_ = 100;
 
-	// 拾われたときに呼ぶ処理。空なら何もしない
-	std::function<void(int)> onCollected_;
+	// 拾われたときに知らせる名前
+	//   空にすると、誰にも届かない（消えるだけになる）
+	std::string eventName_ = "CoinCollected";
 };

@@ -50,6 +50,11 @@ namespace {
 // ════════════════════════════════════════════════════════════════════
 void GameScene::OnInitialize() {
 
+	//   先に聞き役を並べておく
+	//     登録より前に知らせが飛ぶことは無いが、
+	//     「何に反応するシーンか」が冒頭で分かるほうが読みやすい
+	SubscribeEvents();
+
 	// ════════════════════════════════════════
 	// モデルを用意する
 	//   ModelManager が所有するので、ここはポインタを借りるだけ
@@ -119,8 +124,7 @@ void GameScene::OnInitialize() {
 	respawn->SetRespawnPosition(kPlayerStart);
 	respawn->SetFallThreshold(-10.0f);
 
-	//   処理の中身は関数に置く。ラムダは橋渡しだけ
-	respawn->SetOnRespawned([this]() { OnPlayerFell(); });
+	respawn->SetEventName("PlayerFell");
 
 	//   あとで使うので覚えておく
 	player_ = player;
@@ -203,17 +207,8 @@ GameObject* GameScene::CreateCoin(const Vector3& position) {
 	//   プレイヤー以外とは組にもしない
 	collider->SetCollisionMask(CollisionLayer::ToBit(CollisionLayer::kPlayer));
 
-	// ────────────────────────────────────────
-	// 拾われたときの処理を預ける
-	//   this を捕まえるので、GameScene より長生きしてはいけない
-	//     コインは gameObjects_ の中に居る ＝ GameScene が先に消えることはない
-	// ────────────────────────────────────────
-	Coin* pickup = coin->AddComponent<Coin>();
-
-	pickup->SetOnCollected([this](int value) {
-		score_ += value;
-		++coinsCollected_;
-		});
+	//   名前は既定の "CoinCollected" のままで足りるので、設定は不要
+	coin->AddComponent<Coin>();
 
 	++coinsTotal_;
 
@@ -241,10 +236,41 @@ GameObject* GameScene::CreateGoal(const Vector3& position, const Vector3& size) 
 	collider->SetCollisionMask(CollisionLayer::ToBit(CollisionLayer::kPlayer));
 
 	TriggerEvent* trigger = goal->AddComponent<TriggerEvent>();
-	trigger->SetOnEntered([this]() { OnGoalReached(); });
+	trigger->SetEventName("GoalReached");
 
 	return goal;
 }
+
+// ════════════════════════════════════════════════════════════════════
+// 掲示板に聞き役を登録する
+//   このシーンが「何に反応するか」の一覧になる
+//
+//   戻り値（解除用の番号）を捨てている理由
+//     掲示板はこのシーンの持ち物なので、シーンが消えれば一緒に消える
+//     解除漏れが起きようがない
+//     コンポーネントが登録する場合は、OnDestroy で解除する必要がある
+// ════════════════════════════════════════════════════════════════════
+void GameScene::SubscribeEvents() {
+
+	EventBus& events = GetEvents();
+
+	//   コインを拾った。点数はイベントが運んでくる
+	events.Subscribe("CoinCollected", [this](const GameEvent& event) {
+		score_ += event.value;
+		++coinsCollected_;
+		});
+
+	//   ゴールに触れた。付随する数は使わないので、引数に名前を書かない
+	events.Subscribe("GoalReached", [this](const GameEvent&) {
+		OnGoalReached();
+		});
+
+	//   落ちて戻された
+	events.Subscribe("PlayerFell", [this](const GameEvent&) {
+		OnPlayerFell();
+		});
+}
+
 
 // ════════════════════════════════════════════════════════════════════
 // プレイヤーが落ちたとき

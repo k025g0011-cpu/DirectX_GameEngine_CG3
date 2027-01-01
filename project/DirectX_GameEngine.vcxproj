@@ -321,6 +321,7 @@ copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)dx
     <ClInclude Include="Engine\components\TriggerEvent.h" />
     <ClInclude Include="Engine\editor\DebugCamera.h" />
     <ClInclude Include="Engine\editor\Editor.h" />
+    <ClInclude Include="Engine\editor\EditorField.h" />
     <ClInclude Include="Engine\editor\EditorLayout.h" />
     <ClInclude Include="Engine\input\Input.h" />
     <ClInclude Include="Engine\input\InputActions.h" />

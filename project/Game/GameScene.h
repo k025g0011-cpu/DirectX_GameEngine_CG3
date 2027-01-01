@@ -52,6 +52,11 @@ private:
 	/// <summary>ゴールを置く</summary>
 	GameObject* CreateGoal(const Vector3& position, const Vector3& size);
 
+	/// <summary>掲示板に聞き役を登録する</summary>
+	///   解除しないのは、掲示板がこのシーンの持ち物だから
+	///   シーンが消えれば掲示板ごと消えるので、解除漏れが起きない
+	void SubscribeEvents();
+
 	/// <summary>プレイヤーが落ちたとき</summary>
 	///   Respawn に預ける処理の中身。ラムダに直接書くと長くなるので関数にする
 	void OnPlayerFell();

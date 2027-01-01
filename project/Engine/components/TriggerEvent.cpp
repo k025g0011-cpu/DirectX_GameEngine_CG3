@@ -1,6 +1,8 @@
 #include "TriggerEvent.h"
+#include "Scene.h"
 
 #ifdef USE_IMGUI
+#include "EditorField.h"
 #include "externals/imgui/imgui.h"
 #endif
 
@@ -19,8 +21,13 @@ void TriggerEvent::OnCollisionEnter(GameObject&) {
 
 	hasFired_ = true;
 
-	if (onEntered_) {
-		onEntered_();
+	if (Scene* scene = GetOwner()->GetScene()) {
+
+		GameEvent event{};
+		event.name = eventName_;
+		event.sender = GetOwner();
+
+		scene->GetEvents().Send(event);
 	}
 }
 
@@ -32,10 +39,9 @@ void TriggerEvent::DrawInspector() {
 
 	ImGui::Checkbox("1回だけ", &isOnce_);
 
-	ImGui::TextDisabled("%s", hasFired_ ? "反応済み" : "まだ反応していない");
+	EditorField::InputText("イベント名", eventName_);
 
-	ImGui::TextDisabled("%s",
-		onEntered_ ? "触れたときの処理：設定済み" : "触れたときの処理：なし");
+	ImGui::TextDisabled("%s", hasFired_ ? "反応済み" : "まだ反応していない");
 
 #endif
 }

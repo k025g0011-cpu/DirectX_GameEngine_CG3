@@ -2,8 +2,10 @@
 
 #include "GameObject.h"
 #include "GravityBody.h"
+#include "Scene.h"
 
 #ifdef USE_IMGUI
+#include "EditorField.h"
 #include "externals/imgui/imgui.h"
 #endif
 
@@ -21,8 +23,13 @@ void Respawn::Update() {
 	//     受け取った側が位置を見たとき、もう戻っている状態にしたい
 	DoRespawn();
 
-	if (onRespawned_) {
-		onRespawned_();
+	if (Scene* scene = GetOwner()->GetScene()) {
+
+		GameEvent event{};
+		event.name = eventName_;
+		event.sender = GetOwner();
+
+		scene->GetEvents().Send(event);
 	}
 }
 
@@ -58,8 +65,7 @@ void Respawn::DrawInspector() {
 		DoRespawn();
 	}
 
-	ImGui::TextDisabled("%s",
-		onRespawned_ ? "戻したあとの処理：設定済み" : "戻したあとの処理：なし");
+	EditorField::InputText("イベント名", eventName_);
 
 #endif
 }
