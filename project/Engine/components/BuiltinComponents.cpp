@@ -16,6 +16,8 @@
 #include "CameraComponent.h"
 #include "CameraFollow.h"
 #include "GravityBody.h"
+#include "Respawn.h"
+#include "TriggerEvent.h"
 
 // ════════════════════════════════════════════════════════════════════
 // 組み込みコンポーネントの登録
@@ -36,6 +38,7 @@ void RegisterBuiltinComponents(ComponentRegistry& registry) {
 	registry.Register<Rotator>("Rotator");
 	registry.Register<PlayerMover>("PlayerMover");
 	registry.Register<GravityBody>("GravityBody");
+	registry.Register<Respawn>("Respawn");
 
 	// ───── カメラ ─────
 	registry.Register<CameraComponent>("Camera");
@@ -44,6 +47,7 @@ void RegisterBuiltinComponents(ComponentRegistry& registry) {
 	// ───── 当たり判定 ─────
 	registry.Register<BoxCollider>("BoxCollider");
 	registry.Register<CollisionProbe>("CollisionProbe");
+	registry.Register<TriggerEvent>("TriggerEvent");
 
 	// ───── 寿命と生成 ─────
 	registry.Register<Lifetime>("Lifetime");
