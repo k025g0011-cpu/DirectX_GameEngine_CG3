@@ -17,3 +17,20 @@ Component* ComponentRegistry::Create(const std::string& typeName, GameObject& ow
 	//     （シーンの読み込みでは「知らないコンポーネントは飛ばす」が妥当）
 	return nullptr;
 }
+
+// ════════════════════════════════════════════════════════════════════
+// 型名から分類を引く
+// ════════════════════════════════════════════════════════════════════
+const std::string& ComponentRegistry::FindCategory(const std::string& typeName) const {
+
+	//   見つからなかったときに返すもの
+	static const std::string kEmpty;
+
+	for (const Entry& entry : entries_) {
+		if (entry.typeName == typeName) {
+			return entry.category;
+		}
+	}
+
+	return kEmpty;
+}

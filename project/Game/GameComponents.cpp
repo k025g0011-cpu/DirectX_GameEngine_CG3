@@ -14,5 +14,5 @@
 // ════════════════════════════════════════════════════════════════════
 void RegisterGameComponents(ComponentRegistry& registry) {
 
-	registry.Register<Coin>("Coin");
+	registry.Register<Coin>("Coin", ComponentCategory::kScript);
 }

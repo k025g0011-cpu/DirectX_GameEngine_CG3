@@ -202,7 +202,24 @@ void GameObject::DrawInspector() {
 		}
 		ImGui::SameLine();
 
-		const bool opened = ImGui::CollapsingHeader(component->GetTypeName());
+		// ────────────────────────────────────────────────────────────
+		// 自分たちで書いたものだけ、見出しに印を付ける
+		//   エンジンの備品は数が多いので、全部に付けると逆に読みにくい
+		//   「印が付いていない＝エンジンのもの」という読み方になる
+		// ────────────────────────────────────────────────────────────
+		std::string header = component->GetTypeName();
+
+		if (context_ != nullptr && context_->componentRegistry != nullptr) {
+
+			const std::string& category =
+				context_->componentRegistry->FindCategory(header);
+
+			if (category == ComponentCategory::kScript) {
+				header += "   [" + category + "]";
+			}
+		}
+
+		const bool opened = ImGui::CollapsingHeader(header.c_str());
 
 		//   見出しを右クリックで取り外す
 		//     印を付けるだけなので、この走査の最中に呼んでも壊れない
@@ -243,7 +260,26 @@ void GameObject::DrawInspector() {
 			ImGui::TextDisabled("(レジストリが設定されていません)");
 		} else {
 
+			//   分類が変わった行だけ見出しを出す
+		//     登録順に並んでいるので、これだけでグループになる
+		//     アセットパネルが種類で区切っているのと同じ手
+			std::string previousCategory;
+			bool isFirstEntry = true;
+
 			for (const ComponentRegistry::Entry& entry : registry->GetEntries()) {
+
+				if (isFirstEntry || entry.category != previousCategory) {
+
+					//   最初の見出しの上には線を引かない
+					if (!isFirstEntry) {
+						ImGui::Separator();
+					}
+
+					ImGui::TextDisabled("%s", entry.category.c_str());
+
+					previousCategory = entry.category;
+					isFirstEntry = false;
+				}
 
 				// ────────────────────────────────────────────────
 				// すでに付いている型は、灰色にして選べなくする
@@ -259,6 +295,9 @@ void GameObject::DrawInspector() {
 					}
 				}
 
+				//   見出しの下にぶら下がって見えるよう、1段下げる
+				ImGui::Indent();
+
 				//   第3引数は「チェックを付けるか」、第4引数は「選べるか」
 				if (ImGui::MenuItem(entry.typeName.c_str(), nullptr, false, !alreadyHas)) {
 
@@ -266,6 +305,8 @@ void GameObject::DrawInspector() {
 					//     *this ＝ いまインスペクタに出ているオブジェクト
 					entry.create(*this);
 				}
+
+				ImGui::Unindent();
 			}
 		}
 

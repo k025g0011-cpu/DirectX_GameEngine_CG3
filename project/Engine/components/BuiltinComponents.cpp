@@ -30,34 +30,28 @@
 // ════════════════════════════════════════════════════════════════════
 void RegisterBuiltinComponents(ComponentRegistry& registry) {
 
-	// ───── 見た目 ─────
-	registry.Register<MeshRenderer>("MeshRenderer");
-	registry.Register<ParticleEmitter>("ParticleEmitter");
+	//   登録した順にメニューへ並ぶので、分類ごとにまとめて書く
+	registry.Register<MeshRenderer>("MeshRenderer", ComponentCategory::kRender);
+	registry.Register<ParticleEmitter>("ParticleEmitter", ComponentCategory::kRender);
 
-	// ───── 動き ─────
-	registry.Register<Rotator>("Rotator");
-	registry.Register<PlayerMover>("PlayerMover");
-	registry.Register<GravityBody>("GravityBody");
-	registry.Register<Respawn>("Respawn");
+	registry.Register<Rotator>("Rotator", ComponentCategory::kMotion);
+	registry.Register<PlayerMover>("PlayerMover", ComponentCategory::kMotion);
+	registry.Register<GravityBody>("GravityBody", ComponentCategory::kMotion);
+	registry.Register<Respawn>("Respawn", ComponentCategory::kMotion);
 
-	// ───── カメラ ─────
-	registry.Register<CameraComponent>("Camera");
-	registry.Register<CameraFollow>("CameraFollow");
+	registry.Register<CameraComponent>("Camera", ComponentCategory::kCamera);
+	registry.Register<CameraFollow>("CameraFollow", ComponentCategory::kCamera);
 
-	// ───── 当たり判定 ─────
-	registry.Register<BoxCollider>("BoxCollider");
-	registry.Register<CollisionProbe>("CollisionProbe");
-	registry.Register<TriggerEvent>("TriggerEvent");
+	registry.Register<BoxCollider>("BoxCollider", ComponentCategory::kCollision);
+	registry.Register<CollisionProbe>("CollisionProbe", ComponentCategory::kCollision);
+	registry.Register<TriggerEvent>("TriggerEvent", ComponentCategory::kCollision);
 
-	// ───── 寿命と生成 ─────
-	registry.Register<Lifetime>("Lifetime");
-	registry.Register<Spawner>("Spawner");
+	registry.Register<Lifetime>("Lifetime", ComponentCategory::kLifetime);
+	registry.Register<Spawner>("Spawner", ComponentCategory::kLifetime);
 
-	// ───── ライト ─────
-	registry.Register<DirectionalLightComponent>("DirectionalLight");
-	registry.Register<PointLightComponent>("PointLight");
-	registry.Register<SpotLightComponent>("SpotLight");
+	registry.Register<DirectionalLightComponent>("DirectionalLight", ComponentCategory::kLight);
+	registry.Register<PointLightComponent>("PointLight", ComponentCategory::kLight);
+	registry.Register<SpotLightComponent>("SpotLight", ComponentCategory::kLight);
 
-	// ───── デバッグ ─────
-	registry.Register<LifecycleProbe>("LifecycleProbe");
+	registry.Register<LifecycleProbe>("LifecycleProbe", ComponentCategory::kDebug);
 }
