@@ -4,6 +4,8 @@
 #include "GameObject.h"
 #include "GameTime.h"
 
+#include "externals/nlohmann/json.hpp"
+
 #ifdef USE_IMGUI
 #include "externals/imgui/imgui.h"
 #endif
@@ -55,4 +57,19 @@ void Lifetime::DrawInspector() {
 	}
 
 #endif
+}
+
+// ════════════════════════════════════════════════════════════════════
+// 保存と復元
+//   残り時間は書かない。読み戻したら最初から数え直すのが自然
+//   Restart を通すので、duration_ と remaining_ がずれることがない
+// ════════════════════════════════════════════════════════════════════
+void Lifetime::Serialize(Json& out) const {
+
+	out["duration"] = duration_;
+}
+
+void Lifetime::Deserialize(const Json& in) {
+
+	Restart(in.value("duration", duration_));
 }

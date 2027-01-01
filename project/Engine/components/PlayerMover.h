@@ -15,6 +15,8 @@ class PlayerMover : public Component {
 public:
 	void Update() override;
 	void DrawInspector() override;
+	void Serialize(Json& out) const override;
+	void Deserialize(const Json& in) override;
 	const char* GetTypeName() const override { return "PlayerMover"; }
 
 	float GetWalkSpeed() const { return walkSpeed_; }

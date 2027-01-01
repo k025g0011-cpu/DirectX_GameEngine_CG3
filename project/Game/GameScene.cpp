@@ -39,25 +39,29 @@
 namespace {
 
 	// 終わってから結果画面へ移るまでの秒数
-	//   すぐ切り替えると、何が起きたか分からないまま画面が変わる
+		//   すぐ切り替えると、何が起きたか分からないまま画面が変わる
 	constexpr float kEndWaitTime = 1.6f;
+
+	// ステージのファイル
+	//   無ければコードで組むので、初回起動でも必ず遊べる
+	constexpr const char* kStageFilePath = "Scenes/stage1.json";
 
 }   // namespace
 
 // ════════════════════════════════════════════════════════════════════
 // 初期化
-//   このシーンに何を出すかを決める場所
+//   ここに残るのは「コードにしか書けないこと」だけ
+//     ・手続きで作るモデルの登録
+//     ・イベントの聞き役
+//   置くものの中身は、ファイルに出した
 // ════════════════════════════════════════════════════════════════════
 void GameScene::OnInitialize() {
 
-	//   先に聞き役を並べておく
-	//     登録より前に知らせが飛ぶことは無いが、
-	//     「何に反応するシーンか」が冒頭で分かるほうが読みやすい
-	SubscribeEvents();
-
 	// ════════════════════════════════════════
 	// モデルを用意する
-	//   ModelManager が所有するので、ここはポインタを借りるだけ
+	//   読み込みより「前」でなければならない
+	//     シーンファイルは "Box" という名前で参照するので、
+	//     その名前で登録されていないと見つからない
 	// ════════════════════════════════════════
 	sphereModel_ = context_.modelManager->Create("Sphere16",
 		PrimitiveModel::CreateSphere(16, "resources/uvChecker.png"));
@@ -65,6 +69,28 @@ void GameScene::OnInitialize() {
 	boxModel_ = context_.modelManager->Create("Box",
 		PrimitiveModel::CreateBox(1.0f, "resources/uvChecker.png"));
 
+	SubscribeEvents();
+
+	// ════════════════════════════════════════
+	// ステージ
+	//   ファイルがあればそれを読む。無ければコードで組む
+	//     clone した直後でも必ず遊べる状態にしておく
+	// ════════════════════════════════════════
+	if (!LoadFromFile(kStageFilePath)) {
+		BuildStage();
+	}
+
+	//   どれがプレイヤーでどれがカメラかは、置いたあとに探す
+	CollectSceneObjects();
+}
+
+// ════════════════════════════════════════════════════════════════════
+// 初期化
+//   このシーンに何を出すかを決める場所
+// ════════════════════════════════════════════════════════════════════
+void GameScene::BuildStage() {
+
+	
 	// ════════════════════════════════════════
 	// ステージ
 	//   +Z 方向へ進んでいくコース
@@ -126,9 +152,6 @@ void GameScene::OnInitialize() {
 
 	respawn->SetEventName("PlayerFell");
 
-	//   あとで使うので覚えておく
-	player_ = player;
-
 	// ════════════════════════════════════════
 	// カメラ
 	//   プレイヤーを追いかける
@@ -142,8 +165,6 @@ void GameScene::OnInitialize() {
 	CameraFollow* follow = camera->AddComponent<CameraFollow>();
 	follow->SetTargetId(player->GetId());
 
-	//   リスポーンのときに瞬間移動させるので覚えておく
-	cameraFollow_ = follow;
 
 	camera->AddComponent<CameraComponent>();
 
@@ -210,8 +231,6 @@ GameObject* GameScene::CreateCoin(const Vector3& position) {
 	//   名前は既定の "CoinCollected" のままで足りるので、設定は不要
 	coin->AddComponent<Coin>();
 
-	++coinsTotal_;
-
 	return coin;
 }
 
@@ -269,6 +288,40 @@ void GameScene::SubscribeEvents() {
 	events.Subscribe("PlayerFell", [this](const GameEvent&) {
 		OnPlayerFell();
 		});
+}
+
+// ════════════════════════════════════════════════════════════════════
+// 置かれているものの中から、よく使うものを探し出す
+//   ファイルから読んだ場合、コード側はどれが何か知らない
+//   コードで組んだ場合も同じ道を通るので、処理が1本で済む
+//
+//   見分け方が2通りあるのは、性質が違うため
+//     プレイヤーとカメラ … 1個しかない特別なもの → 名前で探す
+//     コイン             … 何個でもある → 付いているコンポーネントで数える
+// ════════════════════════════════════════════════════════════════════
+void GameScene::CollectSceneObjects() {
+
+	// ───── プレイヤー ─────
+	player_ = FindByName("Player");
+
+	// ───── 追従カメラ ─────
+	//   カメラのオブジェクトがあっても、追従が付いていないことはある
+	GameObject* camera = FindByName("MainCamera");
+
+	cameraFollow_ = (camera != nullptr)
+		? camera->GetComponent<CameraFollow>()
+		: nullptr;
+
+	// ───── コインの数 ─────
+	//   ファイルで増やされても、コードを触らずに合うようにする
+	coinsTotal_ = 0;
+
+	for (const std::unique_ptr<GameObject>& gameObject : gameObjects_) {
+
+		if (gameObject->GetComponent<Coin>() != nullptr) {
+			++coinsTotal_;
+		}
+	}
 }
 
 

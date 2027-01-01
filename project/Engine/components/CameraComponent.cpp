@@ -8,6 +8,8 @@
 #include "PrimitiveDrawer.h"
 #include "WinApp.h"
 
+#include "externals/nlohmann/json.hpp"
+
 #ifdef USE_IMGUI
 #include "externals/imgui/imgui.h"
 #endif
@@ -104,7 +106,7 @@ void CameraComponent::DrawGizmos(PrimitiveDrawer& drawer) const {
 	const float tangent = std::tan(fovY_ * 0.5f);
 
 	//   4隅の符号。左上 → 右上 → 右下 → 左下 の順に回る
-	constexpr std::array<Vector2, 4> kСornerSigns{ {
+	constexpr std::array<Vector2, 4> kCornerSigns{ {
 		{ -1.0f,  1.0f },{ 1.0f,  1.0f },{ 1.0f, -1.0f },{ -1.0f, -1.0f },
 	} };
 
@@ -114,17 +116,17 @@ void CameraComponent::DrawGizmos(PrimitiveDrawer& drawer) const {
 	const float nearHalfHeight = tangent * nearClip_;
 	const float farHalfHeight = tangent * farClip_;
 
-	for (size_t i = 0; i < kСornerSigns.size(); ++i) {
+	for (size_t i = 0; i < kCornerSigns.size(); ++i) {
 
 		//   カメラから見た位置を作ってから、ワールドへ運ぶ
 		nearCorners[i] = TransformPoint({
-			kСornerSigns[i].x * nearHalfHeight * aspectRatio,
-			kСornerSigns[i].y * nearHalfHeight,
+			kCornerSigns[i].x * nearHalfHeight * aspectRatio,
+			kCornerSigns[i].y * nearHalfHeight,
 			nearClip_ }, world);
 
 		farCorners[i] = TransformPoint({
-			kСornerSigns[i].x * farHalfHeight * aspectRatio,
-			kСornerSigns[i].y * farHalfHeight,
+			kCornerSigns[i].x * farHalfHeight * aspectRatio,
+			kCornerSigns[i].y * farHalfHeight,
 			farClip_ }, world);
 	}
 
@@ -166,4 +168,22 @@ void CameraComponent::DrawInspector() {
 		worldPosition_.x, worldPosition_.y, worldPosition_.z);
 
 #endif
+}
+
+// ════════════════════════════════════════════════════════════════════
+// 保存と復元
+//   行列は書かない。Transform と画角から毎フレーム作り直されるため
+// ════════════════════════════════════════════════════════════════════
+void CameraComponent::Serialize(Json& out) const {
+
+	out["fovY"] = fovY_;
+	out["nearClip"] = nearClip_;
+	out["farClip"] = farClip_;
+}
+
+void CameraComponent::Deserialize(const Json& in) {
+
+	fovY_ = in.value("fovY", fovY_);
+	nearClip_ = in.value("nearClip", nearClip_);
+	farClip_ = in.value("farClip", farClip_);
 }

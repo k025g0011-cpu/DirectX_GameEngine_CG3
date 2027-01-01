@@ -23,7 +23,7 @@ namespace {
 
 	// シーンの保存先
 	//   いまは1つだけ。複数扱えるようにするのは、必要になってから
-	constexpr const char* kScenePath = "Scenes/scene.json";
+	constexpr const char* kScenePath = "Scenes/stage1.json";
 
 	// ────────────────────────────────────────────────────────────────
 	// 基準グリッド（Blender の床グリッド相当）

@@ -70,13 +70,7 @@ void MeshRenderer::SetModelByKey(const std::string& key) {
 		return;
 	}
 
-	ModelManager* modelManager = GetContext().modelManager;
-
-	Model* model = modelManager->Find(key);
-
-	if (model == nullptr) {
-		model = modelManager->Load(key);
-	}
+	Model* model = GetContext().modelManager->FindOrLoad(key);
 
 	//   見つからなければ今のモデルを保つ（画面から消えない方が親切）
 	if (model == nullptr) {

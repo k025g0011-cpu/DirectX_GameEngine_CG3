@@ -12,6 +12,8 @@
 class LightComponent : public Component {
 public:
 	void DrawInspector() override;
+	void Serialize(Json& out) const override;
+	void Deserialize(const Json& in) override;
 
 	const Vector4& GetColor() const { return color_; }
 	float GetIntensity() const { return intensity_; }
@@ -49,6 +51,8 @@ public:
 	const char* GetTypeName() const override { return "PointLight"; }
 	void DrawInspector() override;
 	void DrawGizmos(PrimitiveDrawer& drawer) const override;
+	void Serialize(Json& out) const override;
+	void Deserialize(const Json& in) override;
 
 	PointLight MakeGpuData() const;
 
@@ -67,6 +71,8 @@ public:
 	const char* GetTypeName() const override { return "SpotLight"; }
 	void DrawInspector() override;
 	void DrawGizmos(PrimitiveDrawer& drawer) const override;
+	void Serialize(Json& out) const override;
+	void Deserialize(const Json& in) override;
 
 	SpotLight MakeGpuData() const;
 

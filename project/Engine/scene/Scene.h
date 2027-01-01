@@ -182,6 +182,12 @@ protected:
 	///   パイプラインの設定は派生が済ませてから呼ぶ
 	void DrawObjects(const CameraData& camera);
 
+	/// <summary>ファイルからシーンを読み込む（いまの中身は全部消える）</summary>
+	///   OnInitialize から呼ぶのは安全（まだ誰も走査していない）
+	///   実行中に呼ぶと走査の最中に全部消えるので、そのときは RequestLoad を使う
+	/// <returns>読めたら true。ファイルが無ければ false（何も起きない）</returns>
+	bool LoadFromFile(const std::string& filePath);
+
 	// ────────────────────────────────────────────────────────────────
 	// 派生からも触る持ち物
 	// ────────────────────────────────────────────────────────────────
@@ -249,11 +255,6 @@ private:
 	/// <summary>その組が一覧に入っているか</summary>
 	///   メンバ変数を使わないので static にしてある
 	static bool HasPair(const std::vector<CollisionPair>& pairs, const CollisionPair& pair);
-
-	/// <summary>ファイルからシーンを読み込む（いまの中身は全部消える）</summary>
-	///   private なのは、好きな時に呼ばれると走査中に壊れるため
-	///   外からは RequestLoad() で予約してもらう
-	bool LoadFromFile(const std::string& filePath);
 
 	// ────────────────────────────────────────────────────────────────
 	// 次に配る ID

@@ -4,7 +4,10 @@
 #include <cmath>
 
 #include "GameObject.h"
+#include "JsonUtility.h"
 #include "PrimitiveDrawer.h"
+
+#include "externals/nlohmann/json.hpp"
 
 #ifdef USE_IMGUI
 #include "externals/imgui/imgui.h"
@@ -33,6 +36,23 @@ void LightComponent::DrawInspector() {
 	ImGui::DragFloat("強さ", &intensity_, 0.01f, 0.0f, 20.0f);
 #endif
 }
+
+// ════════════════════════════════════════════════════════════════════
+// 保存と復元（共通部分）
+//   位置と向きは Transform が持つので、ここには出てこない
+// ════════════════════════════════════════════════════════════════════
+void LightComponent::Serialize(Json& out) const {
+
+	JsonUtility::Write(out, "color", color_);
+	out["intensity"] = intensity_;
+}
+
+void LightComponent::Deserialize(const Json& in) {
+
+	color_ = JsonUtility::Read(in, "color", color_);
+	intensity_ = in.value("intensity", intensity_);
+}
+
 
 // ════════════════════════════════════════════════════════════════════
 // DirectionalLightComponent
@@ -117,6 +137,27 @@ void PointLightComponent::DrawGizmos(PrimitiveDrawer& drawer) const {
 }
 
 // ════════════════════════════════════════════════════════════════════
+// 保存と復元
+//   基底を先に呼ぶ。DrawInspector とまったく同じ形
+// ════════════════════════════════════════════════════════════════════
+void PointLightComponent::Serialize(Json& out) const {
+
+	LightComponent::Serialize(out);
+
+	out["radius"] = radius_;
+	out["decay"] = decay_;
+}
+
+void PointLightComponent::Deserialize(const Json& in) {
+
+	LightComponent::Deserialize(in);
+
+	radius_ = in.value("radius", radius_);
+	decay_ = in.value("decay", decay_);
+}
+
+
+// ════════════════════════════════════════════════════════════════════
 // SpotLightComponent
 // ════════════════════════════════════════════════════════════════════
 void SpotLightComponent::SetAngle(float degrees) {
@@ -192,4 +233,32 @@ void SpotLightComponent::DrawGizmos(PrimitiveDrawer& drawer) const {
 		}
 		prev = point;
 	}
+}
+
+// ════════════════════════════════════════════════════════════════════
+// 保存と復元
+//   読み戻すときはセッターを通す
+//     「減衰開始 <= 角度」という関係を守るのはセッターの仕事
+//     直接代入すると、壊れたファイルから壊れた状態を作ってしまう
+//   角度を先に入れる。順番を逆にすると、減衰開始が古い角度で切られる
+// ════════════════════════════════════════════════════════════════════
+void SpotLightComponent::Serialize(Json& out) const {
+
+	LightComponent::Serialize(out);
+
+	out["distance"] = distance_;
+	out["decay"] = decay_;
+	out["angleDeg"] = angleDeg_;
+	out["falloffStartDeg"] = falloffStartDeg_;
+}
+
+void SpotLightComponent::Deserialize(const Json& in) {
+
+	LightComponent::Deserialize(in);
+
+	distance_ = in.value("distance", distance_);
+	decay_ = in.value("decay", decay_);
+
+	SetAngle(in.value("angleDeg", angleDeg_));
+	SetFalloffStart(in.value("falloffStartDeg", falloffStartDeg_));
 }

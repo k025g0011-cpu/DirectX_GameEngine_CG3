@@ -57,6 +57,16 @@ private:
 	///   シーンが消えれば掲示板ごと消えるので、解除漏れが起きない
 	void SubscribeEvents();
 
+	/// <summary>ステージをコードで組む</summary>
+	///   シーンファイルが無いときの道
+	///   ここを実行して保存すれば、ファイルを作り直せる
+	void BuildStage();
+
+	/// <summary>置かれているものの中から、よく使うものを探し出す</summary>
+	///   ファイルから読んだ場合、コード側はどれが何か知らない
+	///   名前と付いているコンポーネントで見分ける
+	void CollectSceneObjects();
+
 	/// <summary>プレイヤーが落ちたとき</summary>
 	///   Respawn に預ける処理の中身。ラムダに直接書くと長くなるので関数にする
 	void OnPlayerFell();

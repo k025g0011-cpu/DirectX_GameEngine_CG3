@@ -8,6 +8,8 @@
 #include "GravityBody.h"
 #include "InputActions.h"
 
+#include "externals/nlohmann/json.hpp"
+
 #ifdef USE_IMGUI
 #include "externals/imgui/imgui.h"
 #endif
@@ -134,4 +136,30 @@ void PlayerMover::DrawInspector() {
 	ImGui::TextDisabled("いまの入力 : %+.2f, %+.2f", input.x, input.y);
 
 #endif
+}
+
+// ════════════════════════════════════════════════════════════════════
+// 保存と復元
+//   jumpBufferTimer_ は書かない。押した記憶の残り時間なので
+// ════════════════════════════════════════════════════════════════════
+void PlayerMover::Serialize(Json& out) const {
+
+	out["walkSpeed"] = walkSpeed_;
+	out["dashSpeed"] = dashSpeed_;
+	out["faceMoveDirection"] = faceMoveDirection_;
+
+	out["jumpSpeed"] = jumpSpeed_;
+	out["coyoteTime"] = coyoteTime_;
+	out["jumpBufferTime"] = jumpBufferTime_;
+}
+
+void PlayerMover::Deserialize(const Json& in) {
+
+	walkSpeed_ = in.value("walkSpeed", walkSpeed_);
+	dashSpeed_ = in.value("dashSpeed", dashSpeed_);
+	faceMoveDirection_ = in.value("faceMoveDirection", faceMoveDirection_);
+
+	jumpSpeed_ = in.value("jumpSpeed", jumpSpeed_);
+	coyoteTime_ = in.value("coyoteTime", coyoteTime_);
+	jumpBufferTime_ = in.value("jumpBufferTime", jumpBufferTime_);
 }

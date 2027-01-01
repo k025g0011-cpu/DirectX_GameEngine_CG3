@@ -7,9 +7,12 @@
 #include "GameTime.h"
 #include "Lifetime.h"
 #include "MeshRenderer.h"
+#include "ModelManager.h"
 #include "PrimitiveDrawer.h"
 #include "Scene.h"
 #include "InspectorWidgets.h"
+
+#include "externals/nlohmann/json.hpp"
 
 #ifdef USE_IMGUI
 #include "externals/imgui/imgui.h"
@@ -30,6 +33,18 @@ namespace {
 
 
 }   // namespace
+
+// ════════════════════════════════════════════════════════════════════
+// 初期化
+//   コンストラクタで Model を直接渡された場合、キーがまだ空
+//   ここは owner_ が入ったあとなので、ModelManager に逆引きできる
+// ════════════════════════════════════════════════════════════════════
+void Spawner::Initialize() {
+
+	if (model_ != nullptr && modelKey_.empty()) {
+		modelKey_ = GetContext().modelManager->FindKey(model_);
+	}
+}
 
 // ════════════════════════════════════════════════════════════════════
 // 更新
@@ -147,7 +162,7 @@ void Spawner::DrawInspector() {
 #ifdef USE_IMGUI
 
 	//   MeshRenderer と同じ枠。アセットパネルからモデルを落とせる
-	DrawModelSlot(GetContext(), model_, modelPath_);
+	DrawModelSlot(GetContext(), model_, modelKey_);
 	ImGui::Separator();
 
 	ImGui::Text("作った数 : %u", spawnCount_);
@@ -165,4 +180,32 @@ void Spawner::DrawInspector() {
 	}
 
 #endif
+}
+
+// ════════════════════════════════════════════════════════════════════
+// 保存と復元
+//   timer_ と spawnCount_ は書かない。どちらも動いた結果の値
+// ════════════════════════════════════════════════════════════════════
+void Spawner::Serialize(Json& out) const {
+
+	out["model"] = modelKey_;
+	out["interval"] = interval_;
+	out["spawnLifetime"] = spawnLifetime_;
+	out["radius"] = radius_;
+	out["spawnScale"] = spawnScale_;
+}
+
+void Spawner::Deserialize(const Json& in) {
+
+	const std::string key = in.value("model", modelKey_);
+
+	if (Model* model = GetContext().modelManager->FindOrLoad(key)) {
+		model_ = model;
+		modelKey_ = key;
+	}
+
+	interval_ = in.value("interval", interval_);
+	spawnLifetime_ = in.value("spawnLifetime", spawnLifetime_);
+	radius_ = in.value("radius", radius_);
+	spawnScale_ = in.value("spawnScale", spawnScale_);
 }

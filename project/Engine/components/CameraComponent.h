@@ -23,6 +23,8 @@ public:
 	void LateUpdate() override;
 	void DrawInspector() override;
 	void DrawGizmos(PrimitiveDrawer& drawer) const override;
+	void Serialize(Json& out) const override;
+	void Deserialize(const Json& in) override;
 	const char* GetTypeName() const override { return "Camera"; }
 
 	// ────────────────────────────────────────────────────────────────

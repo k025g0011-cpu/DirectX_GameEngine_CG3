@@ -118,3 +118,20 @@ const std::string& ModelManager::FindKey(const Model* model) const {
 
 	return kEmpty;
 }
+
+// ════════════════════════════════════════════════════════════════════
+// 登録済みを探し、無ければ読む
+//   MeshRenderer も Spawner も、復元のときはこれを通る
+// ════════════════════════════════════════════════════════════════════
+Model* ModelManager::FindOrLoad(const std::string& key) {
+
+	if (key.empty()) {
+		return nullptr;
+	}
+
+	if (Model* found = Find(key)) {
+		return found;
+	}
+
+	return Load(key);
+}

@@ -23,9 +23,12 @@ public:
 		: model_(model), interval_(interval) {}
 
 	// ───── Component の実装 ─────
+	void Initialize() override;
 	void Update() override;
 	void DrawInspector() override;
 	void DrawGizmos(PrimitiveDrawer& drawer) const override;
+	void Serialize(Json& out) const override;
+	void Deserialize(const Json& in) override;
 	const char* GetTypeName() const override { return "Spawner"; }
 
 private:
@@ -35,8 +38,9 @@ private:
 	// 生成物に持たせるモデル（所有していない）
 	Model* model_ = nullptr;
 
-	// インスペクタに出す表示用のパス。コードで設定された場合は空のまま
-	std::string modelPath_;
+	// いまのモデルが ModelManager に登録されているキー
+	//   MeshRenderer と同じ扱い。Model* は保存できないのでこちらを持つ
+	std::string modelKey_;
 
 	float interval_ = 1.0f;        // 何秒ごとに作るか
 	float timer_ = 0.0f;           // 前回作ってからの経過

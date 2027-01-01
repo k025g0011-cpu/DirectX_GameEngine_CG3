@@ -1,0 +1,1178 @@
+{
+    "objects": [
+        {
+            "components": [
+                {
+                    "isEnabled": true,
+                    "meshIndices": [],
+                    "model": "Box",
+                    "type": "MeshRenderer"
+                },
+                {
+                    "center": [
+                        0.0,
+                        0.0,
+                        0.0
+                    ],
+                    "collisionMask": [
+                        "Default",
+                        "Player",
+                        "Enemy",
+                        "PlayerBullet",
+                        "EnemyBullet",
+                        "Wall",
+                        "Pickup",
+                        "Trigger"
+                    ],
+                    "isEnabled": true,
+                    "isStatic": true,
+                    "isTrigger": false,
+                    "layer": "Wall",
+                    "size": [
+                        1.0,
+                        1.0,
+                        1.0
+                    ],
+                    "type": "BoxCollider"
+                }
+            ],
+            "id": 1,
+            "isActive": true,
+            "name": "Start",
+            "parentId": 0,
+            "rotate": [
+                0.0,
+                0.0,
+                0.0,
+                1.0
+            ],
+            "scale": [
+                8.0,
+                1.0,
+                8.0
+            ],
+            "tag": "",
+            "translate": [
+                0.0,
+                0.0,
+                0.0
+            ]
+        },
+        {
+            "components": [
+                {
+                    "isEnabled": true,
+                    "meshIndices": [],
+                    "model": "Box",
+                    "type": "MeshRenderer"
+                },
+                {
+                    "center": [
+                        0.0,
+                        0.0,
+                        0.0
+                    ],
+                    "collisionMask": [
+                        "Default",
+                        "Player",
+                        "Enemy",
+                        "PlayerBullet",
+                        "EnemyBullet",
+                        "Wall",
+                        "Pickup",
+                        "Trigger"
+                    ],
+                    "isEnabled": true,
+                    "isStatic": true,
+                    "isTrigger": false,
+                    "layer": "Wall",
+                    "size": [
+                        1.0,
+                        1.0,
+                        1.0
+                    ],
+                    "type": "BoxCollider"
+                }
+            ],
+            "id": 2,
+            "isActive": true,
+            "name": "Step1",
+            "parentId": 0,
+            "rotate": [
+                0.0,
+                0.0,
+                0.0,
+                1.0
+            ],
+            "scale": [
+                4.0,
+                1.0,
+                4.0
+            ],
+            "tag": "",
+            "translate": [
+                0.0,
+                1.0,
+                10.0
+            ]
+        },
+        {
+            "components": [
+                {
+                    "isEnabled": true,
+                    "meshIndices": [],
+                    "model": "Box",
+                    "type": "MeshRenderer"
+                },
+                {
+                    "center": [
+                        0.0,
+                        0.0,
+                        0.0
+                    ],
+                    "collisionMask": [
+                        "Default",
+                        "Player",
+                        "Enemy",
+                        "PlayerBullet",
+                        "EnemyBullet",
+                        "Wall",
+                        "Pickup",
+                        "Trigger"
+                    ],
+                    "isEnabled": true,
+                    "isStatic": true,
+                    "isTrigger": false,
+                    "layer": "Wall",
+                    "size": [
+                        1.0,
+                        1.0,
+                        1.0
+                    ],
+                    "type": "BoxCollider"
+                }
+            ],
+            "id": 3,
+            "isActive": true,
+            "name": "Step2",
+            "parentId": 0,
+            "rotate": [
+                0.0,
+                0.0,
+                0.0,
+                1.0
+            ],
+            "scale": [
+                4.0,
+                1.0,
+                4.0
+            ],
+            "tag": "",
+            "translate": [
+                4.0,
+                2.0,
+                16.0
+            ]
+        },
+        {
+            "components": [
+                {
+                    "isEnabled": true,
+                    "meshIndices": [],
+                    "model": "Box",
+                    "type": "MeshRenderer"
+                },
+                {
+                    "center": [
+                        0.0,
+                        0.0,
+                        0.0
+                    ],
+                    "collisionMask": [
+                        "Default",
+                        "Player",
+                        "Enemy",
+                        "PlayerBullet",
+                        "EnemyBullet",
+                        "Wall",
+                        "Pickup",
+                        "Trigger"
+                    ],
+                    "isEnabled": true,
+                    "isStatic": true,
+                    "isTrigger": false,
+                    "layer": "Wall",
+                    "size": [
+                        1.0,
+                        1.0,
+                        1.0
+                    ],
+                    "type": "BoxCollider"
+                }
+            ],
+            "id": 4,
+            "isActive": true,
+            "name": "Step3",
+            "parentId": 0,
+            "rotate": [
+                0.0,
+                0.0,
+                0.0,
+                1.0
+            ],
+            "scale": [
+                4.0,
+                1.0,
+                4.0
+            ],
+            "tag": "",
+            "translate": [
+                -2.0,
+                3.0,
+                22.0
+            ]
+        },
+        {
+            "components": [
+                {
+                    "isEnabled": true,
+                    "meshIndices": [],
+                    "model": "Box",
+                    "type": "MeshRenderer"
+                },
+                {
+                    "center": [
+                        0.0,
+                        0.0,
+                        0.0
+                    ],
+                    "collisionMask": [
+                        "Default",
+                        "Player",
+                        "Enemy",
+                        "PlayerBullet",
+                        "EnemyBullet",
+                        "Wall",
+                        "Pickup",
+                        "Trigger"
+                    ],
+                    "isEnabled": true,
+                    "isStatic": true,
+                    "isTrigger": false,
+                    "layer": "Wall",
+                    "size": [
+                        1.0,
+                        1.0,
+                        1.0
+                    ],
+                    "type": "BoxCollider"
+                }
+            ],
+            "id": 5,
+            "isActive": true,
+            "name": "GoalFloor",
+            "parentId": 0,
+            "rotate": [
+                0.0,
+                0.0,
+                0.0,
+                1.0
+            ],
+            "scale": [
+                6.0,
+                1.0,
+                6.0
+            ],
+            "tag": "",
+            "translate": [
+                0.0,
+                4.0,
+                30.0
+            ]
+        },
+        {
+            "components": [
+                {
+                    "isEnabled": true,
+                    "meshIndices": [],
+                    "model": "Box",
+                    "type": "MeshRenderer"
+                },
+                {
+                    "center": [
+                        0.0,
+                        0.0,
+                        0.0
+                    ],
+                    "collisionMask": [
+                        "Default",
+                        "Player",
+                        "Enemy",
+                        "PlayerBullet",
+                        "EnemyBullet",
+                        "Wall",
+                        "Pickup",
+                        "Trigger"
+                    ],
+                    "isEnabled": true,
+                    "isStatic": true,
+                    "isTrigger": false,
+                    "layer": "Wall",
+                    "size": [
+                        1.0,
+                        1.0,
+                        1.0
+                    ],
+                    "type": "BoxCollider"
+                }
+            ],
+            "id": 6,
+            "isActive": true,
+            "name": "Wall",
+            "parentId": 0,
+            "rotate": [
+                0.0,
+                0.0,
+                0.0,
+                1.0
+            ],
+            "scale": [
+                1.0,
+                3.0,
+                8.0
+            ],
+            "tag": "",
+            "translate": [
+                5.0,
+                2.0,
+                2.0
+            ]
+        },
+        {
+            "components": [
+                {
+                    "isEnabled": true,
+                    "meshIndices": [],
+                    "model": "Sphere16",
+                    "type": "MeshRenderer"
+                },
+                {
+                    "isEnabled": true,
+                    "rotationSpeed": [
+                        0.0,
+                        3.0,
+                        0.0
+                    ],
+                    "type": "Rotator",
+                    "useLocalAxis": true
+                },
+                {
+                    "center": [
+                        0.0,
+                        0.0,
+                        0.0
+                    ],
+                    "collisionMask": [
+                        "Player"
+                    ],
+                    "isEnabled": true,
+                    "isStatic": true,
+                    "isTrigger": true,
+                    "layer": "Pickup",
+                    "size": [
+                        1.0,
+                        1.0,
+                        1.0
+                    ],
+                    "type": "BoxCollider"
+                },
+                {
+                    "eventName": "CoinCollected",
+                    "isEnabled": true,
+                    "type": "Coin",
+                    "value": 100
+                }
+            ],
+            "id": 7,
+            "isActive": true,
+            "name": "Coin",
+            "parentId": 0,
+            "rotate": [
+                0.0,
+                0.05855515971779823,
+                0.0,
+                0.9982842206954956
+            ],
+            "scale": [
+                0.6000000238418579,
+                0.6000000238418579,
+                0.6000000238418579
+            ],
+            "tag": "",
+            "translate": [
+                0.0,
+                1.2000000476837158,
+                3.0
+            ]
+        },
+        {
+            "components": [
+                {
+                    "isEnabled": true,
+                    "meshIndices": [],
+                    "model": "Sphere16",
+                    "type": "MeshRenderer"
+                },
+                {
+                    "isEnabled": true,
+                    "rotationSpeed": [
+                        0.0,
+                        3.0,
+                        0.0
+                    ],
+                    "type": "Rotator",
+                    "useLocalAxis": true
+                },
+                {
+                    "center": [
+                        0.0,
+                        0.0,
+                        0.0
+                    ],
+                    "collisionMask": [
+                        "Player"
+                    ],
+                    "isEnabled": true,
+                    "isStatic": true,
+                    "isTrigger": true,
+                    "layer": "Pickup",
+                    "size": [
+                        1.0,
+                        1.0,
+                        1.0
+                    ],
+                    "type": "BoxCollider"
+                },
+                {
+                    "eventName": "CoinCollected",
+                    "isEnabled": true,
+                    "type": "Coin",
+                    "value": 100
+                }
+            ],
+            "id": 8,
+            "isActive": true,
+            "name": "Coin",
+            "parentId": 0,
+            "rotate": [
+                0.0,
+                0.05855515971779823,
+                0.0,
+                0.9982842206954956
+            ],
+            "scale": [
+                0.6000000238418579,
+                0.6000000238418579,
+                0.6000000238418579
+            ],
+            "tag": "",
+            "translate": [
+                0.0,
+                2.0,
+                6.5
+            ]
+        },
+        {
+            "components": [
+                {
+                    "isEnabled": true,
+                    "meshIndices": [],
+                    "model": "Sphere16",
+                    "type": "MeshRenderer"
+                },
+                {
+                    "isEnabled": true,
+                    "rotationSpeed": [
+                        0.0,
+                        3.0,
+                        0.0
+                    ],
+                    "type": "Rotator",
+                    "useLocalAxis": true
+                },
+                {
+                    "center": [
+                        0.0,
+                        0.0,
+                        0.0
+                    ],
+                    "collisionMask": [
+                        "Player"
+                    ],
+                    "isEnabled": true,
+                    "isStatic": true,
+                    "isTrigger": true,
+                    "layer": "Pickup",
+                    "size": [
+                        1.0,
+                        1.0,
+                        1.0
+                    ],
+                    "type": "BoxCollider"
+                },
+                {
+                    "eventName": "CoinCollected",
+                    "isEnabled": true,
+                    "type": "Coin",
+                    "value": 100
+                }
+            ],
+            "id": 9,
+            "isActive": true,
+            "name": "Coin",
+            "parentId": 0,
+            "rotate": [
+                0.0,
+                0.05855515971779823,
+                0.0,
+                0.9982842206954956
+            ],
+            "scale": [
+                0.6000000238418579,
+                0.6000000238418579,
+                0.6000000238418579
+            ],
+            "tag": "",
+            "translate": [
+                0.0,
+                2.200000047683716,
+                10.0
+            ]
+        },
+        {
+            "components": [
+                {
+                    "isEnabled": true,
+                    "meshIndices": [],
+                    "model": "Sphere16",
+                    "type": "MeshRenderer"
+                },
+                {
+                    "isEnabled": true,
+                    "rotationSpeed": [
+                        0.0,
+                        3.0,
+                        0.0
+                    ],
+                    "type": "Rotator",
+                    "useLocalAxis": true
+                },
+                {
+                    "center": [
+                        0.0,
+                        0.0,
+                        0.0
+                    ],
+                    "collisionMask": [
+                        "Player"
+                    ],
+                    "isEnabled": true,
+                    "isStatic": true,
+                    "isTrigger": true,
+                    "layer": "Pickup",
+                    "size": [
+                        1.0,
+                        1.0,
+                        1.0
+                    ],
+                    "type": "BoxCollider"
+                },
+                {
+                    "eventName": "CoinCollected",
+                    "isEnabled": true,
+                    "type": "Coin",
+                    "value": 100
+                }
+            ],
+            "id": 10,
+            "isActive": true,
+            "name": "Coin",
+            "parentId": 0,
+            "rotate": [
+                0.0,
+                0.05855515971779823,
+                0.0,
+                0.9982842206954956
+            ],
+            "scale": [
+                0.6000000238418579,
+                0.6000000238418579,
+                0.6000000238418579
+            ],
+            "tag": "",
+            "translate": [
+                2.0,
+                3.0,
+                13.0
+            ]
+        },
+        {
+            "components": [
+                {
+                    "isEnabled": true,
+                    "meshIndices": [],
+                    "model": "Sphere16",
+                    "type": "MeshRenderer"
+                },
+                {
+                    "isEnabled": true,
+                    "rotationSpeed": [
+                        0.0,
+                        3.0,
+                        0.0
+                    ],
+                    "type": "Rotator",
+                    "useLocalAxis": true
+                },
+                {
+                    "center": [
+                        0.0,
+                        0.0,
+                        0.0
+                    ],
+                    "collisionMask": [
+                        "Player"
+                    ],
+                    "isEnabled": true,
+                    "isStatic": true,
+                    "isTrigger": true,
+                    "layer": "Pickup",
+                    "size": [
+                        1.0,
+                        1.0,
+                        1.0
+                    ],
+                    "type": "BoxCollider"
+                },
+                {
+                    "eventName": "CoinCollected",
+                    "isEnabled": true,
+                    "type": "Coin",
+                    "value": 100
+                }
+            ],
+            "id": 11,
+            "isActive": true,
+            "name": "Coin",
+            "parentId": 0,
+            "rotate": [
+                0.0,
+                0.05855515971779823,
+                0.0,
+                0.9982842206954956
+            ],
+            "scale": [
+                0.6000000238418579,
+                0.6000000238418579,
+                0.6000000238418579
+            ],
+            "tag": "",
+            "translate": [
+                4.0,
+                3.200000047683716,
+                16.0
+            ]
+        },
+        {
+            "components": [
+                {
+                    "isEnabled": true,
+                    "meshIndices": [],
+                    "model": "Sphere16",
+                    "type": "MeshRenderer"
+                },
+                {
+                    "isEnabled": true,
+                    "rotationSpeed": [
+                        0.0,
+                        3.0,
+                        0.0
+                    ],
+                    "type": "Rotator",
+                    "useLocalAxis": true
+                },
+                {
+                    "center": [
+                        0.0,
+                        0.0,
+                        0.0
+                    ],
+                    "collisionMask": [
+                        "Player"
+                    ],
+                    "isEnabled": true,
+                    "isStatic": true,
+                    "isTrigger": true,
+                    "layer": "Pickup",
+                    "size": [
+                        1.0,
+                        1.0,
+                        1.0
+                    ],
+                    "type": "BoxCollider"
+                },
+                {
+                    "eventName": "CoinCollected",
+                    "isEnabled": true,
+                    "type": "Coin",
+                    "value": 100
+                }
+            ],
+            "id": 12,
+            "isActive": true,
+            "name": "Coin",
+            "parentId": 0,
+            "rotate": [
+                0.0,
+                0.05855515971779823,
+                0.0,
+                0.9982842206954956
+            ],
+            "scale": [
+                0.6000000238418579,
+                0.6000000238418579,
+                0.6000000238418579
+            ],
+            "tag": "",
+            "translate": [
+                1.0,
+                4.0,
+                19.0
+            ]
+        },
+        {
+            "components": [
+                {
+                    "isEnabled": true,
+                    "meshIndices": [],
+                    "model": "Sphere16",
+                    "type": "MeshRenderer"
+                },
+                {
+                    "isEnabled": true,
+                    "rotationSpeed": [
+                        0.0,
+                        3.0,
+                        0.0
+                    ],
+                    "type": "Rotator",
+                    "useLocalAxis": true
+                },
+                {
+                    "center": [
+                        0.0,
+                        0.0,
+                        0.0
+                    ],
+                    "collisionMask": [
+                        "Player"
+                    ],
+                    "isEnabled": true,
+                    "isStatic": true,
+                    "isTrigger": true,
+                    "layer": "Pickup",
+                    "size": [
+                        1.0,
+                        1.0,
+                        1.0
+                    ],
+                    "type": "BoxCollider"
+                },
+                {
+                    "eventName": "CoinCollected",
+                    "isEnabled": true,
+                    "type": "Coin",
+                    "value": 100
+                }
+            ],
+            "id": 13,
+            "isActive": true,
+            "name": "Coin",
+            "parentId": 0,
+            "rotate": [
+                0.0,
+                0.05855515971779823,
+                0.0,
+                0.9982842206954956
+            ],
+            "scale": [
+                0.6000000238418579,
+                0.6000000238418579,
+                0.6000000238418579
+            ],
+            "tag": "",
+            "translate": [
+                -2.0,
+                4.199999809265137,
+                22.0
+            ]
+        },
+        {
+            "components": [
+                {
+                    "isEnabled": true,
+                    "meshIndices": [],
+                    "model": "Sphere16",
+                    "type": "MeshRenderer"
+                },
+                {
+                    "isEnabled": true,
+                    "rotationSpeed": [
+                        0.0,
+                        3.0,
+                        0.0
+                    ],
+                    "type": "Rotator",
+                    "useLocalAxis": true
+                },
+                {
+                    "center": [
+                        0.0,
+                        0.0,
+                        0.0
+                    ],
+                    "collisionMask": [
+                        "Player"
+                    ],
+                    "isEnabled": true,
+                    "isStatic": true,
+                    "isTrigger": true,
+                    "layer": "Pickup",
+                    "size": [
+                        1.0,
+                        1.0,
+                        1.0
+                    ],
+                    "type": "BoxCollider"
+                },
+                {
+                    "eventName": "CoinCollected",
+                    "isEnabled": true,
+                    "type": "Coin",
+                    "value": 100
+                }
+            ],
+            "id": 14,
+            "isActive": true,
+            "name": "Coin",
+            "parentId": 0,
+            "rotate": [
+                0.0,
+                0.05855515971779823,
+                0.0,
+                0.9982842206954956
+            ],
+            "scale": [
+                0.6000000238418579,
+                0.6000000238418579,
+                0.6000000238418579
+            ],
+            "tag": "",
+            "translate": [
+                0.0,
+                5.199999809265137,
+                30.0
+            ]
+        },
+        {
+            "components": [
+                {
+                    "isEnabled": true,
+                    "meshIndices": [],
+                    "model": "Box",
+                    "type": "MeshRenderer"
+                },
+                {
+                    "center": [
+                        0.0,
+                        0.0,
+                        0.0
+                    ],
+                    "collisionMask": [
+                        "Player"
+                    ],
+                    "isEnabled": true,
+                    "isStatic": true,
+                    "isTrigger": true,
+                    "layer": "Trigger",
+                    "size": [
+                        1.0,
+                        1.0,
+                        1.0
+                    ],
+                    "type": "BoxCollider"
+                },
+                {
+                    "eventName": "GoalReached",
+                    "isEnabled": true,
+                    "isOnce": true,
+                    "type": "TriggerEvent"
+                }
+            ],
+            "id": 15,
+            "isActive": true,
+            "name": "Goal",
+            "parentId": 0,
+            "rotate": [
+                0.0,
+                0.0,
+                0.0,
+                1.0
+            ],
+            "scale": [
+                2.0,
+                2.0,
+                2.0
+            ],
+            "tag": "",
+            "translate": [
+                0.0,
+                5.5,
+                31.5
+            ]
+        },
+        {
+            "components": [
+                {
+                    "isEnabled": true,
+                    "meshIndices": [],
+                    "model": "Sphere16",
+                    "type": "MeshRenderer"
+                },
+                {
+                    "coyoteTime": 0.11999999731779099,
+                    "dashSpeed": 10.0,
+                    "faceMoveDirection": true,
+                    "isEnabled": true,
+                    "jumpBufferTime": 0.11999999731779099,
+                    "jumpSpeed": 8.0,
+                    "type": "PlayerMover",
+                    "walkSpeed": 5.0
+                },
+                {
+                    "gravity": 20.0,
+                    "isEnabled": true,
+                    "maxFallSpeed": 30.0,
+                    "type": "GravityBody"
+                },
+                {
+                    "center": [
+                        0.0,
+                        0.0,
+                        0.0
+                    ],
+                    "collisionMask": [
+                        "Default",
+                        "Player",
+                        "Enemy",
+                        "PlayerBullet",
+                        "EnemyBullet",
+                        "Wall",
+                        "Pickup",
+                        "Trigger"
+                    ],
+                    "isEnabled": true,
+                    "isStatic": false,
+                    "isTrigger": false,
+                    "layer": "Player",
+                    "size": [
+                        1.0,
+                        1.0,
+                        1.0
+                    ],
+                    "type": "BoxCollider"
+                },
+                {
+                    "eventName": "PlayerFell",
+                    "fallThreshold": -10.0,
+                    "isEnabled": true,
+                    "respawnPosition": [
+                        0.0,
+                        2.0,
+                        0.0
+                    ],
+                    "type": "Respawn"
+                }
+            ],
+            "id": 16,
+            "isActive": true,
+            "name": "Player",
+            "parentId": 0,
+            "rotate": [
+                0.0,
+                0.7071067690849304,
+                0.0,
+                0.7071067690849304
+            ],
+            "scale": [
+                1.0,
+                1.0,
+                1.0
+            ],
+            "tag": "",
+            "translate": [
+                0.355124294757843,
+                0.9900000095367432,
+                0.0
+            ]
+        },
+        {
+            "components": [
+                {
+                    "isEnabled": true,
+                    "lookAtTarget": true,
+                    "offset": [
+                        0.0,
+                        4.0,
+                        -8.0
+                    ],
+                    "smoothness": 6.0,
+                    "targetId": 16,
+                    "type": "CameraFollow"
+                },
+                {
+                    "farClip": 100.0,
+                    "fovY": 0.44999998807907104,
+                    "isEnabled": true,
+                    "nearClip": 0.10000000149011612,
+                    "type": "Camera"
+                }
+            ],
+            "id": 17,
+            "isActive": true,
+            "name": "MainCamera",
+            "parentId": 0,
+            "rotate": [
+                0.22975289821624756,
+                3.6256355695485354e-09,
+                -8.558963537907971e-10,
+                0.9732490181922913
+            ],
+            "scale": [
+                1.0,
+                1.0,
+                1.0
+            ],
+            "tag": "",
+            "translate": [
+                0.35512423515319824,
+                4.989999294281006,
+                -7.999999523162842
+            ]
+        },
+        {
+            "components": [
+                {
+                    "color": [
+                        1.0,
+                        1.0,
+                        1.0,
+                        1.0
+                    ],
+                    "intensity": 1.0,
+                    "isEnabled": true,
+                    "type": "DirectionalLight"
+                }
+            ],
+            "id": 18,
+            "isActive": true,
+            "name": "Sun",
+            "parentId": 0,
+            "rotate": [
+                0.7071067690849304,
+                0.0,
+                0.0,
+                0.7071067690849304
+            ],
+            "scale": [
+                1.0,
+                1.0,
+                1.0
+            ],
+            "tag": "",
+            "translate": [
+                0.0,
+                0.0,
+                0.0
+            ]
+        },
+        {
+            "components": [
+                {
+                    "isEnabled": true,
+                    "meshIndices": [],
+                    "model": "Sphere16",
+                    "type": "MeshRenderer"
+                },
+                {
+                    "isEnabled": true,
+                    "rotationSpeed": [
+                        0.0,
+                        3.0,
+                        0.0
+                    ],
+                    "type": "Rotator",
+                    "useLocalAxis": true
+                },
+                {
+                    "center": [
+                        0.0,
+                        0.0,
+                        0.0
+                    ],
+                    "collisionMask": [
+                        "Player"
+                    ],
+                    "isEnabled": true,
+                    "isStatic": true,
+                    "isTrigger": true,
+                    "layer": "Pickup",
+                    "size": [
+                        1.0,
+                        1.0,
+                        1.0
+                    ],
+                    "type": "BoxCollider"
+                },
+                {
+                    "eventName": "CoinCollected",
+                    "isEnabled": true,
+                    "type": "Coin",
+                    "value": 100
+                }
+            ],
+            "id": 20,
+            "isActive": true,
+            "name": "Coin",
+            "parentId": 0,
+            "rotate": [
+                0.0,
+                0.05855515971779823,
+                0.0,
+                0.9982842206954956
+            ],
+            "scale": [
+                0.6000000238418579,
+                0.6000000238418579,
+                0.6000000238418579
+            ],
+            "tag": "",
+            "translate": [
+                1.3899999856948853,
+                1.899999976158142,
+                3.0
+            ]
+        }
+    ],
+    "version": 1
+}
