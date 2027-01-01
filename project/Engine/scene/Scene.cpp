@@ -229,6 +229,12 @@ void Scene::DetectCollisions() {
 	for (size_t i = 0; i < count; ++i) {
 		for (size_t j = i + 1; j < count; ++j) {
 
+			//   レイヤーで絞る。箱を比べるより先にやる
+			//     こちらは & 2回。箱の判定は6回の比較なので、先に軽いほうで落とす
+			if (!colliderWork_[i].collider->CanCollideWith(*colliderWork_[j].collider)) {
+				continue;
+			}
+
 			if (!colliderWork_[i].worldBox.Intersects(colliderWork_[j].worldBox)) {
 				continue;
 			}

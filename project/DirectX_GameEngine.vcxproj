@@ -298,6 +298,7 @@ copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)dx
     <ClInclude Include="Engine\components\BuiltinComponents.h" />
     <ClInclude Include="Engine\components\CameraComponent.h" />
     <ClInclude Include="Engine\components\CameraFollow.h" />
+    <ClInclude Include="Engine\components\CollisionLayer.h" />
     <ClInclude Include="Engine\components\CollisionProbe.h" />
     <ClInclude Include="Engine\components\InspectorWidgets.h" />
     <ClInclude Include="Engine\components\LifecycleProbe.h" />

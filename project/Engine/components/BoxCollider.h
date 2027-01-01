@@ -1,5 +1,6 @@
 #pragma once
 
+#include "CollisionLayer.h"
 #include "Component.h"   // AABB / Vector3 も、この中の MathUtility.h 経由で入る
 
 // ════════════════════════════════════════════════════════════════════
@@ -44,6 +45,22 @@ public:
 	///   false : プレイヤー、敵、箱（動かされる）
 	bool IsStatic() const { return isStatic_; }
 	void SetStatic(bool isStatic) { isStatic_ = isStatic; }
+
+	// ────────────────────────────────────────────────────────────────
+	// レイヤー（自分は何で、どれと当たるか）
+	// ────────────────────────────────────────────────────────────────
+
+	/// <summary>自分の種類（CollisionLayer の番号）</summary>
+	uint32_t GetLayer() const { return layer_; }
+	void SetLayer(uint32_t layer) { layer_ = layer; }
+
+	/// <summary>当たりたい相手のレイヤーを並べたビット</summary>
+	uint32_t GetCollisionMask() const { return collisionMask_; }
+	void SetCollisionMask(uint32_t mask) { collisionMask_ = mask; }
+
+	/// <summary>この2つが当たる組み合わせか</summary>
+	///   両方が相手のレイヤーを受け入れたときだけ true
+	bool CanCollideWith(const BoxCollider& other) const;
 private:
 	// 持ち主の位置からのずれ
 	//   足元に判定を置きたいときなどに使う
@@ -63,4 +80,12 @@ private:
 	//     うっかり壁扱いになって「動かない」より、
 	//     うっかり動くほうが原因に気づきやすい
 	bool isStatic_ = false;
+
+	// 自分の種類
+	uint32_t layer_ = CollisionLayer::kDefault;
+
+	// 当たりたい相手
+	//   既定は「全部」。絞りたくなってから絞る
+	//     既定で絞ると、設定し忘れたものが静かに当たらなくなる
+	uint32_t collisionMask_ = CollisionLayer::kAll;
 };

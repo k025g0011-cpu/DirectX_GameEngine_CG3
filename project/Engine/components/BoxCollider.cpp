@@ -58,6 +58,17 @@ AABB BoxCollider::GetWorldAABB() const {
 }
 
 // ════════════════════════════════════════════════════════════════════
+// この2つが当たる組み合わせか
+//   片方だけ見ると、設定が食い違ったときの答えが決まらない
+//   両方が相手を受け入れたときだけ当たる、というルールにする
+// ════════════════════════════════════════════════════════════════════
+bool BoxCollider::CanCollideWith(const BoxCollider& other) const {
+
+	return (collisionMask_ & CollisionLayer::ToBit(other.layer_)) != 0
+		&& (other.collisionMask_ & CollisionLayer::ToBit(layer_)) != 0;
+}
+
+// ════════════════════════════════════════════════════════════════════
 // デバッグ線
 //   当たり判定は目に見えないので、これが無いと調整できない
 // ════════════════════════════════════════════════════════════════════
@@ -70,8 +81,49 @@ void BoxCollider::DrawGizmos(PrimitiveDrawer& drawer) const {
 void BoxCollider::DrawInspector() {
 #ifdef USE_IMGUI
 
-	ImGui::Checkbox("通知だけ（すり抜ける）", &isTrigger_);
+	ImGui::Checkbox("すり抜ける（トリガー）", &isTrigger_);
 	ImGui::Checkbox("動かない（壁・床）", &isStatic_);
+
+	ImGui::Separator();
+
+	// ───── レイヤー ─────
+	int layer = static_cast<int>(layer_);
+
+	if (ImGui::Combo("レイヤー", &layer,
+		CollisionLayer::kNames.data(), static_cast<int>(CollisionLayer::kCount))) {
+		layer_ = static_cast<uint32_t>(layer);
+	}
+
+	// ───── 当たる相手 ─────
+	if (ImGui::TreeNode("当たる相手")) {
+
+		if (ImGui::SmallButton("全部")) {
+			collisionMask_ = CollisionLayer::kAll;
+		}
+		ImGui::SameLine();
+		if (ImGui::SmallButton("なし")) {
+			collisionMask_ = 0;
+		}
+
+		for (uint32_t i = 0; i < CollisionLayer::kCount; ++i) {
+
+			const uint32_t bit = CollisionLayer::ToBit(i);
+
+			//   その桁が立っているか
+			bool enabled = (collisionMask_ & bit) != 0;
+
+			if (ImGui::Checkbox(CollisionLayer::kNames[i], &enabled)) {
+
+				if (enabled) {
+					collisionMask_ |= bit;    // 桁を立てる
+				} else {
+					collisionMask_ &= ~bit;   // 桁を落とす
+				}
+			}
+		}
+
+		ImGui::TreePop();
+	}
 
 	ImGui::Separator();
 
