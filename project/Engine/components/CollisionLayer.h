@@ -2,6 +2,7 @@
 
 #include <array>
 #include <cstdint>
+#include <string_view>
 
 // ════════════════════════════════════════════════════════════════════
 // 当たり判定のレイヤー
@@ -42,5 +43,19 @@ namespace CollisionLayer {
 
 	/// <summary>全部のレイヤーを受け入れるマスク</summary>
 	constexpr uint32_t kAll = 0xFFFFFFFFu;
+
+	/// <summary>名前からレイヤー番号を引く。知らない名前は kDefault</summary>
+	///   保存に番号を使うと、途中にレイヤーを足したときに
+	///   保存済みファイルの意味がずれる。名前なら並べ替えてもずれない
+	inline uint32_t FromName(std::string_view name) {
+
+		for (uint32_t i = 0; i < kCount; ++i) {
+			if (name == kNames[i]) {
+				return i;
+			}
+		}
+
+		return kDefault;
+	}
 
 }   // namespace CollisionLayer

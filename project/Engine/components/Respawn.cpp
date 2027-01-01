@@ -2,7 +2,10 @@
 
 #include "GameObject.h"
 #include "GravityBody.h"
+#include "JsonUtility.h"
 #include "Scene.h"
+
+#include "externals/nlohmann/json.hpp"
 
 #ifdef USE_IMGUI
 #include "EditorField.h"
@@ -68,4 +71,23 @@ void Respawn::DrawInspector() {
 	EditorField::InputText("イベント名", eventName_);
 
 #endif
+}
+
+// ════════════════════════════════════════════════════════════════════
+// 保存と復元
+// ════════════════════════════════════════════════════════════════════
+void Respawn::Serialize(Json& out) const {
+
+	JsonUtility::Write(out, "respawnPosition", respawnPosition_);
+
+	out["fallThreshold"] = fallThreshold_;
+	out["eventName"] = eventName_;
+}
+
+void Respawn::Deserialize(const Json& in) {
+
+	respawnPosition_ = JsonUtility::Read(in, "respawnPosition", respawnPosition_);
+
+	fallThreshold_ = in.value("fallThreshold", fallThreshold_);
+	eventName_ = in.value("eventName", eventName_);
 }

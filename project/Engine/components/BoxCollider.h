@@ -20,6 +20,8 @@ public:
 	// ───── Component の実装 ─────
 	void DrawInspector() override;
 	void DrawGizmos(PrimitiveDrawer& drawer) const override;
+	void Serialize(Json& out) const override;
+	void Deserialize(const Json& in) override;
 	const char* GetTypeName() const override { return "BoxCollider"; }
 
 	// ───── 自分固有の機能 ─────

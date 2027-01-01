@@ -1,6 +1,7 @@
 #pragma once
 
 #include "CameraData.h"
+#include "JsonFwd.h"       // Json（中身は読まない。型の存在だけ）
 #include "MathUtility.h"   // Matrix4x4
 
 // ────────────────────────────────────────────────────────────────────
@@ -106,6 +107,20 @@ public:
 
 	/// <summary>インスペクタに自分の設定項目を描く</summary>
 	virtual void DrawInspector() {}
+
+	/// <summary>自分の値をファイルに書ける形へ書き出す</summary>
+	///   型名は呼ぶ側が書くので、ここでは自分固有の値だけを入れる
+	///   既定は空実装。保存が要るコンポーネントから順に書けばよい
+	///
+	///   実行中だけの値は書かない
+	///     接地しているか、経過秒数、もう反応したか、など
+	///     保存しても次の起動で意味を持たないため
+	virtual void Serialize(Json& out) const { (void)out; }
+
+	/// <summary>書き出した値を読み戻す</summary>
+	///   項目が無ければ、いまの値（＝既定値）のままにすること
+	///     古いファイルに新しい項目が無くても動くようにするため
+	virtual void Deserialize(const Json& in) { (void)in; }
 
 	/// <summary>デバッグ用の線を積む（範囲や向きの可視化）</summary>
 	///   PrimitiveDrawer は線を溜めるだけなので、ここで呼んでも

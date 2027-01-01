@@ -3,6 +3,8 @@
 #include "GameObject.h"
 #include "Scene.h"
 
+#include "externals/nlohmann/json.hpp"
+
 #ifdef USE_IMGUI
 #include "EditorField.h"
 #include "externals/imgui/imgui.h"
@@ -49,4 +51,19 @@ void Coin::DrawInspector() {
 	EditorField::InputText("イベント名", eventName_);
 
 #endif
+}
+
+// ════════════════════════════════════════════════════════════════════
+// 保存と復元
+// ════════════════════════════════════════════════════════════════════
+void Coin::Serialize(Json& out) const {
+
+	out["value"] = value_;
+	out["eventName"] = eventName_;
+}
+
+void Coin::Deserialize(const Json& in) {
+
+	value_ = in.value("value", value_);
+	eventName_ = in.value("eventName", eventName_);
 }

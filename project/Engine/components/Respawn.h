@@ -19,6 +19,8 @@ public:
 	// ───── Component の実装 ─────
 	void Update() override;
 	void DrawInspector() override;
+	void Serialize(Json& out) const override;
+	void Deserialize(const Json& in) override;
 	const char* GetTypeName() const override { return "Respawn"; }
 
 	// ───── 自分固有の機能 ─────

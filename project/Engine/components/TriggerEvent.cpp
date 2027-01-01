@@ -1,6 +1,8 @@
 #include "TriggerEvent.h"
 #include "Scene.h"
 
+#include "externals/nlohmann/json.hpp"
+
 #ifdef USE_IMGUI
 #include "EditorField.h"
 #include "externals/imgui/imgui.h"
@@ -44,4 +46,22 @@ void TriggerEvent::DrawInspector() {
 	ImGui::TextDisabled("%s", hasFired_ ? "反応済み" : "まだ反応していない");
 
 #endif
+}
+
+// ════════════════════════════════════════════════════════════════════
+// 保存と復元
+//   hasFired_ は書かない
+//     「もう反応したか」は、その回の遊びの途中経過でしかない
+//     保存すると、次に読み込んだとき最初から反応しないゴールになる
+// ════════════════════════════════════════════════════════════════════
+void TriggerEvent::Serialize(Json& out) const {
+
+	out["eventName"] = eventName_;
+	out["isOnce"] = isOnce_;
+}
+
+void TriggerEvent::Deserialize(const Json& in) {
+
+	eventName_ = in.value("eventName", eventName_);
+	isOnce_ = in.value("isOnce", isOnce_);
 }

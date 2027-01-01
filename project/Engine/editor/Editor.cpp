@@ -475,9 +475,16 @@ void Editor::DrawObjectNode(GameObject* object) {
 	//     実際に消えるのは、次の Scene::Update() の ⑤
 	//   子も一緒に消えるので、ここで子をたどる必要はない
 	if (ImGui::BeginPopupContextItem()) {
+
+		//   作る側なので、その場では実行しない
+		if (ImGui::MenuItem("複製")) {
+			pendingDuplicate_ = object;
+		}
+
 		if (ImGui::MenuItem("削除")) {
 			object->Destroy();
 		}
+
 		ImGui::EndPopup();
 	}
 
@@ -676,6 +683,18 @@ void Editor::DrawObjectPanels() {
 
 		//   作った直後は、そのまま設定を始めたいはず
 		selectedObjectId_ = created->GetId();
+	}
+
+	// ───────────────────────────────────────
+		// 予約されていた複製を実行する
+		// ───────────────────────────────────────
+	if (pendingDuplicate_ != nullptr) {
+
+		GameObject* copied = scene_->DuplicateGameObject(*pendingDuplicate_);
+
+		selectedObjectId_ = copied->GetId();
+
+		pendingDuplicate_ = nullptr;
 	}
 
 	// ───────────────────────────────────────

@@ -124,6 +124,10 @@ private:
 	//   覗き窓（span）が無効になる。描き終わってから作る
 	bool requestCreateObject_ = false;
 
+	// 複製する相手の予約。nullptr なら予約なし
+	//   これも作る側なので、同じく描き終わってから実行する
+	GameObject* pendingDuplicate_ = nullptr;
+
 	std::string selectedAssetPath_;   // 選択中アセット。添字ではなくパスで持つ
 	int32_t assetTypeFilter_ = 0;     // 0=すべて / 1=Model / 2=Texture / 3=Scene / 4=Audio
 

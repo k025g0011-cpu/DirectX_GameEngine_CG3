@@ -5,6 +5,8 @@
 #include "GameObject.h"
 #include "GameTime.h"
 
+#include "externals/nlohmann/json.hpp"
+
 #ifdef USE_IMGUI
 #include "externals/imgui/imgui.h"
 #endif
@@ -139,4 +141,24 @@ void GravityBody::DrawInspector() {
 	}
 
 #endif
+}
+
+// ════════════════════════════════════════════════════════════════════
+// 保存と復元
+//   設定は2つだけ。残り3つは全部「いまの状態」なので書かない
+//     velocity_           … そのときの落ちる速さ
+//     isGrounded_         … そのとき床にいたか
+//     timeSinceGrounded_  … そのとき離れてから何秒か
+//   保存すると、読み込んだ瞬間に落下中のまま始まることになる
+// ════════════════════════════════════════════════════════════════════
+void GravityBody::Serialize(Json& out) const {
+
+	out["gravity"] = gravity_;
+	out["maxFallSpeed"] = maxFallSpeed_;
+}
+
+void GravityBody::Deserialize(const Json& in) {
+
+	gravity_ = in.value("gravity", gravity_);
+	maxFallSpeed_ = in.value("maxFallSpeed", maxFallSpeed_);
 }

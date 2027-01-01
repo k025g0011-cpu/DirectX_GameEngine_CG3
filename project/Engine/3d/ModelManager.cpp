@@ -80,3 +80,41 @@ Model* ModelManager::Create(const std::string& name, const ModelData& modelData)
 
 	return result;
 }
+
+// ════════════════════════════════════════════════════════════════════
+// キーから探す（読み込みはしない）
+//   Load の先頭にある探索と同じだが、見つからなくても読みに行かない
+// ════════════════════════════════════════════════════════════════════
+Model* ModelManager::Find(const std::string& key) const {
+
+	for (const ModelEntry& entry : models_) {
+		if (entry.name == key) {
+			return entry.model.get();
+		}
+	}
+
+	return nullptr;
+}
+
+// ════════════════════════════════════════════════════════════════════
+// Model からキーを逆引きする
+//   数は多くても数十なので、素直に全部見る
+// ════════════════════════════════════════════════════════════════════
+const std::string& ModelManager::FindKey(const Model* model) const {
+
+	//   見つからなかったときに返すもの
+	//     参照を返す約束なので、その場で作った文字列は返せない
+	static const std::string kEmpty;
+
+	if (model == nullptr) {
+		return kEmpty;
+	}
+
+	for (const ModelEntry& entry : models_) {
+		if (entry.model.get() == model) {
+			return entry.name;
+		}
+	}
+
+	return kEmpty;
+}

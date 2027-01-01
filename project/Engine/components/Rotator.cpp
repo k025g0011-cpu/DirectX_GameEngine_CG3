@@ -3,6 +3,10 @@
 #include "EngineContext.h"
 #include "GameObject.h"
 #include "GameTime.h"
+#include "JsonUtility.h"
+
+//   値を出し入れするので、ここは中身のほうを読む
+#include "externals/nlohmann/json.hpp"
 
 #ifdef USE_IMGUI
 #include "externals/imgui/imgui.h"
@@ -59,4 +63,22 @@ void Rotator::DrawInspector() {
 	}
 
 #endif
+}
+
+// ════════════════════════════════════════════════════════════════════
+// 保存と復元
+//   書き出す値と読み戻す値は、必ず同じ並びにしておく
+//   片方だけ直すと、静かに値が落ちる
+// ════════════════════════════════════════════════════════════════════
+void Rotator::Serialize(Json& out) const {
+
+	JsonUtility::Write(out, "rotationSpeed", rotationSpeed_);
+	out["useLocalAxis"] = useLocalAxis_;
+}
+
+void Rotator::Deserialize(const Json& in) {
+
+	//   いまの値を既定として渡す。項目が無ければそのまま残る
+	rotationSpeed_ = JsonUtility::Read(in, "rotationSpeed", rotationSpeed_);
+	useLocalAxis_ = in.value("useLocalAxis", useLocalAxis_);
 }

@@ -21,6 +21,8 @@ public:
 	// ───── Component の実装 ─────
 	void OnCollisionEnter(GameObject& other) override;
 	void DrawInspector() override;
+	void Serialize(Json& out) const override;
+	void Deserialize(const Json& in) override;
 	const char* GetTypeName() const override { return "Coin"; }
 
 	// ───── 自分固有の機能 ─────

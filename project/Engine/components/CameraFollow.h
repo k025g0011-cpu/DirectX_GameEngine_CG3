@@ -19,6 +19,8 @@ class CameraFollow : public Component {
 public:
 	void LateUpdate() override;
 	void DrawInspector() override;
+	void Serialize(Json& out) const override;
+	void Deserialize(const Json& in) override;
 	const char* GetTypeName() const override { return "CameraFollow"; }
 
 	uint32_t GetTargetId() const { return targetId_; }

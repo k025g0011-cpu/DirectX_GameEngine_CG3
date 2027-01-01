@@ -7,6 +7,8 @@
 #include "BoxCollider.h"
 #include "CameraComponent.h"
 
+#include "externals/nlohmann/json.hpp"
+
 // ════════════════════════════════════════════════════════════════════
 // 後始末
 //   シーンごと消えるときも、コンポーネントに後始末の機会を渡す
@@ -379,6 +381,26 @@ GameObject* Scene::CreateGameObject(const std::string& name) {
 }
 
 // ════════════════════════════════════════════════════════════════════
+// 複製する
+//   「書き出して、すぐ読み戻す」だけ
+//     コンポーネントをコピーする仕組みを別に作らずに済む
+//     保存で動いているものが、そのまま複製でも動く
+// ════════════════════════════════════════════════════════════════════
+GameObject* Scene::DuplicateGameObject(const GameObject& source) {
+
+	Json data;
+	source.Serialize(data);
+
+	GameObject* created = CreateGameObject(source.GetName());
+	created->Deserialize(data);
+
+	//   同じ親の下に並べる。親が無ければルートのまま
+	created->SetParent(source.GetParent());
+
+	return created;
+}
+
+// ════════════════════════════════════════════════════════════════════
 // モデルの階層を GameObject ツリーに展開する
 //   Blender で置いたオブジェクトが、そのままヒエラルキーに並ぶ
 // ════════════════════════════════════════════════════════════════════
@@ -406,6 +428,7 @@ GameObject* Scene::CreateObjectFromModel(const std::string& name, Model* model) 
 
 	return root;
 }
+
 
 // ════════════════════════════════════════════════════════════════════
 // ノード1つを GameObject にして、子を再帰で作る

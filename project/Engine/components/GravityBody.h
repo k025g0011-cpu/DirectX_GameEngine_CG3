@@ -20,6 +20,8 @@ public:
 	void Update() override;
 	void OnCollisionStay(GameObject& other) override;
 	void DrawInspector() override;
+	void Serialize(Json& out) const override;
+	void Deserialize(const Json& in) override;
 	const char* GetTypeName() const override { return "GravityBody"; }
 
 	/// <summary>床の上に乗っているか</summary>

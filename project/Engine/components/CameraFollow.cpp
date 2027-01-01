@@ -5,7 +5,10 @@
 #include "EngineContext.h"
 #include "GameObject.h"
 #include "GameTime.h"
+#include "JsonUtility.h"
 #include "Scene.h"
+
+#include "externals/nlohmann/json.hpp"
 
 #ifdef USE_IMGUI
 #include "externals/imgui/imgui.h"
@@ -144,4 +147,30 @@ void CameraFollow::DrawInspector() {
 	}
 
 #endif
+}
+
+// ════════════════════════════════════════════════════════════════════
+// 保存と復元
+//   snapRequested_ は書かない。1フレームだけの予約なので
+//
+//   targetId_ には、この先で直さないといけない問題がある（後述）
+// ════════════════════════════════════════════════════════════════════
+void CameraFollow::Serialize(Json& out) const {
+
+	out["targetId"] = targetId_;
+
+	JsonUtility::Write(out, "offset", offset_);
+
+	out["smoothness"] = smoothness_;
+	out["lookAtTarget"] = lookAtTarget_;
+}
+
+void CameraFollow::Deserialize(const Json& in) {
+
+	targetId_ = in.value("targetId", targetId_);
+
+	offset_ = JsonUtility::Read(in, "offset", offset_);
+
+	smoothness_ = in.value("smoothness", smoothness_);
+	lookAtTarget_ = in.value("lookAtTarget", lookAtTarget_);
 }

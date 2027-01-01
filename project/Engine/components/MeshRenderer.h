@@ -30,11 +30,20 @@ public:
 	void Initialize() override;
 	void Draw(const CameraData& camera) override;
 	void DrawInspector() override;
+	void Serialize(Json& out) const override;
+	void Deserialize(const Json& in) override;
 	const char* GetTypeName() const override { return "MeshRenderer"; }
 
 	// ───── 自分固有の機能 ─────
 	Model* GetModel() const { return model_; }
-	void   SetModel(Model* model) { model_ = model; }
+	/// <summary>モデルを差し替える。キーも一緒に覚える</summary>
+	///   ヘッダに書けないのは、ModelManager に訊きに行くため
+	void SetModel(Model* model);
+
+	/// <summary>キーからモデルを差し替える</summary>
+	///   先に登録済みを探し、無ければファイルとして読む
+	///   "Box" のような手続きで作った名前も、パスも、同じ窓口で渡せる
+	void SetModelByKey(const std::string& key);
 
 	/// <summary>パスからモデルを読み込んで差し替える（ドロップ用）</summary> 
 	void SetModelFromPath(const std::string& modelPath);
@@ -52,8 +61,11 @@ private:
 	// ModelManager が所有している。delete しない
 	Model* model_ = nullptr;
 
-	// 今どのファイルを指しているか（インスペクタ表示とシーン保存用）  
-	std::string modelPath_;
+	// いまのモデルが ModelManager に登録されているキー
+	//   ファイルのパス（"resources/suzanne.obj"）か、
+	//   手続きで作ったときに付けた名前（"Box"）のどちらかが入る
+	//   保存できるのはこちらで、Model* のほうは保存できない
+	std::string modelKey_;
 
 	// 描く Mesh を絞る（空なら全部）
 	//   span ではなく vector で持つ。span は借りるだけなので、

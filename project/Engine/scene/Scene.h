@@ -102,9 +102,13 @@ public:
 	/// <summary>GameObject を作ってシーンに登録し、そのポインタを返す</summary>
 	GameObject* CreateGameObject(const std::string& name);
 
+	/// <summary>オブジェクトを1つ複製して、そのポインタを返す</summary>
+	///   書き出して読み戻すだけ。コピーの手段を別に用意しなくて済む
+	///   子は複製しない（親子関係はシーン全体の保存で扱う）
+	GameObject* DuplicateGameObject(const GameObject& source);
+
 	/// <summary>モデルの階層を GameObject ツリーに展開し、根を返す</summary>
 	GameObject* CreateObjectFromModel(const std::string& name, Model* model);
-
 	// ────────────────────────────────────────────────────────────────
 	// シーンの切り替え
 	// ────────────────────────────────────────────────────────────────

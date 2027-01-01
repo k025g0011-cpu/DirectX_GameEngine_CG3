@@ -2,7 +2,11 @@
 
 #include "ComponentRegistry.h"
 #include "EngineContext.h"
+#include "JsonUtility.h"
 #include <algorithm>   // std::remove
+#include <string>
+
+#include "externals/nlohmann/json.hpp"
 
 #ifdef USE_IMGUI
 #include "externals/imgui/imgui.h"
@@ -293,6 +297,96 @@ void GameObject::DrawGizmos(PrimitiveDrawer& drawer) const {
 // ════════════════════════════════════════════════════════════════════
 Matrix4x4 GameObject::GetLocalMatrix() const {
 	return MakeAffineMatrix(transform_.scale, transform_.rotate, transform_.translate);
+}
+
+// ════════════════════════════════════════════════════════════════════
+// 書き出す
+//   コンポーネントは「型名」と「その型固有の値」を並べる
+//
+//   "type" と "isEnabled" は、この関数が使う予約語
+//     コンポーネント側で同じ名前を使わないこと（上書きされる）
+// ════════════════════════════════════════════════════════════════════
+void GameObject::Serialize(Json& out) const {
+
+	out["name"] = name_;
+	out["tag"] = tag_;
+	out["isActive"] = isActive_;
+
+	JsonUtility::WriteTransform(out, transform_);
+
+	Json componentArray = Json::array();
+
+	for (const std::unique_ptr<Component>& component : components_) {
+
+		Json item;
+
+		//   復元のときに、この名前で型を作る
+		item["type"] = component->GetTypeName();
+		item["isEnabled"] = component->IsEnabled();
+
+		//   残りは、そのコンポーネント自身に書かせる
+		component->Serialize(item);
+
+		componentArray.push_back(item);
+	}
+
+	out["components"] = componentArray;
+}
+
+// ════════════════════════════════════════════════════════════════════
+// 読み戻す
+//   型名からコンポーネントを作り、そこへ値を流し込む
+// ════════════════════════════════════════════════════════════════════
+void GameObject::Deserialize(const Json& in) {
+
+	name_ = in.value("name", name_);
+	tag_ = in.value("tag", tag_);
+	isActive_ = in.value("isActive", isActive_);
+
+	JsonUtility::ReadTransform(in, transform_);
+
+	// ────────────────────────────────────────────────────────────────
+	// コンポーネント
+	//   項目が無ければ、Transform だけのオブジェクトとして終わる
+	// ────────────────────────────────────────────────────────────────
+	if (!in.contains("components") || !in["components"].is_array()) {
+		return;
+	}
+
+	//   Initialize より前に呼ばれると context_ が空
+	if (context_ == nullptr) {
+		return;
+	}
+
+	const ComponentRegistry* registry = context_->componentRegistry;
+
+	if (registry == nullptr) {
+		return;
+	}
+
+	for (const Json& item : in["components"]) {
+
+		if (!item.contains("type") || !item["type"].is_string()) {
+			continue;
+		}
+
+		// ────────────────────────────────────────────────────────
+		// 名前から型を作る
+		//   知らない名前は nullptr。登録し忘れか、別のゲームのファイル
+		//   ここで落とさず飛ばすので、壊れたファイルでも起動できる
+		// ────────────────────────────────────────────────────────
+		Component* component =
+			registry->Create(item["type"].get<std::string>(), *this);
+
+		if (component == nullptr) {
+			continue;
+		}
+
+		component->SetEnabled(item.value("isEnabled", true));
+
+		//   残りは、そのコンポーネント自身に読ませる
+		component->Deserialize(item);
+	}
 }
 
 

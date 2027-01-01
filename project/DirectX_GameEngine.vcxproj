@@ -227,6 +227,7 @@ copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)dx
     <ClCompile Include="Engine\loader\AudioLoader.cpp" />
     <ClCompile Include="Engine\loader\PrimitiveModel.cpp" />
     <ClCompile Include="Engine\math\Easing.cpp" />
+    <ClCompile Include="Engine\math\JsonUtility.cpp" />
     <ClCompile Include="Engine\math\MathUtility.cpp" />
     <ClCompile Include="Engine\math\Quaternion.cpp" />
     <ClCompile Include="Engine\renderer\Renderer.cpp" />
@@ -329,6 +330,8 @@ copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)dx
     <ClInclude Include="Engine\loader\AudioLoader.h" />
     <ClInclude Include="Engine\loader\PrimitiveModel.h" />
     <ClInclude Include="Engine\math\Easing.h" />
+    <ClInclude Include="Engine\math\JsonFwd.h" />
+    <ClInclude Include="Engine\math\JsonUtility.h" />
     <ClInclude Include="Engine\math\MathUtility.h" />
     <ClInclude Include="Engine\math\Matrix4x4.h" />
     <ClInclude Include="Engine\math\Quaternion.h" />

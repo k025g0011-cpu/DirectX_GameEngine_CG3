@@ -32,6 +32,21 @@ public:
 	Model* Create(const std::string& name, const ModelData& modelData);
 
 	// ────────────────────────────────────────────────────────────────
+	// 名前との行き来
+	//   ファイルのパスも Create で付けた名前も、同じ表に並んでいる
+	//   どちらも「キー」として同じように扱える
+	// ────────────────────────────────────────────────────────────────
+
+	/// <summary>登録済みのモデルをキーで探す。読み込みはしない</summary>
+	///   Load と違い、無ければ nullptr を返すだけ
+	///   "Box" のような、ファイルではない名前を渡せるのが違い
+	Model* Find(const std::string& key) const;
+
+	/// <summary>その Model が登録されているキーを返す。無ければ空文字</summary>
+	///   保存するときに「このモデルは何という名前だったか」を訊く
+	const std::string& FindKey(const Model* model) const;
+
+	// ────────────────────────────────────────────────────────────────
 	// 一覧（エディタのアセット一覧・ImGui 表示用）
 	// ────────────────────────────────────────────────────────────────
 	uint32_t GetModelCount() const { return static_cast<uint32_t>(models_.size()); }
@@ -43,7 +58,7 @@ private:
 	struct ModelEntry {
 		// 読み込み元のパス、または Create で付けた名前（重複チェック用）
 		std::string name;
-		// モデル本体。★ unique_ptr なのは「実体を動かさない」ため（下の解説）
+		// モデル本体。 unique_ptr なのは「実体を動かさない」ため（下の解説）
 		std::unique_ptr<Model> model;
 	};
 

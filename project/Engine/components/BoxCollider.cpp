@@ -1,7 +1,13 @@
 #include "BoxCollider.h"
 
 #include "GameObject.h"
+#include "JsonUtility.h"
 #include "PrimitiveDrawer.h"
+
+#include "externals/nlohmann/json.hpp"
+
+#include <string>
+
 
 #ifdef USE_IMGUI
 #include "externals/imgui/imgui.h"
@@ -142,4 +148,66 @@ void BoxCollider::DrawInspector() {
 		worldBox.max.x, worldBox.max.y, worldBox.max.z);
 
 #endif
+}
+
+// ════════════════════════════════════════════════════════════════════
+// 保存と復元
+//   レイヤーは番号ではなく名前で保存する
+//     番号で保存すると、CollisionLayer.h の途中に1つ足した瞬間、
+//     保存済みのファイルの「壁」が「拾い物」に化ける
+// ════════════════════════════════════════════════════════════════════
+void BoxCollider::Serialize(Json& out) const {
+
+	JsonUtility::Write(out, "center", center_);
+	JsonUtility::Write(out, "size", size_);
+
+	out["isTrigger"] = isTrigger_;
+	out["isStatic"] = isStatic_;
+
+	out["layer"] = CollisionLayer::kNames[layer_];
+
+	//   当たる相手も、立っている桁を名前に直して並べる
+	Json maskNames = Json::array();
+
+	for (uint32_t i = 0; i < CollisionLayer::kCount; ++i) {
+		if ((collisionMask_ & CollisionLayer::ToBit(i)) != 0) {
+			maskNames.push_back(CollisionLayer::kNames[i]);
+		}
+	}
+
+	out["collisionMask"] = maskNames;
+}
+
+void BoxCollider::Deserialize(const Json& in) {
+
+	center_ = JsonUtility::Read(in, "center", center_);
+	size_ = JsonUtility::Read(in, "size", size_);
+
+	isTrigger_ = in.value("isTrigger", isTrigger_);
+	isStatic_ = in.value("isStatic", isStatic_);
+
+	if (in.contains("layer") && in["layer"].is_string()) {
+		layer_ = CollisionLayer::FromName(in["layer"].get<std::string>());
+	}
+
+	// ────────────────────────────────────────────────────────────────
+	// 名前の並びを、もう一度ビットに組み直す
+	//   途中で止まっても中途半端にならないよう、別の入れ物で組んでから入れる
+	// ────────────────────────────────────────────────────────────────
+	if (in.contains("collisionMask") && in["collisionMask"].is_array()) {
+
+		uint32_t mask = 0;
+
+		for (const Json& item : in["collisionMask"]) {
+
+			if (!item.is_string()) {
+				continue;
+			}
+
+			mask |= CollisionLayer::ToBit(
+				CollisionLayer::FromName(item.get<std::string>()));
+		}
+
+		collisionMask_ = mask;
+	}
 }

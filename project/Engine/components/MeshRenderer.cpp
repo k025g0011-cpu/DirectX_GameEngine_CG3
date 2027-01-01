@@ -6,6 +6,8 @@
 #include "Model.h"
 #include "InspectorWidgets.h"
 
+#include "externals/nlohmann/json.hpp"
+
 #ifdef USE_IMGUI
 #include "externals/imgui/imgui.h"
 #endif
@@ -33,23 +35,65 @@ void MeshRenderer::Initialize() {
 	transformationMatrixData_->WVP = MakeIdentity4x4();
 	transformationMatrixData_->World = MakeIdentity4x4();
 	transformationMatrixData_->WorldInverseTranspose = MakeIdentity4x4();
+
+	// ────────────────────────────────────────────────────────────────
+	// コンストラクタで Model を直接渡された場合、キーがまだ空
+	//   コンストラクタの時点では owner_ が入っていないので訊けなかった
+	//   ここは owner_ が入ったあとなので、ModelManager に逆引きできる
+	// ────────────────────────────────────────────────────────────────
+	if (model_ != nullptr && modelKey_.empty()) {
+		modelKey_ = GetContext().modelManager->FindKey(model_);
+	}
 }
 
 // ════════════════════════════════════════════════════════════════════
-// パスからモデルを読み込んで差し替える
-//   すでに読み込み済みなら ModelManager がキャッシュを返す
+// モデルを差し替える
+//   どのキーで登録されているかを、その場で訊いて覚える
+//   覚えておかないと、保存するときに何のモデルか分からなくなる
 // ════════════════════════════════════════════════════════════════════
-void MeshRenderer::SetModelFromPath(const std::string& modelPath) {
+void MeshRenderer::SetModel(Model* model) {
 
-	Model* model = GetContext().modelManager->Load(modelPath);
+	model_ = model;
+	modelKey_ = GetContext().modelManager->FindKey(model);
+}
 
-	// 読み込みに失敗したら今のモデルを保つ（画面から消えない方が親切）
+// ════════════════════════════════════════════════════════════════════
+// キーからモデルを差し替える
+//   探す順番に意味がある
+//     ① 登録済みを探す … "Box" のようなファイルでない名前も見つかる
+//     ② ファイルとして読む … 初めて使うモデルはここで読み込まれる
+//   逆にすると、"Box" をファイルとして読もうとして失敗する
+// ════════════════════════════════════════════════════════════════════
+void MeshRenderer::SetModelByKey(const std::string& key) {
+
+	if (key.empty()) {
+		return;
+	}
+
+	ModelManager* modelManager = GetContext().modelManager;
+
+	Model* model = modelManager->Find(key);
+
+	if (model == nullptr) {
+		model = modelManager->Load(key);
+	}
+
+	//   見つからなければ今のモデルを保つ（画面から消えない方が親切）
 	if (model == nullptr) {
 		return;
 	}
 
 	model_ = model;
-	modelPath_ = modelPath;
+	modelKey_ = key;
+}
+
+// ════════════════════════════════════════════════════════════════════
+// パスからモデルを読み込んで差し替える
+//   アセットパネルから落とされたときの入口
+//   中身は SetModelByKey と同じなので、そちらに任せる
+// ════════════════════════════════════════════════════════════════════
+void MeshRenderer::SetModelFromPath(const std::string& modelPath) {
+	SetModelByKey(modelPath);
 }
 
 // ════════════════════════════════════════════════════════════════════
@@ -94,7 +138,7 @@ void MeshRenderer::DrawInspector() {
 	// モデル欄（ここにアセットパネルから落とせる）
 	//   Spawner でも同じ枠を使うので、関数に出した
 	// ════════════════════════════════════════
-	DrawModelSlot(GetContext(), model_, modelPath_);
+	DrawModelSlot(GetContext(), model_, modelKey_);
 
 	ImGui::Separator();
 
@@ -195,4 +239,22 @@ void MeshRenderer::DrawInspector() {
 	}
 
 #endif
+}
+
+// ════════════════════════════════════════════════════════════════════
+// 保存と復元
+//   Model* は住所なので保存できない。キーのほうを保存する
+//   定数バッファも保存しない（Initialize が作り直す）
+// ════════════════════════════════════════════════════════════════════
+void MeshRenderer::Serialize(Json& out) const {
+
+	out["model"] = modelKey_;
+	out["meshIndices"] = meshIndices_;
+}
+
+void MeshRenderer::Deserialize(const Json& in) {
+
+	SetModelByKey(in.value("model", modelKey_));
+
+	meshIndices_ = in.value("meshIndices", meshIndices_);
 }
