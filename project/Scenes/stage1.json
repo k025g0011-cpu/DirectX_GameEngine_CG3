@@ -399,9 +399,9 @@
             "parentId": 0,
             "rotate": [
                 0.0,
-                -0.16870543360710144,
+                0.6538453698158264,
                 0.0,
-                0.9856665730476379
+                0.756628155708313
             ],
             "scale": [
                 0.6000000238418579,
@@ -460,350 +460,15 @@
                     "value": 100
                 }
             ],
-            "id": 9,
-            "isActive": true,
-            "name": "Coin",
-            "parentId": 0,
-            "rotate": [
-                0.0,
-                -0.16870543360710144,
-                0.0,
-                0.9856665730476379
-            ],
-            "scale": [
-                0.6000000238418579,
-                0.6000000238418579,
-                0.6000000238418579
-            ],
-            "tag": "",
-            "translate": [
-                0.0,
-                2.200000047683716,
-                10.0
-            ]
-        },
-        {
-            "components": [
-                {
-                    "isEnabled": true,
-                    "meshIndices": [],
-                    "model": "Sphere16",
-                    "type": "MeshRenderer"
-                },
-                {
-                    "isEnabled": true,
-                    "rotationSpeed": [
-                        0.0,
-                        3.0,
-                        0.0
-                    ],
-                    "type": "Rotator",
-                    "useLocalAxis": true
-                },
-                {
-                    "center": [
-                        0.0,
-                        0.0,
-                        0.0
-                    ],
-                    "collisionMask": [
-                        "Player"
-                    ],
-                    "isEnabled": true,
-                    "isStatic": true,
-                    "isTrigger": true,
-                    "layer": "Pickup",
-                    "size": [
-                        1.0,
-                        1.0,
-                        1.0
-                    ],
-                    "type": "BoxCollider"
-                },
-                {
-                    "eventName": "CoinCollected",
-                    "isEnabled": true,
-                    "type": "Coin",
-                    "value": 100
-                }
-            ],
-            "id": 10,
-            "isActive": true,
-            "name": "Coin",
-            "parentId": 0,
-            "rotate": [
-                0.0,
-                -0.16870543360710144,
-                0.0,
-                0.9856665730476379
-            ],
-            "scale": [
-                0.6000000238418579,
-                0.6000000238418579,
-                0.6000000238418579
-            ],
-            "tag": "",
-            "translate": [
-                2.0,
-                3.0,
-                13.0
-            ]
-        },
-        {
-            "components": [
-                {
-                    "isEnabled": true,
-                    "meshIndices": [],
-                    "model": "Sphere16",
-                    "type": "MeshRenderer"
-                },
-                {
-                    "isEnabled": true,
-                    "rotationSpeed": [
-                        0.0,
-                        3.0,
-                        0.0
-                    ],
-                    "type": "Rotator",
-                    "useLocalAxis": true
-                },
-                {
-                    "center": [
-                        0.0,
-                        0.0,
-                        0.0
-                    ],
-                    "collisionMask": [
-                        "Player"
-                    ],
-                    "isEnabled": true,
-                    "isStatic": true,
-                    "isTrigger": true,
-                    "layer": "Pickup",
-                    "size": [
-                        1.0,
-                        1.0,
-                        1.0
-                    ],
-                    "type": "BoxCollider"
-                },
-                {
-                    "eventName": "CoinCollected",
-                    "isEnabled": true,
-                    "type": "Coin",
-                    "value": 100
-                }
-            ],
-            "id": 11,
-            "isActive": true,
-            "name": "Coin",
-            "parentId": 0,
-            "rotate": [
-                0.0,
-                -0.16870543360710144,
-                0.0,
-                0.9856665730476379
-            ],
-            "scale": [
-                0.6000000238418579,
-                0.6000000238418579,
-                0.6000000238418579
-            ],
-            "tag": "",
-            "translate": [
-                4.0,
-                3.200000047683716,
-                16.0
-            ]
-        },
-        {
-            "components": [
-                {
-                    "isEnabled": true,
-                    "meshIndices": [],
-                    "model": "Sphere16",
-                    "type": "MeshRenderer"
-                },
-                {
-                    "isEnabled": true,
-                    "rotationSpeed": [
-                        0.0,
-                        3.0,
-                        0.0
-                    ],
-                    "type": "Rotator",
-                    "useLocalAxis": true
-                },
-                {
-                    "center": [
-                        0.0,
-                        0.0,
-                        0.0
-                    ],
-                    "collisionMask": [
-                        "Player"
-                    ],
-                    "isEnabled": true,
-                    "isStatic": true,
-                    "isTrigger": true,
-                    "layer": "Pickup",
-                    "size": [
-                        1.0,
-                        1.0,
-                        1.0
-                    ],
-                    "type": "BoxCollider"
-                },
-                {
-                    "eventName": "CoinCollected",
-                    "isEnabled": true,
-                    "type": "Coin",
-                    "value": 100
-                }
-            ],
-            "id": 12,
-            "isActive": true,
-            "name": "Coin",
-            "parentId": 0,
-            "rotate": [
-                0.0,
-                -0.16870543360710144,
-                0.0,
-                0.9856665730476379
-            ],
-            "scale": [
-                0.6000000238418579,
-                0.6000000238418579,
-                0.6000000238418579
-            ],
-            "tag": "",
-            "translate": [
-                1.0,
-                4.0,
-                19.0
-            ]
-        },
-        {
-            "components": [
-                {
-                    "isEnabled": true,
-                    "meshIndices": [],
-                    "model": "Sphere16",
-                    "type": "MeshRenderer"
-                },
-                {
-                    "isEnabled": true,
-                    "rotationSpeed": [
-                        0.0,
-                        3.0,
-                        0.0
-                    ],
-                    "type": "Rotator",
-                    "useLocalAxis": true
-                },
-                {
-                    "center": [
-                        0.0,
-                        0.0,
-                        0.0
-                    ],
-                    "collisionMask": [
-                        "Player"
-                    ],
-                    "isEnabled": true,
-                    "isStatic": true,
-                    "isTrigger": true,
-                    "layer": "Pickup",
-                    "size": [
-                        1.0,
-                        1.0,
-                        1.0
-                    ],
-                    "type": "BoxCollider"
-                },
-                {
-                    "eventName": "CoinCollected",
-                    "isEnabled": true,
-                    "type": "Coin",
-                    "value": 100
-                }
-            ],
-            "id": 13,
-            "isActive": true,
-            "name": "Coin",
-            "parentId": 0,
-            "rotate": [
-                0.0,
-                -0.16870543360710144,
-                0.0,
-                0.9856665730476379
-            ],
-            "scale": [
-                0.6000000238418579,
-                0.6000000238418579,
-                0.6000000238418579
-            ],
-            "tag": "",
-            "translate": [
-                -2.0,
-                4.199999809265137,
-                22.0
-            ]
-        },
-        {
-            "components": [
-                {
-                    "isEnabled": true,
-                    "meshIndices": [],
-                    "model": "Sphere16",
-                    "type": "MeshRenderer"
-                },
-                {
-                    "isEnabled": true,
-                    "rotationSpeed": [
-                        0.0,
-                        3.0,
-                        0.0
-                    ],
-                    "type": "Rotator",
-                    "useLocalAxis": true
-                },
-                {
-                    "center": [
-                        0.0,
-                        0.0,
-                        0.0
-                    ],
-                    "collisionMask": [
-                        "Player"
-                    ],
-                    "isEnabled": true,
-                    "isStatic": true,
-                    "isTrigger": true,
-                    "layer": "Pickup",
-                    "size": [
-                        1.0,
-                        1.0,
-                        1.0
-                    ],
-                    "type": "BoxCollider"
-                },
-                {
-                    "eventName": "CoinCollected",
-                    "isEnabled": true,
-                    "type": "Coin",
-                    "value": 100
-                }
-            ],
             "id": 14,
             "isActive": true,
             "name": "Coin",
             "parentId": 0,
             "rotate": [
                 0.0,
-                -0.16870543360710144,
+                0.6538453698158264,
                 0.0,
-                0.9856665730476379
+                0.756628155708313
             ],
             "scale": [
                 0.6000000238418579,
@@ -888,7 +553,8 @@
                     "faceMoveDirection": true,
                     "isEnabled": true,
                     "jumpBufferTime": 0.11999999731779099,
-                    "jumpSpeed": 8.0,
+                    "jumpEventName": "PlayerJumped",
+                    "jumpSpeed": 10.600000381469727,
                     "type": "PlayerMover",
                     "walkSpeed": 5.0
                 },
@@ -942,10 +608,10 @@
             "name": "Player",
             "parentId": 0,
             "rotate": [
-                -0.0,
-                -0.7071067690849304,
-                -0.0,
-                0.7071067690849304
+                0.0,
+                1.0,
+                0.0,
+                -4.371138828673793e-08
             ],
             "scale": [
                 1.0,
@@ -954,9 +620,9 @@
             ],
             "tag": "",
             "translate": [
-                -0.3254792094230652,
+                1.8055230379104614,
                 0.9900000095367432,
-                -0.9119791388511658
+                0.6753421425819397
             ]
         },
         {
@@ -986,9 +652,9 @@
             "name": "MainCamera",
             "parentId": 0,
             "rotate": [
-                0.2297530472278595,
-                -7.25127335954312e-09,
-                1.7117943729161311e-09,
+                0.2297530621290207,
+                2.9005086332745122e-08,
+                -6.847176603486105e-09,
                 0.9732489585876465
             ],
             "scale": [
@@ -998,9 +664,9 @@
             ],
             "tag": "",
             "translate": [
-                -0.32547909021377563,
-                4.990001201629639,
-                -8.911975860595703
+                1.8055225610733032,
+                4.990001678466797,
+                -7.324656009674072
             ]
         },
         {
@@ -1046,12 +712,46 @@
                     "isLoop": false,
                     "playOnEvent": "CoinCollected",
                     "playOnStart": false,
-                    "soundPath": "resources/audio/fanfare.wav",
+                    "soundPath": "resources/audio/Coin.wav",
                     "type": "AudioSource",
                     "volume": 1.0
                 }
             ],
             "id": 21,
+            "isActive": true,
+            "name": "GameObject",
+            "parentId": 0,
+            "rotate": [
+                0.0,
+                0.0,
+                0.0,
+                1.0
+            ],
+            "scale": [
+                1.0,
+                1.0,
+                1.0
+            ],
+            "tag": "",
+            "translate": [
+                0.0,
+                1.0,
+                0.0
+            ]
+        },
+        {
+            "components": [
+                {
+                    "isEnabled": true,
+                    "isLoop": false,
+                    "playOnEvent": "PlayerJumped",
+                    "playOnStart": false,
+                    "soundPath": "resources/audio/PlayerJump.wav",
+                    "type": "AudioSource",
+                    "volume": 1.0
+                }
+            ],
+            "id": 22,
             "isActive": true,
             "name": "GameObject",
             "parentId": 0,

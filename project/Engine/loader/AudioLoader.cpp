@@ -1,6 +1,5 @@
 #include "AudioLoader.h"
 
-#include <cassert>
 #include <filesystem>
 
 #include <Windows.h>
@@ -20,7 +19,12 @@ namespace {
 	// ────────────────────────────────────────────────────────────────
 	// 失敗したときの共通処理
 	//   出力ウィンドウに理由を出し、空の SoundData を返す
-	//   assert は Release で消えるので、必ず戻り値でも失敗を伝える
+	//
+	//   assert で止めない
+	//     ファイルが無い・パスの打ち間違い・対応していない形式は、
+	//     コードのバグではなく「使い方」の問題
+	//     エディタで名前を打っている最中にも起きるので、止めると作業が消える
+	//   呼ぶ側（AudioManager::Load）が IsValid() で受け止める
 	// ────────────────────────────────────────────────────────────────
 	SoundData Fail(const std::string& filePath, const char* reason) {
 
@@ -29,7 +33,6 @@ namespace {
 			"  reason: " + reason + "\n";
 
 		OutputDebugStringA(message.c_str());
-		assert(false);
 
 		return {};
 	}

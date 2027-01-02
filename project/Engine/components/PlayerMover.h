@@ -1,5 +1,7 @@
 #pragma once
 
+#include <string>
+
 #include "Component.h"
 
 // ════════════════════════════════════════════════════════════════════
@@ -51,6 +53,11 @@ private:
 	// 着地より前に押したジャンプを、覚えておく時間
 	//   着地の直前に押しても、着地した瞬間に跳ぶ
 	float jumpBufferTime_ = 0.12f;
+
+	// 跳んだときに知らせる名前
+	//   音や演出は、これを聞いて動く
+	//   空にすると何も知らせない
+	std::string jumpEventName_ = "PlayerJumped";
 
 	// 押した記憶の残り時間。0 以下なら忘れている
 	float jumpBufferTimer_ = 0.0f;

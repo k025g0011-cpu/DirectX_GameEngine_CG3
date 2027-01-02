@@ -165,10 +165,10 @@ ModelData AssimpLoader::Load(const std::string& filePath) {
 			"AssimpLoader: failed to load \"" + filePath + "\"\n"
 			"  reason: " + importer.GetErrorString() + "\n";
 		OutputDebugStringA(message.c_str());
-		assert(false);
 
-		//   assert は Release（NDEBUG）で消える。消えると下へ落ちて
-		//   scene->mNumMaterials で nullptr を踏むので、ここで必ず返す
+		//   assert で止めない
+		//     読めないファイルを落とされるのは、使い方の問題であって
+		//     コードのバグではない
 		//   空の ModelData を返せば、何も描かれないだけで済む
 		return {};
 	}

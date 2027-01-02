@@ -7,10 +7,12 @@
 #include "GameTime.h"
 #include "GravityBody.h"
 #include "InputActions.h"
+#include "Scene.h"
 
 #include "externals/nlohmann/json.hpp"
 
 #ifdef USE_IMGUI
+#include "EditorField.h"
 #include "externals/imgui/imgui.h"
 #endif
 
@@ -101,6 +103,16 @@ void PlayerMover::UpdateJump() {
 
 		body->Jump(jumpSpeed_);
 
+		//   跳んだことを知らせる。誰が聞いているかは知らない
+		if (Scene* scene = GetOwner()->GetScene()) {
+
+			GameEvent event{};
+			event.name = jumpEventName_;
+			event.sender = GetOwner();
+
+			scene->GetEvents().Send(event);
+		}
+
 		//   同じ入力で二重に跳ばないよう、記憶を消す
 		jumpBufferTimer_ = 0.0f;
 	}
@@ -121,6 +133,8 @@ void PlayerMover::DrawInspector() {
 	ImGui::DragFloat("ジャンプの速さ", &jumpSpeed_, 0.1f, 0.0f, 50.0f, "%.1f");
 	ImGui::DragFloat("崖の猶予", &coyoteTime_, 0.01f, 0.0f, 1.0f, "%.2f 秒");
 	ImGui::DragFloat("先行入力の猶予", &jumpBufferTime_, 0.01f, 0.0f, 1.0f, "%.2f 秒");
+
+	EditorField::InputText("跳んだときのイベント名", jumpEventName_);
 
 	if (GetOwner()->GetComponent<GravityBody>() == nullptr) {
 		ImGui::TextDisabled("GravityBody が無いので、ジャンプできません");
@@ -151,6 +165,7 @@ void PlayerMover::Serialize(Json& out) const {
 	out["jumpSpeed"] = jumpSpeed_;
 	out["coyoteTime"] = coyoteTime_;
 	out["jumpBufferTime"] = jumpBufferTime_;
+	out["jumpEventName"] = jumpEventName_;
 }
 
 void PlayerMover::Deserialize(const Json& in) {
@@ -162,4 +177,5 @@ void PlayerMover::Deserialize(const Json& in) {
 	jumpSpeed_ = in.value("jumpSpeed", jumpSpeed_);
 	coyoteTime_ = in.value("coyoteTime", coyoteTime_);
 	jumpBufferTime_ = in.value("jumpBufferTime", jumpBufferTime_);
+	jumpEventName_ = in.value("jumpEventName", jumpEventName_);
 }
