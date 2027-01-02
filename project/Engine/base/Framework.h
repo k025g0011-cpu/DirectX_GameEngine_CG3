@@ -3,6 +3,7 @@
 #include <fstream>
 #include <memory>
 
+#include "AbstractSceneFactory.h"
 #include "AssetDatabase.h"
 #include "AudioManager.h"
 #include "ComponentRegistry.h"
@@ -95,7 +96,15 @@ protected:
 
 	/// <summary>最初のシーンを設定する。初期化までここで済ませる</summary>
 	///   Initialize() の最後に呼ぶ
-	void SetScene(std::unique_ptr<Scene> scene);
+	/// <param name="params">前のシーンから引き継ぐ値。最初のシーンでは空</param>
+	void SetScene(std::unique_ptr<Scene> scene, const std::string& params = "");
+
+	/// <summary>このゲームのシーン工場を預ける</summary>
+	///   Initialize() の中で、SetScene より前に呼ぶ
+	///   エンジンは工場の中身を知らない。名前から作れることだけを知っている
+	void SetSceneFactory(std::unique_ptr<AbstractSceneFactory> factory) {
+		sceneFactory_ = std::move(factory);
+	}
 
 	/// <summary>終了を要求する。次のフレームの頭でループを抜ける</summary>
 	///   ゲーム内のメニューから「終了」を押したときなどに使う
@@ -153,6 +162,11 @@ private:
 
 	//   上の道具のポインタを束ねたもの
 	EngineContext context_{};
+
+	//   シーンを作る工場。ゲームが作って預ける
+	//     scene_ より前に宣言する ＝ scene_ より後に壊れる
+	//       シーンを畳む処理が終わるまで、工場は生きていてよい
+	std::unique_ptr<AbstractSceneFactory> sceneFactory_;
 
 	//   いま動いているシーン
 	//     いちばん最後に宣言する ＝ いちばん最初に壊れる

@@ -1,24 +1,33 @@
 #include "ResultScene.h"
 
 #include "InputActions.h"
-#include "TitleScene.h"
+#include "SceneNames.h"
 #include "UIDrawer.h"
 
 #include <format>
 
+#include "externals/nlohmann/json.hpp"
+
 // ════════════════════════════════════════════════════════════════════
-// 構築
-//   受け取った値をそのまま持つだけ
-//   初期化子リストで書くのは、メンバを「作ってから代入」ではなく
-//   「最初からその値で作る」ため
+// 前のシーンから引き継いだ値を受け取る
+//   OnInitialize より前に呼ばれる
+//   文字列で受け取るので、どのシーンが送ってきたかを知らなくてよい
+//   項目が無ければ既定のまま。壊れた文字列でも落ちない
 // ════════════════════════════════════════════════════════════════════
-ResultScene::ResultScene(int score, int coinsCollected, int coinsTotal,
-	float playTime, bool isCleared)
-	: score_(score)
-	, coinsCollected_(coinsCollected)
-	, coinsTotal_(coinsTotal)
-	, playTime_(playTime)
-	, isCleared_(isCleared) {}
+void ResultScene::OnReceiveParams(const std::string& params) {
+
+	const Json in = Json::parse(params, nullptr, false);
+
+	if (in.is_discarded()) {
+		return;
+	}
+
+	score_ = in.value("score", score_);
+	coinsCollected_ = in.value("coinsCollected", coinsCollected_);
+	coinsTotal_ = in.value("coinsTotal", coinsTotal_);
+	playTime_ = in.value("playTime", playTime_);
+	isCleared_ = in.value("isCleared", isCleared_);
+}
 
 // ════════════════════════════════════════════════════════════════════
 // 初期化
@@ -64,7 +73,7 @@ void ResultScene::OnUpdate() {
 		{ 0.8f, 0.8f, 0.8f, 1.0f }, TextAlign::Center);
 
 	if (context_.inputActions->IsTriggered("Submit")) {
-		ChangeScene(std::make_unique<TitleScene>());
+		ChangeScene(SceneName::kTitle);
 	}
 }
 

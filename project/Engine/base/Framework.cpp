@@ -121,8 +121,30 @@ void Framework::Run() {
 		//     途中で差し替えると、1フレームに2つのシーンが混ざる
 		//   古いシーンは SetScene の中の代入で解放される
 		// ────────────────────────────────────────────────────────
+		//   実体で predicted された切り替え（エディタやデバッグ用に残す）
 		if (scene_->HasNextScene()) {
 			SetScene(scene_->TakeNextScene());
+
+		} else if (scene_->HasNextSceneName()) {
+
+			// ────────────────────────────────────────────────
+			// 名前での切り替え
+			//   ここが、エンジンがゲームのシーンを知らずに済む理由
+			//   引き取るのは必ず両方。片方だけ残すと次に混ざる
+			// ────────────────────────────────────────────────
+			const std::string sceneName = scene_->TakeNextSceneName();
+			const std::string params = scene_->TakeNextSceneParams();
+
+			std::unique_ptr<Scene> next = (sceneFactory_ != nullptr)
+				? sceneFactory_->CreateScene(sceneName)
+				: nullptr;
+
+			if (next != nullptr) {
+				SetScene(std::move(next), params);
+			} else {
+				//   落とさない。名前の打ち間違いか、工場への足し忘れ
+				Log(logStream_, "シーンを作れませんでした: " + sceneName + "\n");
+			}
 		}
 	}
 
@@ -277,12 +299,16 @@ void Framework::Finalize() {
 //   「受け取る → 初期化する → エディタに教える」の3手順
 //   どれか1つを忘れると動かないので、1つの関数に閉じ込める
 // ════════════════════════════════════════════════════════════════════
-void Framework::SetScene(std::unique_ptr<Scene> scene) {
+void Framework::SetScene(std::unique_ptr<Scene> scene, const std::string& params) {
 
 	//   unique_ptr を値で受けて move する
 	//     呼び出し側は make_unique の戻り値をそのまま渡せる
 	//     古いシーンが入っていれば、この代入で解放される
 	scene_ = std::move(scene);
+
+	//   引き継いだ値を先に渡す
+	//     OnInitialize の中で使えるようにするため、初期化より前
+	scene_->OnReceiveParams(params);
 
 	//   道具一式を渡して初期化。これで camera_ も使えるようになる
 	scene_->Initialize(context_);

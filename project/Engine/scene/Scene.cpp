@@ -384,6 +384,16 @@ void Scene::ChangeScene(std::unique_ptr<Scene> next) {
 }
 
 // ════════════════════════════════════════════════════════════════════
+// 名前で次のシーンを予約する
+//   名前を置くだけ。作るのは Framework の工場
+// ════════════════════════════════════════════════════════════════════
+void Scene::ChangeScene(const std::string& sceneName, const std::string& params) {
+
+	nextSceneName_ = sceneName;
+	nextSceneParams_ = params;
+}
+
+// ════════════════════════════════════════════════════════════════════
 // GameObject を作ってシーンに登録する
 // ════════════════════════════════════════════════════════════════════
 GameObject* Scene::CreateGameObject(const std::string& name) {

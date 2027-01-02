@@ -166,7 +166,6 @@ copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)dx
     </PostBuildEvent>
   </ItemDefinitionGroup>
   <ItemGroup>
-    <None Include=".editorconfig" />
     <None Include="shaders\Object3d.hlsli">
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Development|x64'">true</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</ExcludedFromBuild>
@@ -179,7 +178,6 @@ copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)dx
     </None>
   </ItemGroup>
   <ItemGroup>
-    <ClCompile Include="AudioSource.cpp" />
     <ClCompile Include="Engine\2d\FontAtlas.cpp" />
     <ClCompile Include="Engine\2d\Sprite.cpp" />
     <ClCompile Include="Engine\2d\UIDrawer.cpp" />
@@ -202,6 +200,7 @@ copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)dx
     <ClCompile Include="Engine\base\RenderTexture.cpp" />
     <ClCompile Include="Engine\base\TextureManager.cpp" />
     <ClCompile Include="Engine\base\WinApp.cpp" />
+    <ClCompile Include="Engine\components\AudioSource.cpp" />
     <ClCompile Include="Engine\components\BoxCollider.cpp" />
     <ClCompile Include="Engine\components\BuiltinComponents.cpp" />
     <ClCompile Include="Engine\components\CameraComponent.cpp" />
@@ -274,10 +273,10 @@ copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)dx
     </ClCompile>
     <ClCompile Include="Game\MyGame.cpp" />
     <ClCompile Include="Game\ResultScene.cpp" />
+    <ClCompile Include="Game\SceneFactory.cpp" />
     <ClCompile Include="Game\TitleScene.cpp" />
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="AudioSource.h" />
     <ClInclude Include="Engine\2d\FontAtlas.h" />
     <ClInclude Include="Engine\2d\Sprite.h" />
     <ClInclude Include="Engine\2d\UIDrawer.h" />
@@ -304,6 +303,7 @@ copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)dx
     <ClInclude Include="Engine\base\RenderTexture.h" />
     <ClInclude Include="Engine\base\TextureManager.h" />
     <ClInclude Include="Engine\base\WinApp.h" />
+    <ClInclude Include="Engine\components\AudioSource.h" />
     <ClInclude Include="Engine\components\BoxCollider.h" />
     <ClInclude Include="Engine\components\BuiltinComponents.h" />
     <ClInclude Include="Engine\components\CameraComponent.h" />
@@ -341,6 +341,7 @@ copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)dx
     <ClInclude Include="Engine\math\Vector3.h" />
     <ClInclude Include="Engine\math\Vector4.h" />
     <ClInclude Include="Engine\renderer\Renderer.h" />
+    <ClInclude Include="Engine\scene\AbstractSceneFactory.h" />
     <ClInclude Include="Engine\scene\CameraData.h" />
     <ClInclude Include="Engine\scene\Component.h" />
     <ClInclude Include="Engine\scene\ComponentRegistry.h" />
@@ -378,6 +379,8 @@ copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)dx
     <ClInclude Include="Game\GameTag.h" />
     <ClInclude Include="Game\MyGame.h" />
     <ClInclude Include="Game\ResultScene.h" />
+    <ClInclude Include="Game\SceneFactory.h" />
+    <ClInclude Include="Game\SceneNames.h" />
     <ClInclude Include="Game\TitleScene.h" />
   </ItemGroup>
   <ItemGroup>

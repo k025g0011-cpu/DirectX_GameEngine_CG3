@@ -27,10 +27,12 @@
 #include "CameraFollow.h"
 #include "Coin.h"
 #include "Respawn.h"
-#include "ResultScene.h"
+#include "SceneNames.h"
 #include "TriggerEvent.h"
 #include <cmath>        // std::sin
 
+
+#include "externals/nlohmann/json.hpp"
 
 #ifdef USE_IMGUI
 #include "externals/imgui/imgui.h"
@@ -472,8 +474,16 @@ void GameScene::OnUpdate() {
 	//     後から来た予約が前のを上書きするので、重ならない
 	if (endTimer_ >= kEndWaitTime) {
 
-		ChangeScene(std::make_unique<ResultScene>(
-			score_, coinsCollected_, coinsTotal_, playTime_, isCleared_));
+		//   結果を JSON の文字列に詰めて渡す
+		//     ResultScene のクラスを知らなくて済む
+		Json params;
+		params["score"] = score_;
+		params["coinsCollected"] = coinsCollected_;
+		params["coinsTotal"] = coinsTotal_;
+		params["playTime"] = playTime_;
+		params["isCleared"] = isCleared_;
+
+		ChangeScene(SceneName::kResult, params.dump());
 	}
 }
 

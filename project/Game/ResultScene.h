@@ -12,16 +12,15 @@
 // ════════════════════════════════════════════════════════════════════
 class ResultScene : public Scene {
 public:
-	/// <summary>遊び終わった結果を受け取って作る</summary>
-	/// <param name="isCleared">ゴールしたなら true、力尽きたなら false</param>
-	ResultScene(int score, int coinsCollected, int coinsTotal,
-		float playTime, bool isCleared);
+	//   工場が引数なしで作るので、コンストラクタは既定のままでよい
+	//   結果は OnReceiveParams で受け取る
 
 	void Draw(const CameraData& camera) override;
 
 protected:
 	void OnInitialize() override;
 	void OnUpdate() override;
+	void OnReceiveParams(const std::string& params) override;
 
 private:
 	int   score_ = 0;

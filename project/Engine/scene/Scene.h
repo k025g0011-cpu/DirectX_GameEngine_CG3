@@ -135,6 +135,13 @@ public:
 	/// <param name="next">make_unique で作った、まだ Initialize していないシーン</param>
 	void ChangeScene(std::unique_ptr<Scene> next);
 
+	/// <summary>名前で次のシーンを予約する</summary>
+	///   相手のクラスを知らなくて済むので、シーン同士の依存が消える
+	///   名前から実体を作るのは、Framework が持つ工場
+	/// <param name="sceneName">SceneName の定数</param>
+	/// <param name="params">引き継ぐ値。JSON の文字列。要らなければ空</param>
+	void ChangeScene(const std::string& sceneName, const std::string& params = "");
+
 	// ────────────────────────────────────────────────────────────────
 	// 検索
 	//   どれも線形探索。オブジェクトが数百個までなら毎フレーム呼んでも問題ない
@@ -173,6 +180,12 @@ protected:
 	/// <summary>オブジェクトが動き終わったあとに走る処理</summary>
 	///   ライトを集めるなど、最終位置が必要なものはここに書く
 	virtual void OnLateUpdate() {}
+
+	/// <summary>前のシーンから引き継いだ値を受け取る</summary>
+	///   OnInitialize より「前」に呼ばれるので、置くものの決定に使える
+	///   引き継ぎが無いときは空文字が来る
+	/// <param name="params">JSON の文字列</param>
+	virtual void OnReceiveParams(const std::string& params) { (void)params; }
 
 	// ────────────────────────────────────────────────────────────────
 	// 派生が使える機能
@@ -232,6 +245,23 @@ private:
 	/// <summary>予約されたシーンを引き取る。予約は空になる</summary>
 	std::unique_ptr<Scene> TakeNextScene() { return std::move(nextScene_); }
 
+	/// <summary>名前での切り替えが予約されているか</summary>
+	bool HasNextSceneName() const { return !nextSceneName_.empty(); }
+
+	/// <summary>予約された名前を引き取る。予約は空になる</summary>
+	std::string TakeNextSceneName() {
+		std::string result = std::move(nextSceneName_);
+		//   move したあとの文字列がどうなるかは決まっていないので、必ず空にする
+		nextSceneName_.clear();
+		return result;
+	}
+
+	/// <summary>引き継ぐ値を引き取る。予約は空になる</summary>
+	std::string TakeNextSceneParams() {
+		std::string result = std::move(nextSceneParams_);
+		nextSceneParams_.clear();
+		return result;
+	}
 
 	/// <summary>ノード1つを GameObject にして、子を再帰で作る</summary>
 	GameObject* BuildNodeObject(Model* model, uint32_t nodeIndex, GameObject* parent);
@@ -274,6 +304,11 @@ private:
 	// シーン読み込みの予約。空なら予約なし
 	//   シーンごと差し替える nextScene_ と違い、こちらは中身だけを入れ替える
 	std::string pendingLoadPath_;
+
+	// 名前での切り替えの予約。空なら予約なし
+	//   実体ではなく名前だけを置く。相手のクラスを知らずに済む
+	std::string nextSceneName_;
+	std::string nextSceneParams_;
 
 	// ────────────────────────────────────────────────────────────────
 	// 当たり判定の作業用

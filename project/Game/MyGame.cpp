@@ -1,5 +1,6 @@
 #include "MyGame.h"
-#include "TitleScene.h"
+#include "SceneFactory.h"
+#include "SceneNames.h"
 #include <memory>
 
 // ════════════════════════════════════════════════════════════════════
@@ -11,7 +12,12 @@ void MyGame::Initialize() {
 	//     これより前に SetScene() を呼んでも、シーンに渡す道具が空
 	Framework::Initialize();
 
-	//   最初のシーンを渡す
-	//     初期化とエディタへの登録は SetScene() がやってくれる
-	SetScene(std::make_unique<TitleScene>());
+	//   このゲームのシーン工場を預ける
+	std::unique_ptr<SceneFactory> factory = std::make_unique<SceneFactory>();
+
+	//   最初のシーンを、その工場に作らせる
+	std::unique_ptr<Scene> firstScene = factory->CreateScene(SceneName::kTitle);
+
+	SetSceneFactory(std::move(factory));
+	SetScene(std::move(firstScene));
 }

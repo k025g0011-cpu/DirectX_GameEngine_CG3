@@ -3,7 +3,6 @@
 #include <memory>
 
 #include "Editor.h"
-#include "GameScene.h"
 #include "InputActions.h"
 #include "LightComponent.h"
 #include "MeshRenderer.h"
@@ -13,6 +12,7 @@
 #include "Rotator.h"
 #include "UIDrawer.h"
 #include "FontAtlas.h"
+#include "SceneNames.h"
 
 #ifdef USE_IMGUI
 #include "externals/imgui/imgui.h"
@@ -92,7 +92,7 @@ void TitleScene::OnUpdate() {
 		//   このシーンが消えても音は鳴り続ける
 		context_.audioManager->PlaySE(decideSeHandle_);
 
-		ChangeScene(std::make_unique<GameScene>());
+		ChangeScene(SceneName::kGame);
 	}
 
 	if (ui.Button(L"おわる", { buttonLeft, 312.0f }, buttonSize, menuIndex_ == 1)) {
