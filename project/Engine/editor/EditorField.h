@@ -36,6 +36,26 @@ namespace EditorField {
 		return true;
 	}
 
+	/// <summary>入力を終えたときだけ true を返す版</summary>
+	///   読み込みのような重い処理・失敗しうる処理を繋ぐときに使う
+	///   ふつうの InputText は1文字打つたびに true を返すので、
+	///   打ちかけの文字列でファイルを読みに行ってしまう
+	/// <returns>Enter を押した、または入力欄から離れた瞬間だけ true</returns>
+	inline bool InputTextCommitted(const char* label, std::string& text) {
+
+		char buffer[128];
+		std::snprintf(buffer, sizeof(buffer), "%s", text.c_str());
+
+		//   打っている最中も書き戻す
+		//     戻さないと、次のフレームで buffer が作り直されて入力が消える
+		if (ImGui::InputText(label, buffer, sizeof(buffer))) {
+			text = buffer;
+		}
+
+		//   確定した瞬間だけ true
+		return ImGui::IsItemDeactivatedAfterEdit();
+	}
+
 }   // namespace EditorField
 
 #endif

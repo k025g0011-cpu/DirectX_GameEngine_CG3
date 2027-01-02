@@ -3,6 +3,7 @@
 #include "ComponentRegistry.h"
 
 // 登録するコンポーネント
+#include "AudioSource.h"
 #include "Lifetime.h"
 #include "LifecycleProbe.h"
 #include "LightComponent.h"
@@ -45,6 +46,8 @@ void RegisterBuiltinComponents(ComponentRegistry& registry) {
 	registry.Register<BoxCollider>("BoxCollider", ComponentCategory::kCollision);
 	registry.Register<CollisionProbe>("CollisionProbe", ComponentCategory::kCollision);
 	registry.Register<TriggerEvent>("TriggerEvent", ComponentCategory::kCollision);
+
+	registry.Register<AudioSource>("AudioSource", ComponentCategory::kAudio);
 
 	registry.Register<Lifetime>("Lifetime", ComponentCategory::kLifetime);
 	registry.Register<Spawner>("Spawner", ComponentCategory::kLifetime);
